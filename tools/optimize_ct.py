@@ -3,7 +3,7 @@
 
 Dùng:  python3 -I tools/optimize_ct.py <Time_chart.xlsx> [data/ct_schedule_v02.csv]
 Mô hình: 43 bước, thời lượng lấy từ xlsx (cột F cobot/cửa, cột G gia công). Chu kỳ lặp C.
-Biến: thời điểm bắt đầu s_i (E4 và E14 được tự do, các ô khác theo ràng buộc).
+Biến: thời điểm bắt đầu s_i (ô Excel E6 = STT 4 và E16 = STT 14 được tự do, các ô khác theo ràng buộc).
 Ràng buộc (s_j >= s_i + w, cạnh vòng qua chu kỳ trừ C):
   - cobot làm lần lượt theo thứ tự trong bảng, bước 1 chu kỳ sau nối bước 43;
   - cửa mở chỉ bắt đầu khi cobot đã tới vị trí chờ (bước 4 sau 3, 14 sau 13, 23 sau 22, 34 sau 33);
@@ -67,12 +67,12 @@ def main(xlsx, out):
     C = round(min_cycle(E) + 1e-6, 2)
     s0 = feasible(E, C)
     import math
-    pins = {4: math.ceil(s0[4] * 10 - 1e-6) / 10, 14: math.ceil(s0[14] * 10 - 1e-6) / 10}   # E4, E14 làm tròn lên 0,1 s
+    pins = {4: math.ceil(s0[4] * 10 - 1e-6) / 10, 14: math.ceil(s0[14] * 10 - 1e-6) / 10}   # E6, E16 làm tròn lên 0,1 s
     s = feasible(E, C, pins)
-    print('E4/E14 nhỏ nhất khả thi: %.1f / %.1f -> chọn E4=%.1f, E14=%.1f' % (s0[4], s0[14], pins[4], pins[14]))
+    print('E6/E16 (STT4/STT14) nhỏ nhất khả thi: %.1f / %.1f -> chọn E6=%.1f, E16=%.1f' % (s0[4], s0[14], pins[4], pins[14]))
     for e4 in (4.0,):
         t = feasible(E, C, {4: e4})
-        print('Nếu giữ E4=%.1f: cobot tới chờ máy 2 lúc %.1f s nhưng cửa mở bước 34 chỉ khả thi từ %.1f s; E14 phải >= %.1f s' % (e4, t[33] + d[33], t[34], t[14]))
+        print('Nếu giữ E6=%.1f: cobot tới chờ máy 2 lúc %.1f s nhưng cửa mở bước 34 chỉ khả thi từ %.1f s; E16 phải >= %.1f s' % (e4, t[33] + d[33], t[34], t[14]))
     print('\nBảng gốc vs lịch đề xuất (C = %.1f s), s sớm nhất:' % C)
     print(' STT  gốc   mới   Δ    mô tả')
     for i in range(1, 44):

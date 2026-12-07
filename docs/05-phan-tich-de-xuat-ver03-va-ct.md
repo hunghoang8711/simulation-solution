@@ -108,25 +108,33 @@ Kết luận: giữ nguyên cách hiển thị hiện tại (bottleneck tính th
 9. Quỹ đạo cobot mới theo CT v02: định nghĩa điểm dạy, giải động học ngược bằng script, kiểm tra tầm với và giới hạn khớp, xuất dữ liệu cho `COB`.
 10. Cập nhật panel Cycle time, văn bản JA/VI/EN và các bước trình chiếu.
 
-## 8. Kiểm tra lại bảng CT theo quy tắc E4 / E14 (cập nhật chiều 07/12)
+## 8. Kiểm tra lại bảng CT theo quy tắc E6 / E16 (cập nhật chiều 07/12)
 
-Quy tắc chủ dự án: ô E4 (cửa mở máy 1) và E14 (cửa mở máy 2) được đổi, miễn bắt đầu sau khi cobot tới vị trí chờ (E3+F3 và E13+F13). Mô hình ràng buộc: `tools/optimize_ct.py`; lịch: `data/ct_schedule_v02.csv`.
+> Tên ô theo **Excel** (ô = STT + 2): E6 là "Cửa mở" máy 1 (STT 4), E16 là "Cửa mở" máy 2 (STT 14), E5+F5 là cobot tới chờ cửa máy 1 (STT 3), E15+F15 là cobot tới chờ cửa máy 2 (STT 13). Ban đầu bản này ghi nhầm E4/E14 theo số STT; mô hình tính đã dùng đúng các bước nên kết quả không đổi.
 
-**Kết luận 1: chu kỳ nhỏ nhất là 55,1 s, không phải 53,1 s, bất kể chọn E4 và E14.** Mỗi máy có một vòng khép kín: cửa mở/đóng 4 × 1,5 s = 6,0 s, cobot làm việc trong cửa 10,5 s, gia công 22 + 16,6 = 38,6 s, tổng 55,1 s. Hai vòng (máy 1 và máy 2) đều như vậy. Con số 53,1 s là chiều dài chuỗi bước của cobot (52,1 + 1,0), không tính vòng máy.
+Quy tắc chủ dự án: ô E6 (cửa mở máy 1) và E16 (cửa mở máy 2) được đổi, miễn bắt đầu sau khi cobot tới vị trí chờ (E5+F5 và E15+F15). Mô hình ràng buộc: `tools/optimize_ct.py`; lịch: `data/ct_schedule_v02.csv`.
 
-**Kết luận 2: cặp giá trị gốc E4 = 4 và E14 = 18 không dùng được cùng nhau.** E4 = 4 làm cobot chỉ tới chờ máy 2 lúc 44,5 s (STT 33), trong khi bảng cho cửa máy 2 mở lúc 43,6 s (STT 34), lệch 0,9 s so với quy tắc "cửa mở sau khi cobot tới". Với E4 = 4 thì E14 phải ≥ 18,9 s.
+**Kết luận 1: chu kỳ nhỏ nhất là 55,1 s, không phải 53,1 s, bất kể chọn E6 và E16.** Mỗi máy có một vòng khép kín: cửa mở/đóng 4 × 1,5 s = 6,0 s, cobot làm việc trong cửa 10,5 s, gia công 22 + 16,6 = 38,6 s, tổng 55,1 s. Hai vòng (máy 1 và máy 2) đều như vậy. Con số 53,1 s là chiều dài chuỗi bước của cobot (52,1 + 1,0), không tính vòng máy.
+
+**Kết luận 2: cặp giá trị gốc E6 = 4 và E16 = 18 không dùng được cùng nhau.** E6 = 4 làm cobot chỉ tới chờ máy 2 lúc 44,5 s (STT 33), trong khi bảng cho cửa máy 2 mở lúc 43,6 s (STT 34), lệch 0,9 s so với quy tắc "cửa mở sau khi cobot tới". Với E6 = 4 thì E16 phải ≥ 18,9 s.
 
 **Giá trị đề xuất (C = 55,1 s):**
 
 | Ô | Gốc | Đề xuất | Khoảng khả thi | Ghi chú |
 |---|---:|---:|---|---|
-| E4 | 4,0 | **3,0** | 3,0 – 5,1 (một mình) | = E3+F3, sớm nhất; kéo theo STT 5–13 và 23–33 sớm hơn 1,0 s |
-| E14 | 18,0 | **17,9** (18,0 cũng được) | 17,9 – 20,0 | = đủ để máy 2 xong đầu 1 trước chu kỳ sau |
-| E34 | 43,6 | 43,5 | | = máy 2 xong đầu 2 = cobot tới chờ |
+| E6 (STT 4) | 4,0 | **3,0** | 3,0 – 5,1 (một mình) | = E5+F5, sớm nhất; kéo theo STT 5–13 và 23–33 sớm hơn 1,0 s |
+| E16 (STT 14) | 18,0 | **17,9** (18,0 cũng được) | 17,9 – 20,0 | = đủ để máy 2 xong đầu 1 trước chu kỳ sau |
+| E25 (STT 23, công thức) | 33,5 | 32,5 | | = máy 1 xong đầu 1 |
+| E36 (STT 34, công thức) | 43,6 | 43,5 | | = máy 2 xong đầu 2 = cobot tới chờ |
+| E45 (STT 43, công thức) | 52,1 | 52,0 | | cobot về gốc lúc 53,0 s |
+
+**Tại sao chọn sớm nhất:** trong khoảng khả thi, chu kỳ không đổi (55,1 s) vì vòng máy khép kín; chọn mốc sớm nhất để SP ra khỏi máy ngay khi gia công xong (không chờ), không thêm thời gian chờ cho cobot trước cửa, và dành khoảng đệm cuối chu kỳ (2,1 s) cho sai lệch thực tế.
+
+**Đã kiểm chứng bằng Excel:** nhập E6/E16 vào bản sao xlsx, tính lại công thức (LibreOffice) rồi kiểm tra ràng buộc: (4; 18) vi phạm 1 chỗ (E36 mở trước khi cobot tới); (3,0; 17,9) và (3,0; 18,0) không vi phạm, chu kỳ cần 55,1 s.
 
 Cobot nghỉ ở vị trí gốc khoảng 2,1 s cuối chu kỳ.
 
-**Cách đạt 53,1 s:** phải cắt 2,0 s trong **mỗi** vòng máy (chỉ đổi E4/E14 không đủ). Các hướng, cần Nam Việt/Astemo xác nhận:
+**Cách đạt 53,1 s:** phải cắt 2,0 s trong **mỗi** vòng máy (chỉ đổi E6/E16 không đủ). Các hướng, cần Nam Việt/Astemo xác nhận:
 
 | Hướng | Tiết kiệm tối đa mỗi vòng | Điều kiện |
 |---|---:|---|
@@ -140,5 +148,5 @@ Chu trình bar puller chưa có trong bảng sẽ cộng thêm vào cả hai vò
 
 - Cụm vệ sinh-đo nhận SP cách nhau 39,6 s và 15,5 s (C = 55,1), hoặc 13,5 s (C = 53,1). Chuỗi nối tiếp trong cụm là 13,5 s (cấp 3,5 + vệ sinh 7 + đo 3): ở 53,1 s không còn dư, cần xác nhận cụm chạy gối đầu được.
 - Tên bước chưa thống nhất: STT 21 "Máy tiện 2 gia công đầu 2", STT 40 "Máy 2 gia công đầu thứ nhất" (chỉ khác cách gọi).
-- Cột E ghi "Lũy tiến" nhưng là thời điểm bắt đầu; chỉ E4, E14 là số nhập tay, còn lại là công thức.
+- Cột E ghi "Lũy tiến" nhưng là thời điểm bắt đầu; chỉ E6, E16 là số nhập tay, còn lại là công thức.
 - Không thấy bước nào sai về thứ tự công nghệ: cobot luôn rỗng tool trước khi lấy phôi mới ở STT 1 và 31, đảo đầu ở STT 17 và 26 hợp lý.
