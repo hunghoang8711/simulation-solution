@@ -1,0 +1,775 @@
+varying vec3 vRest; varying vec3 vRestN;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+vRest = vec3(position.x * 0.921, (position.y + 1.0) * 0.921, position.z * 0.921); vRestN = normal;`),d.fragmentShader=d.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vRest; varying vec3 vRestN; uniform vec3 uLight; uniform vec3 uDark; uniform vec3 uRed;`).replace("#include <map_fragment>",`#include <map_fragment>
+      {
+        vec3 c = diffuseColor.rgb;
+        if (c.b > c.r * 1.6 && c.b > c.g * 1.15 && c.b > 0.012) {
+          float L = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          float k = clamp(L / 0.052, 0.55, 1.45);
+          float y = vRest.y, ax = abs(vRest.x);
+          vec3 col = uDark;
+          bool torso = ax < 0.185;
+          if (y > 0.95) {                                   // jacket
+            if (!torso) col = uLight;                       // sleeves light grey
+            else if (y > 1.300) col = (y > 1.47 && ax < 0.08) ? uDark : uLight;   // shoulders light, collar dark
+            if (torso && abs(y - 1.300) < 0.009) col = uRed;                  // red line on the colour boundary
+            if (torso && vRestN.z < -0.45 && ax < 0.011 && y < 1.45) col = uRed; // red stripe down the back
+            if (!torso && y < 1.03) col = uDark;            // dark cuff
+          } else {                                          // trousers, red stripe down the outer side
+            if (abs(vRestN.x) > 0.86 && sign(vRestN.x) == sign(vRest.x) && ax > 0.04) col = uRed;
+          }
+          diffuseColor.rgb = col * k;
+        }
+      }`)},r.customProgramCacheKey=()=>"astemo-body",r}function H2(y,r,d,a="#c8202a"){let i=document.createElement("canvas");i.width=r,i.height=d;let o=i.getContext("2d");o.fillStyle=a,o.font=`italic bold ${Math.round(d*.78)}px Arial`,o.textAlign="center",o.textBaseline="middle",o.fillText(y,r/2,d*.55);let u=new w.CanvasTexture(i);return u.colorSpace=w.SRGBColorSpace,u.anisotropy=8,u}var P2=new w.MeshStandardMaterial({map:H2("Astemo",512,128),transparent:!0,depthWrite:!1,roughness:.8,polygonOffset:!0,polygonOffsetFactor:-4});function d2(){let y=(0,f2.clone)(Z0.tpl.worker_m_coverall),r={};y.traverse(o=>{o.isBone&&(r[o.name.replace("Bip01_","")]=o)}),y.traverse(o=>{o.isMesh&&(o.frustumCulled=!1,o.material.name==="m104_body"&&(o.material=K2(o.material)),o.material.name==="m104_helmet"&&(o.material=o.material.clone(),o.material.color.set(12896202)))}),y.updateMatrixWorld(!0);let d=[];y.traverse(o=>{o.isSkinnedMesh&&d.push(o)});let a=new w.Raycaster,i=(o,u,c,e,f=0)=>{a.set(u,new P(0,0,-1));let l=a.intersectObjects(d,!1)[0];if(!l)return;let b=new w.Mesh(new w.PlaneGeometry(c,e),P2);b.position.copy(l.point).add(new P(0,0,.004)),b.rotation.x=f,y.add(b),r[o].attach(b)};return i("Spine2",new P(.075,1.335,1),.075,.019),i("Head",new P(0,1.77,1),.07,.018,-.35),{root:y,B:r}}var k2=new w.LineBasicMaterial({color:1909545,transparent:!0,opacity:.22});function o0(y,r=[]){y.updateMatrixWorld(!0);let d=new w.Matrix4().copy(y.matrixWorld).invert(),a=new Map,i=[],o=[],u=e=>{if(!r.includes(e)){if(e.isMesh&&!e.isInstancedMesh&&!e.isSkinnedMesh&&!Array.isArray(e.material)&&!(e.material&&e.material.map)){let f=new w.Matrix4().multiplyMatrices(d,e.matrixWorld),l=e.geometry.index?e.geometry.toNonIndexed():e.geometry.clone();for(let b of Object.keys(l.attributes))b!=="position"&&b!=="normal"&&l.deleteAttribute(b);if(l.attributes.normal||l.computeVertexNormals(),l.applyMatrix4(f),f.determinant()<0){let b=l.attributes.position.array;for(let h=0;h<b.length;h+=9)for(let n=0;n<3;n++){let p=b[h+3+n];b[h+3+n]=b[h+6+n],b[h+6+n]=p}l.computeVertexNormals()}a.has(e.material)||a.set(e.material,[]),a.get(e.material).push(l);for(let b of e.children)if(b.isLineSegments){let h=b.geometry.clone();for(let n of Object.keys(h.attributes))n!=="position"&&h.deleteAttribute(n);h.applyMatrix4(new w.Matrix4().multiplyMatrices(d,b.matrixWorld)),i.push(h.index?h.toNonIndexed():h)}o.push(e);return}for(let f of[...e.children])u(f)}};for(let e of[...y.children])u(e);o.forEach(e=>e.parent&&e.parent.remove(e));let c=e=>{for(let f of[...e.children])c(f);e!==y&&!r.includes(e)&&e.isGroup&&!e.children.length&&e.parent&&e.parent.remove(e)};c(y);for(let[e,f]of a)y.add(new w.Mesh((0,C1.mergeGeometries)(f,!1),e));if(i.length){let e=new w.LineSegments((0,C1.mergeGeometries)(i,!1),k2);e.raycast=()=>{},y.add(e)}}var i2=new w.Quaternion,L1=new w.Quaternion,u3=new P,o3=new P,d0=(y,r=new P)=>y.getWorldPosition(r);function N2(y,r){y.getWorldQuaternion(L1),L1.premultiply(r),y.parent.getWorldQuaternion(i2).invert(),y.quaternion.copy(i2.multiply(L1)),y.updateMatrixWorld(!0)}function X0(y,r,d){let a=d0(y),i=r.clone().sub(a).normalize(),o=d.clone().normalize();i.lengthSq()<1e-9||o.lengthSq()<1e-9||N2(y,new w.Quaternion().setFromUnitVectors(i,o))}function c2(y,r,d,a,i){let o=d0(y),u=d0(r),c=d0(d),e=o.distanceTo(u),f=u.distanceTo(c),l=a.clone().sub(o),b=l.length();b=Math.min(Math.max(b,Math.abs(e-f)+1e-4),e+f-1e-4);let h=l.normalize(),n=(e*e+b*b-f*f)/(2*e*b),p=Math.sqrt(Math.max(0,1-n*n)),S=i.clone().sub(o);S.addScaledVector(h,-S.dot(h)),S.lengthSq()<1e-9&&S.set(0,-1,0),S.normalize();let z=o.clone().addScaledVector(h,e*n).addScaledVector(S,e*p),v=o.clone().addScaledVector(h,b);return X0(y,d0(r),z.clone().sub(o)),X0(r,d0(d),v.clone().sub(d0(r))),a.distanceTo(v)}function j2(y){let r=new w.Group;r.userData.machine="L2-FP58",y.add(r);let d=24620,a=20800,i=1340,o=450,u=i/330,c=3.9,e=v=>d+(v-145)*u,f=v=>(540-v)*c,l=N("drill","teal"),b=m.ss,h=m.greyL,n=m.grey,p=m.black,S=a+o,z=40;for(let[v,F]of[[d,a],[d+i-z,a],[d,S-z],[d+i-z,S-z]])s(r,b,v,v+z,F,F+z,60,1607,!1),E(r,p,22,50,"z",v+z/2,F+z/2,30,16),E(r,n,8,40,"z",v+z/2,F+z/2,70,10);for(let v of[195,865,1567])s(r,b,d,d+i,a,a+z,v,v+40,!1),s(r,b,d,d+i,S-z,S,v,v+40,!1),s(r,b,d,d+z,a,S,v,v+40,!1),s(r,b,d+i-z,d+i,a,S,v,v+40,!1);s(r,b,e(300)-20,e(300)+20,a,a+z,865,1607,!1),s(r,m.ssD,d-15,d+i+15,a-20,S+15,905,925),s(r,l,d,d+i,a,S,1607,1622),s(r,l,d-3,d,a,S,925,1607,!1),s(r,l,d+i,d+i+3,a,S,925,1607,!1),s(r,l,d,d+i,S,S+3,925,1607),s(r,l,e(300),d+i,a-3,a,f(180),1607),s(r,m.acryl,e(300)+20,d+i-z,a-3,a,925,f(180),!1);{let v=new w.Group;v.position.copy(J(d+5,a-5,0)),r.add(v);let F=new w.Group;s(F,l,d+10,e(298)-10,a-25,a-5,f(305),f(135)),s(F,m.acryl,d+80,e(298)-80,a-27,a-24,f(285),f(160),!1),s(F,p,e(270),e(280),a-60,a-25,f(250),f(195),!1);for(let X of[f(180),f(262)])s(F,n,d+10,d+45,a-30,a-5,X-45,X,!1);F.position.sub(v.position),v.add(F),v.rotation.y=1.75}s(r,n,e(318),e(345),a+220,a+300,925,f(132)),s(r,p,e(343),e(378),a+160,a+300,f(185),f(132)),s(r,h,e(332),e(380),a+140,a+300,f(262),f(222)),E(r,m.chrome,9,70,"z",e(356),a+200,f(262)-35,16),s(r,h,e(310),e(470),a+90,a+330,925,950);for(let[v,F]of[[e(320),e(355)],[e(438),e(470)]])s(r,n,v,F,a+120,a+300,950,1010);return E(r,m.chrome,13,e(470)-e(320),"x",(e(320)+e(470))/2,a+210,1030,20),s(r,m.screen,e(462),e(470),a+20,a+60,f(240),f(225),!1),s(r,l,e(478),e(580),a,a+160,f(208),f(128)),p0(r,e(486),e(572),a-1,f(200),f(136),"-y",4,4),E(r,b,10,2014-f(128)-220,"z",e(568),a+80,f(128)+(2014-f(128)-220)/2,12),[["r",1880],["y",1940],["g",1820]].sort((v,F)=>v[1]-F[1]).forEach(([v,F],X)=>E(r,m.lamp[v],28,58,"z",e(568),a+80,1820+X*60+29,20)),E(r,p,30,12,"z",e(568),a+80,2008,20),s(r,h,e(200),e(292),a-10,a+300,f(340),f(322)),s(r,p,e(232),e(262),a-18,a-10,f(334),f(328),!1),s(r,n,e(320),e(352),a-40,a+40,860,905,!1),E(r,m.lamp.r,12,20,"y",e(336),a-50,882,16),s(r,l,e(300),e(465),a+10,S-20,f(480),f(370)),s(r,p,e(445),e(452),a+2,a+10,f(445),f(405),!1),s(r,h,e(152),e(230),a+40,S-40,f(480),f(418)),s(r,h,e(235),e(295),a+40,S-60,f(480),f(440)),s(r,h,d+i-10,d+i+40,a+150,a+330,330,560),r}async function W2(y){let{scene:r,camera:d,controls:a,renderer:i,$:o}=y;i.shadowMap.enabled=!1,r.add(new w.HemisphereLight(16777215,12174281,1.5));let u=new w.DirectionalLight(16777215,1.35);u.position.set(-8,14,9),r.add(u);let c=new w.DirectionalLight(16777215,.5);c.position.set(9,6,-8),r.add(c);let e=new w.Mesh(new w.PlaneGeometry(28.4,27.4),new w.MeshBasicMaterial({color:1216521,toneMapped:!1}));e.rotation.x=-Math.PI/2,e.position.set(0,-.003,-(17265-j)*O),e.name="floor",r.add(e);let f=new w.Group;f.scale.setScalar(O),r.add(f);let l=new w.ObjectLoader,b=l.parse(q1),h=new w.Color(764069),n={};b.children.filter(t=>/^M\d|chip|cart/.test(t.userData.gid||"")).forEach(t=>t.traverse(x=>{if(!x.isMesh||!x.material||Array.isArray(x.material))return;let G=x.material;if(!G.color||G.transparent||(G.metalness??0)>.5||G.userData.tl||/^LAMP/.test(G.name))return;G.color.getHSL(n);let B=n.s<.18&&n.l>.55,g=n.h>.4&&n.h<.56&&n.s>.2&&n.l>.08&&n.l<.75;(B||g)&&(G.color.copy(h).multiplyScalar(B?n.l<.75?.85:1:Math.max(.35,Math.min(1.4,n.l/.42))),G.userData.tl=1,G.userData.main=1)}));let p=new w.Object3D;p.name="WORKER";let S=r2(f,{WORKER:p},b,"L4");for(const c of S.L4.children)c.userData.obj==="cabinet"&&(c.userData.__cab=1);const RMCAB=G=>{for(const c of[...G.children])c.userData.__cab&&G.remove(c)};const CUT56=B=>{B.updateMatrixWorld(!0);const v=new P;B.traverse(m=>{if(!m.isMesh)return;const g=m.geometry,Pa=g.attributes.position,I=g.index,n=I?I.count/3:Pa.count/3,pts=new Float32Array(Pa.count*3);for(let i=0;i<Pa.count;i++)v.fromBufferAttribute(Pa,i).applyMatrix4(m.matrixWorld),pts[3*i]=v.x+k,pts[3*i+1]=j-v.z,pts[3*i+2]=v.y;const keep=[];for(let t=0;t<n;t++){const a=I?I.getX(3*t):3*t,b=I?I.getX(3*t+1):3*t+1,c=I?I.getX(3*t+2):3*t+2;const cy=(pts[3*a+1]+pts[3*b+1]+pts[3*c+1])/3,ch=(pts[3*a+2]+pts[3*b+2]+pts[3*c+2])/3,cx=(pts[3*a]+pts[3*b]+pts[3*c])/3;if(cy<27330&&ch<900)continue;if(cx>28060&&cy>27160&&cy<28480&&ch<900)continue;keep.push(a,b,c)}g.setIndex(keep)})};for(let t of[...S.L4.children])t.name==="WORKER"&&S.L4.remove(t);let z=l.parse(J1);z.name="WASH";{let{ox:t,oy:x}=S.L4.userData.washAt;z.rotation.y=Math.PI/2,z.position.set(t-k,0,-(x-j));let G=[];z.traverse(g=>{(g.isLine||g.isLineSegments)&&g.material&&g.material.color&&(g.material.color.getHSL(n),n.s>.4&&(n.h<.06||n.h>.94)&&G.push(g))});let B=z.children.find(g=>g.name==="operator");B&&G.push(B),G.forEach(g=>g.parent.remove(g)),S.L4.add(z)}let v=[],F=(t,x,G)=>(t.userData.obj=x,t.userData.n=G||"",v.push(t),t),X=t=>b.getObjectByName(t),$={},K0=[0,1,2].map(t=>X("GAUGE"+t)),s0=X("LIFTMOV"),a0=X("LIFTPROD");a0&&(a0.visible=!1);for(let t of[1,2,3,4,5,6])$[t]={g:X("M"+t),door:X("DOOR"+t),chuck:X("CHUCK"+t)};let i0={};b.traverse(t=>{t.material&&!Array.isArray(t.material)&&/^LAMP/.test(t.material.name)&&(i0[t.material.name]=t.material)});{let t=[];b.traverse(x=>{x.name==="NU"&&t.push(x)}),t.forEach(x=>x.parent.remove(x))}for(let t of[...b.children]){let x=t.userData.gid||"";if(/^M\d/.test(x)){let G=$[+x.slice(1)];o0(t,[G.door,G.chuck]),o0(G.door),F(t,"obj.lathe",x)}else x==="table"?(o0(t,K0),F(t,"obj.table")):x==="lift"?(o0(t,[s0]),F(t,"obj.lift")):(o0(t),F(t,"obj.unit"))}for(let t of[...S.L4.children])if(!(t===b||!t.isGroup)){if(t===z){o0(t),F(t,"obj.wash");continue}o0(t),F(t,/L4-G/.test(t.userData.machine||"")?"obj.grinder":"obj.unit")}let n0=l.parse(Q1),Q=["raw","a","fin"].map(t=>n0.getObjectByName("PROD_"+t)),C=[],T=new w.Group;b.add(T);for(let t=0;t<z1.NP;t++){let x=new w.Mesh(Q[0].geometry,Q[0].material);x.visible=!1,x.matrixAutoUpdate=!0,T.add(x),C.push(x)}b.name="OLD4",T.name="POOL";let W=6650,H=S.L4.clone(!0);H.position.z=-W,f.add(H),RMCAB(H);for(let t of[...H.children])t.isMesh&&t.material&&t.material.isMeshBasicMaterial&&H.remove(t);{let t=new w.MeshBasicMaterial({color:16777215,toneMapped:!1}),x=(B,g,L,A)=>{let I=new w.Mesh(new w.PlaneGeometry(g-B,A-L),t);I.rotation.x=-Math.PI/2,I.position.set((B+g)/2-k,2,-((L+A)/2-j)),I.raycast=()=>{},f.add(I)},G=(B,g,L,A,I)=>{x(B,g,L,L+I),x(B,g,A-I,A),x(B,B+I,L,A),x(g-I,g,L,A)};G(13099,40259,10649,16649,100),x(39411,39461,10749,16549),G(35624,36224,14337,14857,40),G(37121,37721,14337,14857,40)}let L0={};H.traverse(t=>{t.isMesh&&t.material&&!Array.isArray(t.material)&&/^LAMP/.test(t.material.name)&&(L0[t.material.name]??=t.material.clone(),t.material=L0[t.material.name])}),H.traverse(t=>{t.userData.obj&&!t.isBone&&v.push(t)});let l0=H.getObjectByName("OLD4"),H0={};for(let t of[1,2,3,4,5,6])H0[t]={door:l0.getObjectByName("DOOR"+t),chuck:l0.getObjectByName("CHUCK"+t)};let P0=13300,t0=S.L4.clone(!0);t0.position.z=-P0,f.add(t0),RMCAB(t0);for(let t of[...t0.children])t.isMesh&&t.material&&t.material.isMeshBasicMaterial&&t0.remove(t);{let t=new w.MeshBasicMaterial({color:16777215,toneMapped:!1}),x=(B,g,L,A)=>{let I=new w.Mesh(new w.PlaneGeometry(g-B,A-L),t);I.rotation.x=-Math.PI/2,I.position.set((B+g)/2-k,2,-((L+A)/2-j)),I.raycast=()=>{},f.add(I)},G=(B,g,L,A,I)=>{x(B,g,L,L+I),x(B,g,A-I,A),x(B,B+I,L,A),x(g-I,g,L,A)};G(13099,40259,17577,23349,100),x(39411,39461,17677,23249),G(35686,36286,20824,21344,40),G(37286,37886,20824,21344,40)}let u1={};t0.traverse(t=>{t.isMesh&&t.material&&!Array.isArray(t.material)&&/^LAMP/.test(t.material.name)&&(u1[t.material.name]??=t.material.clone(),t.material=u1[t.material.name])});let w0=t0.getObjectByName("OLD4"),E1={};for(let t of[1,2,3,4,5,6])E1[t]={door:w0.getObjectByName("DOOR"+t),chuck:w0.getObjectByName("CHUCK"+t)};f.updateMatrixWorld(!0);{let t=g=>new w.Box3().setFromObject(g).getCenter(new P),x=[1,2,3,4,5,6].map(g=>({no:g,g:w0.getObjectByName("M"+g)})).filter(g=>g.g).map(g=>({...g,c:t(g.g)})),G=x.reduce((g,L)=>g+L.c.z,0)/x.length,B=x.filter(g=>g.c.z<G).sort((g,L)=>L.c.x-g.c.x)[0];for(let g of[...w0.children]){if(g.name==="POOL")continue;let L=t(g);new w.Box3().setFromObject(g).getSize(new P).x<2.5&&Math.abs(L.x-B.c.x)<.9&&L.z<B.c.z+.3&&(g.visible=!1)}}t0.traverse(t=>{t.userData.obj&&!t.isBone&&t.visible&&v.push(t)});let o1=19950,z0=S.L4.clone(!0);z0.position.z=-o1,f.add(z0),RMCAB(z0);for(let t of[...z0.children])t.isMesh&&t.material&&t.material.isMeshBasicMaterial&&z0.remove(t);{let t=new w.MeshBasicMaterial({color:16777215,toneMapped:!1}),x=(B,g,L,A)=>{let I=new w.Mesh(new w.PlaneGeometry(g-B,A-L),t);I.rotation.x=-Math.PI/2,I.position.set((B+g)/2-k,2,-((L+A)/2-j)),I.raycast=()=>{},f.add(I)},G=(B,g,L,A,I)=>{x(B,g,L,L+I),x(B,g,A-I,A),x(B,B+I,L,A),x(g-I,g,L,A)};G(13099,40259,24317,30257,100),x(39411,39461,24417,30157),G(14679,17729,27317,28597,50),x(33230,34658,28212,28262),x(33230,33280,28212,30157),G(35821,36421,27351,27871,40),G(37420,38020,27351,27871,40)}let s1={};z0.traverse(t=>{t.isMesh&&t.material&&!Array.isArray(t.material)&&/^LAMP/.test(t.material.name)&&(s1[t.material.name]??=t.material.clone(),t.material=s1[t.material.name])});let M0=z0.getObjectByName("OLD4"),T1={};for(let t of[1,2,3,4,5,6])T1[t]={door:M0.getObjectByName("DOOR"+t),chuck:M0.getObjectByName("CHUCK"+t)};f.updateMatrixWorld(!0);{let t=g=>new w.Box3().setFromObject(g).getCenter(new P),x=[1,2,3,4,5,6].map(g=>({no:g,g:M0.getObjectByName("M"+g)})).filter(g=>g.g).map(g=>({...g,c:t(g.g)})),G=x.reduce((g,L)=>g+L.c.z,0)/x.length,B=x.filter(g=>g.c.z<G).sort((g,L)=>L.c.x-g.c.x)[0];for(let g of[...M0.children]){if(g.name==="POOL")continue;let L=t(g);new w.Box3().setFromObject(g).getSize(new P).x<2.5&&Math.abs(L.x-B.c.x)<.9&&L.z<B.c.z+.3&&(g.visible=!1)}}z0.traverse(t=>{t.userData.obj&&!t.isBone&&t.visible&&v.push(t)});{let t=await c1("glb-fp56"),x=new f1.GLTFLoader;x.setMeshoptDecoder(b1.MeshoptDecoder);let B=(await new Promise((g,L)=>x.parse(t,"",g,L))).scene;B.traverse(g=>{g.isMesh&&(g.material.flatShading=!0,g.material.side=w.DoubleSide,g.material.needsUpdate=!0)}),B.position.set(27111-k,0,j-27700),CUT56(B),f.add(B),F(B,"obj.unit","FP56"),window.__fp56=B}let R1=(t,x,G,B,g,L)=>{let A=y0(f,t,x,G,B,g,L);A.traverse(I=>{I.isMesh&&I.material&&I.material.transparent&&(I.visible=!1)}),o0(A),F(A,"obj.unit",L)};{let t=j2(f);o0(t,[t.children.find(x=>x.isGroup)]),F(t,"obj.unit","FP58"),window.__fp58=t}R1(24130,21390,690,830,"L2-KRT420","KIRA KRT420"),R1(25200,21390,700,830,"L2-HD120","HORNGDAR HD120");{let t=new w.Group;f.add(t),0,o0(t),F(t,"obj.unit")}{let t=await c1("glb-drill"),x=new f1.GLTFLoader;x.setMeshoptDecoder(b1.MeshoptDecoder);let B=(await new Promise((D,Z)=>x.parse(t,"",D,Z))).scene;B.traverse(D=>{D.isMesh&&(D.material.flatShading=!0,D.material.side=w.DoubleSide,D.material.needsUpdate=!0)});let g=new w.Group,L=new w.Group;L.add(B);{let D=new w.Box3().setFromObject(B).getSize(new P);L.scale.set(2500/D.x,1750/D.y,1400/D.z)}g.add(L),g.rotation.y=Math.PI,f.add(g),g.updateMatrixWorld(!0);let A=new w.Box3().setFromObject(g),I=A.getCenter(new P);g.position.set(26820-k-I.x/O,-A.min.y/O,-(21260-j)-(I.z-f.position.z)/O),F(g,"obj.unit","FP59"),window.__fp59=g}let n1=[{dz:0,toff:0,lathe:$,gauges:K0,liftMov:s0,lampMats:i0,pool:C,ops:null},{dz:-o1,toff:11,lathe:T1,gauges:[0,1,2].map(t=>M0.getObjectByName("GAUGE"+t)),liftMov:M0.getObjectByName("LIFTMOV"),lampMats:s1,pool:M0.getObjectByName("POOL").children,ops:null},{dz:-P0,toff:37,lathe:E1,gauges:[0,1,2].map(t=>w0.getObjectByName("GAUGE"+t)),liftMov:w0.getObjectByName("LIFTMOV"),lampMats:u1,pool:w0.getObjectByName("POOL").children,ops:null},{dz:-W,toff:21,lathe:H0,gauges:[0,1,2].map(t=>l0.getObjectByName("GAUGE"+t)),liftMov:l0.getObjectByName("LIFTMOV"),lampMats:L0,pool:l0.getObjectByName("POOL").children,ops:null}];f.updateMatrixWorld(!0);let U=new Int16Array(await c1("motion")),{NF:m1,REC:k0,FPS:u2,T:y1,NP:D1}=z1,o2=[2,4,6,1,3,5],U1=72,O1=5,Y1=O1+3*U1,h1=Y1+D1*8,X1=h1+6,Z1=X1+6,K1=Z1+6,s2=K1+21,Q0=b.position,l1=0,n2=(t,x,G,B=new P)=>B.set((Q0.x+t)*O,x*O,(Q0.z+l1+G)*O);await Z2("worker_m_coverall","clips_m");let m2=()=>[0,1,2].map(()=>{let t=d2();r.add(t.root);for(let x of["L","R"])t.B[x+"_Forearm"].position.multiplyScalar(1.14),t.B[x+"_Hand"].position.multiplyScalar(1.18);return t.rest={},Object.entries(t.B).forEach(([x,G])=>t.rest[x]=G.quaternion.clone()),t.root.updateMatrixWorld(!0),t.restHeadInv=t.B.Head.getWorldQuaternion(new w.Quaternion).invert(),F(t.root,"obj.op"),t});n1.forEach(t=>t.ops=m2());let H1=n1.flatMap(t=>t.ops),c0=(t,x,G,B)=>{let g=d2();g.root.position.set(t,0,x),g.root.rotation.y=G,r.add(g.root);let L=new w.AnimationMixer(g.root),A=Z0.clips.clips_m.find(I=>I.name===B);return A&&L.clipAction(A).play(),L.setTime(Math.random()*4),Z0.mixers.push(L),F(g.root,"obj.op"),g};{z.updateMatrixWorld(!0);let t=new P(150,0,600).applyMatrix4(z.matrixWorld);0}c0((27852-k)*O,-(26704-j)*O,Math.PI/2,"work_table"),c0((27470-k)*O,-(20150-j)*O,Math.PI/2,"work_table");const XU=await(async()=>{
+/* ================= chung ================= */
+const SCL=52.5/45;/* rút chu kỳ máy tiện 52,5 s → 45 s */
+const LN=[{n:"L4",dz:0,bk:0,G:S.L4},{n:"L3",dz:6650,bk:3,G:H},{n:"L2",dz:13300,bk:2,G:t0},{n:"L1",dz:19950,bk:1,G:z0}];
+const WP=(x,y,h=0)=>new P((x-k)*O,h*O,-(y-j)*O);
+const MP=(x,y,h=0)=>new P(x-k,h,-(y-j));
+const clipBy=n=>Z0.clips.clips_m.find(a=>a.name===n);
+const walkClip=(()=>{const c=clipBy("walk_neutral_01").clone();for(const t of c.tracks)if(t.name==="Bip01.position")for(let i=0;i<t.values.length;i+=3)t.values[i]=0,t.values[i+2]=0;return c})();
+const SM=(c,r0=.5,m0=.2,o={})=>new w.MeshStandardMaterial({color:c,roughness:r0,metalness:m0,...o});
+const mat={hammer:SM(10987438,.75,.25),tray:SM(5989990,.55,.3),leg:SM(4210752,.6,.3),black:SM(1710618,.5,.2),chrome:SM(13687000,.3,.55),red:SM(13115434,.5,.1),
+ white:SM(15592941,.55,0),greyL:SM(10133926,.5,.2),grey:SM(5988710,.55,.25),teal:SM(764069,.55,.05),tealD:SM(557182,.6,.05),orange:SM(12876346,.6,.05),belt:SM(2236962,.7,.05),
+ rack:SM(15790320,.6,0),steel:SM(12105912,.3,.6)};
+/* vật liệu sản phẩm: phôi = đúng màu phôi trên băng tải đầu vào; sau tiện xám sáng; qua 3 máy mài chuyển dần sang trắng */
+/* màu SP: phôi nâu đất toàn bộ; sau tiện chỉ 2 đầu tiện trắng; qua 3 máy mài thì trắng dần toàn bộ */
+const SMs=(c,r0,m0)=>new w.MeshStandardMaterial({color:c,roughness:r0,metalness:m0});
+const BRN=SMs(7951928,.85,.05),WHT=SMs(15527148,.3,.35),G1M=SMs(11905432,.6,.2),G2M=SMs(13748922,.45,.3),DRK=SMs(1315860,.7,.1);
+function v1m(gs){const pos=[],nor=[];for(const g0 of gs){const g=g0.index?g0.toNonIndexed():g0;pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array)}const g=new w.BufferGeometry;g.setAttribute("position",new w.Float32BufferAttribute(pos,3));g.setAttribute("normal",new w.Float32BufferAttribute(nor,3));return g}
+/* SP Ø26×300 theo ảnh: đoạn [từ,đến,bán kính,vật liệu] tính từ đầu trái; vật liệu 0 = thân (nâu/xám mài dần), 1 = đoạn tiện sáng, 2 = lỗ */
+const prodGeo=(segs,hole)=>{const L=300,parts=[],mats=[];
+ for(const[a,b,R,mi]of segs){const g=new w.CylinderGeometry(R,R,b-a,16,1,!1);g.rotateZ(-Math.PI/2);g.translate(a+(b-a)/2-L/2,0,0);parts.push(g);mats.push(mi)}
+ if(hole!=null){const g=new w.CylinderGeometry(1.8,1.8,26.6,8);g.translate(hole-L/2,0,0);parts.push(g);mats.push(2)}
+ const geo=v1m(parts);let off=0;geo.clearGroups();parts.forEach((p,i)=>{const n=p.index?p.index.count:p.attributes.position.count;geo.addGroup(off,n,mats[i]);off+=n});return geo};
+const LEND=[[0,16,13,1],[16,18.5,12,1],[18.5,43,13,0],[43,53,13,1]],REND=[[274,281,13,1],[281,283,12,1],[283,289,13,1],[289,291,12,1],[291,300,13,1]];
+const GEO={raw:prodGeo([[0,300,13,0]]),a:prodGeo([...LEND,[53,300,13,0]],48),fin:prodGeo([...LEND,[53,274,13,0],...REND],48)};
+const MT={raw:[BRN,BRN,DRK],turn:[BRN,WHT,DRK],g1:[G1M,WHT,DRK],g2:[G2M,WHT,DRK],wh:[WHT,WHT,DRK]};
+Q[0].geometry=GEO.raw;Q[0].material=MT.raw;Q[1].geometry=GEO.a;Q[1].material=MT.turn;Q[2].geometry=GEO.fin;Q[2].material=MT.turn;
+const PG=GEO.fin;const PM={raw:MT.raw,turn:MT.turn,wh:MT.wh};
+CRm.p.color.setHex(7951928);CRm.p.roughness=.85;CRm.p.metalness=.05;
+const box=(g,m,x0,x1,y0,y1,h0,h1)=>{const b=new w.Mesh(new w.BoxGeometry(x1-x0,h1-h0,y1-y0),m);b.position.set((x0+x1)/2,(h0+h1)/2,-(y0+y1)/2);g.add(b);return b};
+const cylY=(g,m,r0,h,x,y,z,seg=24)=>{const c=new w.Mesh(new w.CylinderGeometry(r0,r0,h,seg),m);c.position.set(x,z,-y);g.add(c);return c};
+const yawTo=(dx,dy)=>Math.atan2(dx,-dy);
+const angL=(a,b,t)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t};
+const fwd=y=>new P(Math.sin(y),0,Math.cos(y)),rgt=y=>new P(-Math.cos(y),0,Math.sin(y));
+const ramp=(u,a=.2,b=.8)=>u<a?u/a:u>b?(1-u)/(1-b):1;
+const N=Math.PI,E=Math.PI/2,Wd=-Math.PI/2,S0=0;/* hướng mặt: Bắc / Đông / Tây / Nam */
+const newProd=()=>{const m=new w.Mesh(PG,PM.turn);m.visible=!1;f.add(m);return m};
+const toF=v=>f.worldToLocal(v.clone());const putW=(m,v)=>{m.position.copy(toF(v));m.visible=!0};
+const setP=(m,x,y,h,ax="x")=>{m.position.copy(MP(x,y,h));m.rotation.set(0,ax==="y"?Math.PI/2:0,ax==="v"?Math.PI/2:0);m.visible=!0};
+/* ================= người ================= */
+function mkOp(){const o=d2();r.add(o.root);for(const x of["L","R"])o.B[x+"_Forearm"].position.multiplyScalar(1.14),o.B[x+"_Hand"].position.multiplyScalar(1.18);
+ const mx=new w.AnimationMixer(o.root),A={};
+ for(const n of["idle_neutral_01","idle_look_around_01","work_table"])A[n]=mx.clipAction(clipBy(n));A.walk=mx.clipAction(walkClip);
+ F(o.root,"obj.op");
+ const op={o,mx,A,cur:null,yaw:0,pos:[0,0],q:[],act:null};
+ op.play=(n,fd=.3)=>{if(op.cur===n)return;const a=A[n];a.enabled=!0;a.setEffectiveTimeScale(1);a.setEffectiveWeight(1);a.reset().fadeIn(op.cur?fd:0).play();op.cur&&A[op.cur].fadeOut(fd);op.cur=n};
+ op.place=(x,y,yw)=>{op.pos=[x,y];op.yaw=yw;op.o.root.position.copy(WP(x,y));op.o.root.rotation.set(0,yw,0)};
+ return op}
+const hand=(op,s)=>d0(op.o.B[s+"_Hand"]);
+function ik(op,s,goal,wt){if(wt<=0)return;const B=op.o.B,cur=hand(op,s),tg=cur.clone().lerp(goal,Math.min(1,wt));const sh=d0(B[s+"_UpperArm"]),side=rgt(op.yaw).multiplyScalar(s==="R"?1:-1);
+ const pole=sh.clone().addScaledVector(side,.35).add(new P(0,-.35,0)).addScaledVector(fwd(op.yaw),-.1);c2(B[s+"_UpperArm"],B[s+"_Forearm"],B[s+"_Hand"],tg,pole)}
+const mid=op=>hand(op,"R").add(hand(op,"L")).multiplyScalar(.5);
+/* bộ chạy hành động tuần tự (cho người đo, người kiểm tra cuối) */
+const V=1.0;
+const A_walk=(x,y)=>({s(op,dt){const dx=x-op.pos[0],dy=y-op.pos[1],L=Math.hypot(dx,dy);if(L<15){op.play("idle_neutral_01");return!0}const st=Math.min(L,V*1000*dt);op.pos=[op.pos[0]+dx/L*st,op.pos[1]+dy/L*st];op.yaw=angL(op.yaw,yawTo(dx,dy),Math.min(1,dt*8));op.play("walk",.2);return!1}});
+const A_turn=(yw,clip="idle_neutral_01")=>({t:0,s(op,dt){this.t+=dt;op.yaw=angL(op.yaw,yw,Math.min(1,dt*7));op.play(clip);return this.t>.45}});
+const A_do=(dur,clip,hook,yw)=>({t:0,s(op,dt){this.t+=dt;if(yw!==void 0)op.yaw=angL(op.yaw,yw,Math.min(1,dt*7));op.play(clip);op.hook=hook?(o2)=>hook(o2,Math.min(1,this.t/dur),this.t,dt):null;return this.t>=dur}});
+const A_wait=(cond,clip="idle_neutral_01",hook)=>({t:0,s(op,dt){this.t+=dt;op.play(clip);op.hook=hook?(o2)=>hook(o2,this.t,dt):null;if(cond()){op.hook=null;return!0}return!1}});
+const A_call=fn=>({s(){fn();return!0}});
+function runOp(op,dt){if(!op.act&&op.q.length)op.act=op.q.shift();op.hook=null;if(op.act&&op.act.s(op,dt))op.act=null;if(!op.act&&!op.q.length)op.play(op.idle||"idle_look_around_01");
+ op.o.root.position.copy(WP(op.pos[0],op.pos[1]));op.o.root.rotation.set(0,op.yaw,0);op.mx.update(dt);op.o.root.updateMatrixWorld(!0);op.hook&&op.hook(op);op.post&&op.post(op)}
+/* ================= thước đo + tay quay (máy mài) ================= */
+const dialTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.fillStyle="#f4f2ea";x.beginPath();x.arc(64,64,62,0,7);x.fill();x.strokeStyle="#222";x.lineWidth=2;for(let i=0;i<50;i++){const a=i/50*Math.PI*2,l=i%5?8:16;x.beginPath();x.moveTo(64+Math.sin(a)*58,64-Math.cos(a)*58);x.lineTo(64+Math.sin(a)*(58-l),64-Math.cos(a)*(58-l));x.stroke()}x.fillStyle="#1f3f6e";x.font="bold 14px Arial";x.textAlign="center";x.fillText("0.001",64,92);const t=new w.CanvasTexture(c);t.colorSpace=w.SRGBColorSpace;return t})();
+function mkGauge(cx,cy,face,rot=0){/* face: hướng người đứng nhìn vào (yaw của người); rot: xoay thêm quanh trục đứng */const g=new w.Group();g.position.copy(MP(cx,cy));g.rotation.y=face+Math.PI+rot;f.add(g);
+ box(g,mat.tray,-230,230,-160,160,805,820);box(g,mat.tray,-230,230,-160,-148,820,842);box(g,mat.tray,-230,230,148,160,820,842);box(g,mat.tray,-230,-218,-148,148,820,842);box(g,mat.tray,218,230,-148,148,820,842);
+ for(const[a,b]of[[-215,-145],[185,-145],[-215,115],[185,115]])box(g,mat.leg,a,a+30,b,b+30,0,805);box(g,mat.leg,-215,215,-145,145,240,255);
+ const base=cylY(g,mat.hammer,80,40,-20,10,840);base.scale.set(1,1,1.25);box(g,mat.hammer,-45,5,-10,40,860,1000);
+ const arc=new w.Mesh(new w.TorusGeometry(105,20,10,28,Math.PI*1.25),mat.hammer);arc.position.set(30,1095,-15);arc.rotation.z=-Math.PI*.12;g.add(arc);
+ const sp=new w.Mesh(new w.CylinderGeometry(13,13,90,16),mat.chrome);sp.rotation.z=Math.PI/2;sp.position.set(-85,1120,-15);g.add(sp);
+ const kn=new w.Mesh(new w.CylinderGeometry(28,32,30,10),mat.black);kn.rotation.x=Math.PI/2;kn.position.set(-35,955,45);g.add(kn);
+ const anv=new w.Mesh(new w.CylinderGeometry(10,10,70,12),mat.chrome);anv.position.set(30,1035,-15);g.add(anv);
+ const bez=new w.Mesh(new w.CylinderGeometry(48,48,22,32),mat.hammer);bez.rotation.x=Math.PI/2;bez.position.set(125,1110,-5);g.add(bez);
+ const fc=new w.Mesh(new w.CircleGeometry(42,32),new w.MeshBasicMaterial({map:dialTex,toneMapped:!1}));fc.position.set(125,1110,7);g.add(fc);
+ const nd=new w.Mesh(new w.BoxGeometry(3,36,2),mat.red);nd.geometry.translate(0,16,0);nd.position.set(125,1110,9);g.add(nd);
+ F(g,"obj.unit");const slot=new P(30,1072,-15);return{g,nd,slotW:()=>g.localToWorld(slot.clone())}}
+function mkWheel(x,y){const g=new w.Group();g.position.copy(MP(x,y,1085));f.add(g);
+ const d=new w.Mesh(new w.CylinderGeometry(114,114,10,40),mat.chrome);d.rotation.x=Math.PI/2;d.position.z=4;g.add(d);
+ for(let i=0;i<24;i++){const t=new w.Mesh(new w.BoxGeometry(10,8,12),mat.chrome);const a=i/24*Math.PI*2;t.position.set(Math.cos(a)*112,Math.sin(a)*112,4);t.rotation.z=a;g.add(t)}
+ const c=new w.Mesh(new w.CylinderGeometry(32,32,24,20),mat.chrome);c.rotation.x=Math.PI/2;c.position.z=14;g.add(c);
+ const h=new w.Mesh(new w.CylinderGeometry(13,11,80,12),mat.black);h.rotation.x=Math.PI/2;h.position.set(85,0,48);g.add(h);return g}
+/* ================= băng tải răng (bên phải máy khoan L1, L2) ================= */
+function mkCleat(x0,x1,yA,yB,h,dz){const g=new w.Group();f.add(g);const y0=yA+dz,y1=yB+dz,L=y1-y0;
+ const G0=new w.Group();g.add(G0);G0.position.set(0,0,0);
+ const bx=(m,a,b,c,d,e,ff)=>{const q=new w.Mesh(new w.BoxGeometry(b-a,ff-e,d-c),m);q.position.copy(MP((a+b)/2,(c+d)/2,(e+ff)/2));G0.add(q);return q};
+ bx(mat.white,x0,x0+30,y0,y1,h-120,h+60);bx(mat.white,x1-30,x1,y0,y1,h-120,h+60);bx(mat.white,x0-20,x0,y0,y1,h-40,h+180);bx(mat.white,x1,x1+20,y0,y1,h-40,h+180);
+ bx(mat.belt,x0+30,x1-30,y0,y1,h-22,h);
+ for(const[a,b]of[[y0+120,y0+180],[y1-180,y1-120]])for(const xx of[x0+40,x1-80])bx(mat.teal,xx,xx+40,a,b,0,h-120);
+ for(const yy of[y0,y1]){const c=new w.Mesh(new w.CylinderGeometry(45,45,x1-x0-60,20),mat.grey);c.rotation.z=Math.PI/2;c.position.copy(MP((x0+x1)/2,yy,h-45));G0.add(c)}
+ const n=Math.floor(L/116),cg=new w.BoxGeometry(30,26,16),im=new w.InstancedMesh(cg,mat.orange,n*2);g.add(im);
+ const mt=new w.Matrix4;let off=0;
+ const upd=dt=>{off=(off+dt*300)%116;let c=0;for(let i=0;i<n;i++){const yy=y1-((i*116+off)%L);for(const xx of[x0+80,x1-80]){mt.makeTranslation((xx-k),h+13,-(yy-j));im.setMatrixAt(c++,mt)}}im.instanceMatrix.needsUpdate=!0};upd(0);
+ F(g,"obj.unit");return{upd}}
+/* ================= khay (giá) + xe chở ở kiểm tra cuối ================= */
+/* khay theo video: khung xám, 5 chỗ SP, 2 đầu có tấm chặn — gốc ở đáy giữa, trục SP theo x cục bộ */
+const KG=SM(9474192,.45,.55),KGD=SM(6316128,.5,.5);
+const KSLOT=[-88,-44,0,44,88];
+function mkKhay(){const g=new w.Group();
+ const b=(m,x0,x1,y0,y1,z0,z1)=>{const q=new w.Mesh(new w.BoxGeometry(x1-x0,y1-y0,z1-z0),m);q.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.add(q);return q};
+ for(const x of[-190,180]){b(KG,x,x+10,0,80,-120,120);for(const z of KSLOT)b(KGD,x-2,x+12,38,52,z-15,z+15)}
+ for(const z of[-120,110])b(KG,-190,190,0,22,z,z+10);
+ for(const x of[-120,120])b(KG,x-10,x+10,0,10,-120,120);
+ for(const z of KSLOT){const r0=new w.Mesh(new w.CylinderGeometry(6,6,370,8),mat.steel);r0.rotation.z=Math.PI/2;r0.position.set(0,14,z);g.add(r0)}
+ const im=new w.InstancedMesh(PG,MT.wh,5);im.count=0;g.add(im);
+ g.userData.set=n=>{const mt=new w.Matrix4;for(let i=0;i<n;i++){mt.makeTranslation(0,33,KSLOT[i]);im.setMatrixAt(i,mt)}im.count=n;im.instanceMatrix.needsUpdate=!0;g.userData.n=n};
+ g.userData.set(0);g.userData.slotL=i=>new P(0,33,KSLOT[i]);return g}
+/* xe chở SP theo ảnh thật: khung thép hộp xanh, 2 vách đầu cao (tấm đen + nẹp trắng dọc), đáy đen + 2 thanh nhựa trắng xẻ răng, hở 2 bên dài, 4 bánh */
+function mkCart(cx,cy,dz,rot=0){const g=new w.Group();g.position.copy(MP(cx,cy+dz));g.rotation.y=rot;f.add(g);
+ const fr=SM(764069,.55,.1),bk=SM(1907997,.6,.1),wt=SM(15921906,.5,0);
+ const b=(m,x0,x1,y0,y1,h0,h1)=>box(g,m,x0,x1,y0,y1,h0,h1);const X=450,Y=304,T=40,H0=170,HF=560,H1=1038;
+ /* khung dưới */
+ for(const x of[-X+40,X-80])for(const y of[-Y,Y-T])b(fr,x,x+T,y,y+T,H0,HF);
+ for(const y of[-Y,Y-T])b(fr,-X+40,X-40,y,y+T,H0,H0+T),b(fr,-X+40,X-40,y,y+T,HF-T,HF);
+ for(const x of[-X+40,X-80])b(fr,x,x+T,-Y,Y,H0,H0+T);b(fr,-60,-20,-Y,Y,H0,H0+T);b(fr,20,60,-Y,Y,H0,H0+T);
+ /* 2 vách đầu: khung hộp + tấm đen + nẹp trắng dọc */
+ for(const sx of[-1,1]){const x0=sx<0?-X:X-50,x1=x0+50;
+  b(fr,x0,x1,-Y,-Y+T,HF-T,H1);b(fr,x0,x1,Y-T,Y,HF-T,H1);b(fr,x0,x1,-Y,Y,H1-T,H1);
+  const xi=sx<0?x1:x0;b(bk,xi-(sx<0?0:8),xi+(sx<0?8:0),-Y+T,Y-T,HF,H1-T);
+  for(const y of[-230,-110,0,110,230])b(wt,xi+(sx<0?8:-20),xi+(sx<0?20:-8),y-18,y+18,HF+10,H1-50)}
+ /* đáy đen + 2 thanh răng trắng chạy giữa 2 vách */
+ b(fr,-X,X,-Y,Y,HF,HF+20);b(bk,-X+50,X-50,-Y+20,Y-20,HF+20,HF+30);
+ const RZ=[-150,150];for(const y of RZ){b(wt,-X+50,X-50,y-25,y+25,HF+30,HF+48);for(let x=-X+70;x<X-60;x+=40)b(wt,x-8,x+8,y-25,y+25,HF+48,HF+62)}
+ b(wt,-X+50,X-50,-Y+20,-Y+50,HF+30,HF+46);b(wt,-X+50,X-50,Y-50,Y-20,HF+30,HF+46);
+ /* bánh xe */
+ for(const x of[-X+90,X-90])for(const y of[-Y+70,Y-70]){b(fr,x-55,x+55,y-55,y+55,H0-14,H0);b(fr,x-10,x+10,y-30,y+30,85,H0-14);const wl=new w.Mesh(new w.CylinderGeometry(80,80,45,20),mat.black);wl.rotation.x=Math.PI/2;wl.position.set(x,80,-y);g.add(wl)}
+ F(g,"obj.unit");
+ /* vị trí đặt khay trong lòng xe: trục SP theo y của xe (vuông góc 2 vách), 2 hàng × 2 cột × 3 lớp */
+ const spots=[];for(let i=0;i<8;i++)spots.push([-360+i*103,0,HF+62]);/* khay dựng đứng trong xe, hàng 5 SP theo chiều ngang xe, xếp nối nhau dọc 2 vách */
+ const placed=[];let n=0;
+ g.updateMatrixWorld(!0);return{front:rot?[cx+560,cy]:[cx,cy-520],spot(){const s=spots[n%spots.length];return g.localToWorld(new P(s[0],s[2],-s[1]))},
+  add(kh){if(n>=spots.length){placed.forEach(o=>f.remove(o));placed.length=0;n=0}const s=spots[n],c=kh.clone();c.userData=Object.assign({},kh.userData);c.position.copy(f.worldToLocal(g.localToWorld(new P(s[0],s[2],-s[1]))));c.rotation.set(0,rot+Math.PI/2,0);c.userData.set&&0;f.add(c);placed.push(c);n++},yaw:0}}
+/* ================= dòng sản phẩm (sau băng tải ra máy tiện) ================= */
+const VP=.3;/* tốc độ băng tải m/s */
+const LIFTX=28330,AX=6105,AEND=27300;
+const hAxis=x=>x<29420?963:x<35550?975:x<35650?975+(x-35550)*1.55:1130;/* từ 35650 SP lên băng tải con lăn vào máy rửa (thẳng hàng AX) */
+const matAxis=x=>x<30466?MT.turn:x<32796?MT.g1:x<35122?MT.g2:MT.wh;
+const inclPath=[[LIFTX,7180,928],[LIFTX,6469,1241],[LIFTX,6330,1160],[LIFTX,AX,963]];
+const drillPath=[[27360,7404,913],[27360,7600,1000],[27360,8350,1000],[27850,8350,1000,3],[28330,8350,1000],[LIFTX,8300,893],[LIFTX,7229,893]];
+/* sau mài: vào máy rửa, quay đầu, ra nằm ngang tại đường kẻ xanh (mép bàn phía SP ra) */
+/* sau mài: qua máy rửa → ra máng lót nilon ở bàn kiểm tra (trục SP theo x, chạy về phía tây trong máng) */
+/* sau mài: qua máy rửa → ra 2 vấu đỡ ở mặt bắc máy rửa, SP nằm theo hướng Tây–Đông (theo phác thảo người dùng) */
+const REST_X=37350,REST_Y=6345,REST_H=1160,ZV=new P(0,0,1),TR_Y=REST_Y,TR_H=REST_H,LANE_Y=REST_Y,LANE_H=REST_H;
+const washPath=[[36150,AX,1130],[37350,AX,1130],[37350,AX,REST_H],[REST_X,REST_Y,REST_H]];
+const FL=LN.map((L,li)=>({L,li,dz:L.dz,drill:L.n==="L1"||L.n==="L2",tick:7.5,clock:0,next:2,feed:[],busy:null,liftY:0,axis:[],wash:[],rest:[],cnt:0,trk:[],inq:[],pend:0,tbPrev:-1}));
+function pathAt(pts,s){let acc=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const dw=(a[3]||0)*VP*1000;if(s<acc+dw)return[a[0],a[1],a[2],!1];acc+=dw;if(s<=acc+L){const u=L?(s-acc)/L:1;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,!1]}acc+=L}const z=pts[pts.length-1];return[z[0],z[1],z[2],!0]}
+const pathLen=pts=>{let a=0;for(let i=0;i<pts.length-1;i++)a+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1],pts[i+1][2]-pts[i][2])+(pts[i][3]||0)*VP*1000;return a};
+const WASHL=pathLen(washPath);
+function spawnFeed(fl,x){const p={m:newProd(),x,st:"feed"};p.m.material=MT.turn;fl.feed.push(p);fl.feed.sort((a,b)=>b.x-a.x)}
+/* ---- băng tải cấp phôi (đầu vào máy tiện): phôi do người cấp xếp vào, lăn xuống, máy lấy dần tới hết ---- */
+const INP=[[19276,5650,924],[19276,6540,924],[19326,6604,905],[25311,6604,905]];const INL=pathLen(INP);
+/* băng tải vấu: phôi nằm ngang (trục x), sát nhau theo vấu, tâm cách tâm 40 mm; băng tải con lăn sau đó: phôi nối đuôi 315 mm */
+const PITCH=40,PITB=315,S1=pathLen(INP.slice(0,2)),SB=pathLen(INP.slice(0,3));
+const CAP=Math.floor(S1/PITCH)+1+Math.floor((INL-SB)/PITB)+1;
+const PICKS=[[.6,20248],[4.6,22774],[6.1,20248],[8.6,25300],[10.1,22774],[14.1,25300]];
+const rawPool=[];const getRaw=()=>{let m=rawPool.pop();if(!m){m=new w.Mesh(GEO.raw,MT.raw);f.add(m)}m.visible=!0;return m};
+function feedIn(fl,n){fl.pend+=n}
+const inDef=fl=>CAP-fl.inq.length-fl.pend;
+const capOf=ld=>ld.s-PITB>S1?ld.s-PITB:Math.min(S1,ld.s-PITCH);
+function initQ(fl,n){let i=0;for(let s=INL;s>=SB&&i<n;s-=PITB,i++)fl.inq.push({s,m:getRaw()});for(let s=S1;s>=0&&i<n;s-=PITCH,i++)fl.inq.push({s,m:getRaw()})}
+function inStep(fl,dt){const dz=fl.dz,q=fl.inq;
+ /* người cấp đặt phôi ngay sau phôi cuối trên băng tải vấu (sát 40 mm), băng tải chỉ chạy khi đầu băng tải được lấy bớt */
+ while(fl.pend>0){const t=q[q.length-1];let s0;if(t&&t.s<=S1){s0=t.s-PITCH;if(s0<0)break}else s0=S1;q.push({s:s0,m:getRaw()});fl.pend--}
+ for(let i=0;i<q.length;i++){const it=q[i],cap=i?capOf(q[i-1]):INL;it.s=Math.max(it.s,Math.min(cap,it.s+VP*1000*dt));const[x,y,h]=pathAt(INP,it.s);it.m.position.copy(MP(x,y+dz,h));it.m.rotation.set(0,0,0);it.x=x}
+ /* máy tiện lấy phôi theo đúng mốc của chuyển động máy tiện */
+ const e=n1[fl.L.bk],tb=((C0.t+e.toff)%52.5+52.5)%52.5;
+ if(fl.tbPrev>=0)for(const[pt,px]of PICKS){if(px===20248&&fl.L.n==="L4")continue;const hit=fl.tbPrev<=tb?(pt>fl.tbPrev&&pt<=tb):(pt>fl.tbPrev||pt<=tb);if(!hit)continue;
+  let bi=-1,bd=1e9;q.forEach((it,i)=>{if(it.s<SB-5)return;const d=Math.abs(it.x-px);if(d<bd){bd=d;bi=i}});
+  if(bi>=0){const it=q.splice(bi,1)[0];it.m.visible=!1;rawPool.push(it.m)}}
+ fl.tbPrev=tb}
+function flowStep(fl,dt){const dz=fl.dz;fl.clock+=dt;inStep(fl,dt);
+ const front=fl.drill?27360:LIFTX;
+ /* khi xylanh đang nâng, tấm bích chặn giữ SP phía sau lại */
+ const cap0=fl.busy&&!fl.drill?LIFTX-220:front;
+ fl.feed.forEach((p,i)=>{const t2=i?fl.feed[i-1].x-340:cap0;if(p.x<t2)p.x=Math.min(t2,p.x+VP*1000*dt);setP(p.m,p.x,7404+dz,913)});
+ if(fl.clock>=fl.next&&!fl.busy){if(fl.feed.length&&Math.abs(fl.feed[0].x-front)<3){const p=fl.feed.shift();fl.busy={p,t:0};p.st="lift";fl.next+=fl.tick;}else if(fl.clock-fl.next>fl.tick)fl.next+=fl.tick}
+ if(fl.busy){const B=fl.busy;B.t+=dt;const p=B.p;
+  if(!fl.drill){const t=B.t;
+   if(t<.6){fl.liftY=90*t/.6;setP(p.m,LIFTX,7404+dz,913+fl.liftY)}
+   else if(t<1.4){fl.liftY=90;const u=(t-.6)/.8;setP(p.m,LIFTX,7404+dz-(7404-7180)*u,1003-(1003-928)*u);if(u>=1)p.onIncl=1}
+   else if(t<2){fl.liftY=90*(1-(t-1.4)/.6);if(!p.st2){p.st2=1;p.st="path";p.pts=inclPath;p.s=0;fl.axis.push(p)}}
+   else{fl.liftY=0;fl.busy=null}}
+  else{p.st="path";p.pts=drillPath.concat(inclPath);p.s=0;fl.axis.push(p);fl.busy=null}}
+ if(fl.stop)fl.stop.position.copy(MP(LIFTX-190,7404+dz,0)).add(new P(0,fl.liftY,0));
+ for(let i=fl.axis.length-1;i>=0;i--){const p=fl.axis[i];if(p.st==="held")continue;
+  if(p.st==="path"){p.s+=VP*1000*dt;const[x,y,h,done]=pathAt(p.pts,p.s);setP(p.m,x,y+dz,h,"x");p.m.material=MT.turn;if(done){p.st="axis";p.x=LIFTX}}
+  else if(p.st==="axis"){const x0=p.x;p.x+=VP*1000*dt;if(x0<35122&&p.x>=35122)fl.cnt++,onCount(fl);if(p.x>=36150){fl.axis.splice(i,1);p.st="wash";p.s=0;fl.wash.push(p);continue}setP(p.m,p.x,AX+dz,hAxis(p.x));p.m.material=matAxis(p.x)}}
+ /* hàng chờ trước máy rửa: SP nối đuôi cách 340 mm, không chồng lên nhau */
+ {const q=fl.axis.filter(p=>p.st==="axis"&&p.x>35130).sort((a,b)=>b.x-a.x);for(let k=1;k<q.length;k++){const lim=q[k-1].x-340;if(q[k].x>lim){q[k].x=Math.max(35130,lim);if(q[k].x>lim)q[k].m.visible=!1;setP(q[k].m,q[k].x,AX+dz,hAxis(q[k].x))}}}
+ /* máy rửa → đường kẻ xanh; SP xếp hàng nối đuôi ngay trên làn ra */
+ for(let i=0;i<fl.wash.length;i++){const p=fl.wash[i];const cap=i?fl.wash[i-1].s-340:WASHL;p.s=Math.max(0,Math.min(cap,p.s+VP*1000*dt));const[x,y,h]=pathAt(washPath,p.s);setP(p.m,x,y+dz,h,"x");if((i>0&&p.s>WASHL-700)||p.s<250)p.m.visible=!1;/* SP chờ dồn trong máy rửa (bị vỏ che) */p.m.material=MT.wh;p.ready=p.s>=WASHL-1}
+}
+/* ================= can thiệp vào chuyển động ghi sẵn (sau S2 mỗi khung) ================= */
+function bakedFix(fl){const L=fl.L,e=n1[L.bk],pool=e.pool;const isL1=L.n==="L1";
+ const cur=[];
+ for(let s=0;s<pool.length;s++){const m=pool[s];if(!m.visible)continue;const x=m.position.x+19736,y=8864-m.position.z,h=m.position.y;
+  const onA=Math.abs(y-7404)<30&&Math.abs(h-900)<16,onB=Math.abs(y-6604)<30&&Math.abs(h-900)<16,onR=Math.abs(x-19276)<40&&h>912&&h<940&&y<6610;
+  if(onB||onR){m.visible=!1;continue}if(L.n==="L4"&&x>19900&&x<20800&&y>5800&&y<8200&&!onA){m.visible=!1;continue}/* băng tải cấp phôi do mô phỏng mới điều khiển */
+  if(onA)cur.push({x,s});
+  if(x>AEND+5){m.visible=!1;continue}
+  if(isL1&&!onA&&x>24500&&x<26800&&y>6450&&y<9100)m.visible=!1}
+ const nt=[];for(const c of cur){let best=null,bd=160;for(const t of fl.trk){const d=Math.abs(t.x-c.x);if(d<bd&&!t.used){bd=d;best=t}}
+  let o;if(best){best.used=1;o={x:c.x,org:best.org};if(best.x<AEND&&c.x>=AEND&&o.org!=="op3")spawnFeed(fl,AEND)}else o={x:c.x,org:(isL1&&Math.abs(c.x-25260)<120)||(L.n==="L4"&&c.x<20900)?"op3":"ok"};
+  if(o.org==="op3")pool[c.s].visible=!1;nt.push(o)}
+ fl.trk=nt;
+ if(e.liftMov)e.liftMov.position.y=fl.drill?0:fl.liftY}
+/* ---- cầm SP bằng 2 tay, mỗi tay 1 đầu (không đan chéo) ---- */
+const XV=new P(1,0,0),UPV=new P(0,1,0);
+const chest=(op,fw=.36,h=1.22)=>new P(op.o.root.position.x,h,op.o.root.position.z).addScaledVector(fwd(op.yaw),fw);
+function hold2(op,m,c,axis,wt=1){const a=axis.clone().normalize();if(a.dot(rgt(op.yaw))<0)a.negate();/* tay phải luôn cầm đầu bên phải người */if(wt>0){ik(op,"R",c.clone().addScaledVector(a,.145),wt);ik(op,"L",c.clone().addScaledVector(a,-.145),wt)}if(m){putW(m,c);m.quaternion.setFromUnitVectors(XV,a)}}
+const lerpV=(a,b,u)=>a.clone().lerp(b,Math.max(0,Math.min(1,u)));
+const slerpAx=(a,b,u)=>{const q=new w.Quaternion().setFromUnitVectors(a.clone().normalize(),b.clone().normalize());return a.clone().normalize().applyQuaternion(new w.Quaternion().slerp(q,Math.max(0,Math.min(1,u))))};
+/* ================= 1) người cấp phôi: cúi bốc 3 phôi trong thùng gỗ, xếp kín băng tải vấu của từng line rồi mới sang line sau (L1→L2→L3→L4→L1) ================= */
+function bend(op,a){if(Math.abs(a)<1e-3)return;const ax=rgt(op.yaw),B=op.o.B;N2(B.Spine1,new w.Quaternion().setFromAxisAngle(ax,-a*.55));N2(B.Spine2,new w.Quaternion().setFromAxisAngle(ax,-a*.45));op.o.root.updateMatrixWorld(!0)}
+const feeder=(()=>{const op=mkOp();op.idle="idle_neutral_01";
+ const CRX=17613,TRX=19276,WY=5700,GRIP=.1;/* CRX: tâm hàng phôi phía gần trong thùng; TRX: tâm phôi trên băng tải vấu */
+ const SX=18650,PX=18090;/* PX: chỗ đứng bốc (sát thùng), SX: chỗ đứng xếp lên băng tải vấu */
+ const A_move=(x,y,yw,dur)=>({t:0,s(o2,dt){if(!this.a){this.a=o2.pos.slice();this.y0=o2.yaw}this.t+=dt;const u=Math.min(1,this.t/dur),e=u*u*(3-2*u);o2.pos=[this.a[0]+(x-this.a[0])*e,this.a[1]+(y-this.a[1])*e];o2.yaw=angL(this.y0,yw,e);o2.play("walk",.15);return u>=1}});
+ const props=[0,1,2].map(()=>{const m=new w.Mesh(GEO.raw,MT.raw);m.visible=!1;f.add(m);return m});
+ let nCarry=0;
+ /* bó phôi: trục phôi theo hướng mặt người (= trục x, cùng chiều phôi trong thùng và trên băng tải), 3 phôi xếp cạnh nhau, 2 tay ôm 2 bên bó */
+ const grip=(o2,hp,wt)=>{const r2=rgt(o2.yaw);ik(o2,"R",hp.clone().addScaledVector(r2,.055),wt);ik(o2,"L",hp.clone().addScaledVector(r2,-.055),wt)};
+ const show=o2=>{const hp=hand(o2,"R").add(hand(o2,"L")).multiplyScalar(.5),f2=fwd(o2.yaw),r2=rgt(o2.yaw);props.forEach((m,i)=>{if(i<nCarry){putW(m,hp.clone().addScaledVector(f2,GRIP).addScaledVector(r2,(i-(nCarry-1)/2)*.03).add(new P(0,-.012,0)));m.quaternion.setFromUnitVectors(XV,f2)}else m.visible=!1})};
+ const carryP=o2=>chest(o2,.3,1.0);
+ const pick=(dz,n)=>A_do(1.7,"idle_neutral_01",(o2,u)=>{const tg=WP(CRX+GRIP*1000,WY+dz,570),k2=u<.45?u/.45:u<.55?1:1-(u-.55)/.45,e=k2*k2*(3-2*k2);
+   bend(o2,1.55*e);o2.o.root.updateMatrixWorld(!0);const hp=lerpV(carryP(o2),tg,e);grip(o2,hp,Math.min(1,u/.15));nCarry=u>=.5?n:0;show(o2)},Wd);
+ const tailY=(fl,n)=>{const t=fl.inq[fl.inq.length-1];const s0=t&&t.s<=S1?t.s-PITCH:S1;return INP[0][1]+Math.max(0,s0-PITCH*(n-1)/2)};
+ const place=(fl,n)=>A_do(1,"idle_neutral_01",(o2,u)=>{const dz=fl.dz;if(u<.02)o2.ty=tailY(fl,n);const tg=WP(TRX-GRIP*1000,o2.ty+dz,950),k2=u<.45?u/.45:u<.55?1:1-(u-.55)/.45,e=k2*k2*(3-2*k2);
+   bend(o2,.3*e);o2.o.root.updateMatrixWorld(!0);grip(o2,lerpV(carryP(o2),tg,e),Math.min(1,u/.1,(1-u)/.1+.2));
+   if(u>=.5&&nCarry){nCarry=0;feedIn(fl,n)}show(o2)},E);
+ const hold=A=>({s(o2,dt){const r=A.s(o2,dt);const h=o2.hook;o2.hook=o3=>{h&&h(o3);if(!h){grip(o3,carryP(o3),nCarry?1:0);show(o3)}};return r}});
+ const ORDER=[3,2,1,0];let li=0;
+ const plan=()=>{const fl=FL[ORDER[li]],dz=fl.dz,d=inDef(fl);
+  if(d>0){const n=Math.min(3,d);const ty=tailY(fl,n);op.q.push(pick(dz,n),hold(A_move(SX,ty+dz,E,.9)),place(fl,n),A_move(PX,WY+dz,Wd,.9),A_call(plan))}
+  else{li=(li+1)%4;const nf=FL[ORDER[li]];op.q.push(A_walk(PX,WY+nf.dz),A_turn(Wd),A_call(plan))}};
+ op.place(PX,WY+FL[3].dz,Wd);plan();
+ const st={t:0,n:0,arr:{}};op.stat=st;
+ return dt=>{runOp(op,dt)}})();
+function build(p0,yaw0,spec){let t=0,p=p0.slice(),yw=yaw0;const segs=[];
+ for(const s of spec){if(s.walk){const dx=s.walk[0]-p[0],dy=s.walk[1]-p[1],L=Math.hypot(dx,dy)/1000;if(L<.01)continue;const yy=yawTo(dx,dy),d=L/V;segs.push({walk:1,a:p.slice(),b:s.walk.slice(),t0:t,t1:t+d,yaw:yy,yawPrev:yw});t+=d;p=s.walk.slice();yw=yy}
+  else{segs.push({a:p.slice(),t0:t,t1:t+s.stay,yaw:s.yaw,yawPrev:yw,clip:s.clip,hook:s.hook,turn:s.turn??.45,arg:s.arg});t+=s.stay;yw=s.yaw}}
+ return{segs,T:t,i:0}}
+function evalTL(op,TL,t){t=((t%TL.T)+TL.T)%TL.T;let S=TL.segs,i=TL.i;if(!(S[i]&&t>=S[i].t0&&t<S[i].t1)){i=S.findIndex(q=>t>=q.t0&&t<q.t1);if(i<0)i=S.length-1;TL.i=i}
+ const q=S[i],tt=t-q.t0,u=tt/(q.t1-q.t0);let x,y,yaw;
+ if(q.walk){x=q.a[0]+(q.b[0]-q.a[0])*u;y=q.a[1]+(q.b[1]-q.a[1])*u;yaw=angL(q.yawPrev,q.yaw,Math.min(1,tt/.35));op.play("walk",.25)}
+ else{x=q.a[0];y=q.a[1];yaw=angL(q.yawPrev,q.yaw,Math.min(1,tt/q.turn));op.play(q.clip,.3)}
+ op.pos=[x,y];op.o.root.position.copy(WP(x,y));op.o.root.rotation.set(0,yaw,0);op.yaw=yaw;return{q,u,tt}}
+/* ================= 2) người đo đường kính + chỉnh đá ================= */
+const GR=[[29436,0],[31766,7],[34092,7]];
+const GS=[{px:30900,py:5330,tx:31430,ty:5300,face:E},{px:33230,py:5337,tx:33750,ty:5300,face:E},{px:35460,py:5250,tx:35350,ty:4880,face:S0}];
+const GOP=FL.map(fl=>{const dz=fl.dz,op=mkOp();op.idle="idle_look_around_01";op.place(33547,4894+dz,N);
+ const gs=GS.map(g=>mkGauge(g.tx,g.ty+dz,g.face,Math.PI/2));/* thước đo ở máy mài xoay 90° */const wh=GR.map(([r0,d])=>mkWheel(r0+470,5058+d+dz));
+ const crank=gi=>(o2,u,t,dt)=>{const W0=wh[gi];if(t>.5&&u<.9)W0.rotation.z-=dt*Math.PI*.9;const a=W0.rotation.z;ik(o2,"R",W0.getWorldPosition(new P()).add(new P(Math.cos(a)*.085,Math.sin(a)*.085,.07)),ramp(u,.12,.88))};
+ op.adj=()=>{GR.forEach(([r0,d],gi)=>op.q.push(A_walk(r0+470-170,4560+dz),A_turn(N),A_do(5,"idle_neutral_01",crank(gi),N)));op.q.push(A_walk(33547,4894+dz),A_turn(N))};
+ op.msr=()=>{GS.forEach((g,gi)=>{let pr=null,c0=null,a0=null;const near=()=>fl.axis.find(p=>p.st==="axis"&&Math.abs(p.x-g.px)<45);
+  const gap=()=>!fl.axis.some(p=>p.st==="axis"&&Math.abs(p.x-g.px)<420);
+  const slotAx=()=>{const G0=gs[gi].g;return new P(1,0,0).applyQuaternion(G0.quaternion)};
+  op.q.push(A_walk(g.px,g.py+dz),A_turn(N),
+   A_wait(()=>{const p=near();if(p){pr=p;return!0}return!1},"idle_neutral_01"),
+   /* với tới 2 đầu SP trên băng tải */
+   A_do(.7,"idle_neutral_01",(o2,u)=>{const c=WP(pr.x,AX+dz,hAxis(pr.x));if(u>=1&&pr.st!=="held")pr.st="held";hold2(o2,pr.st==="held"?pr.m:null,c,XV,ramp(u,.3,1.2))},N),
+   /* nhấc lên ngang ngực */
+   A_do(.6,"idle_neutral_01",(o2,u)=>{hold2(o2,pr.m,lerpV(WP(pr.x,AX+dz,hAxis(pr.x)),chest(o2),u),XV)},N),
+   A_do(.7,"idle_neutral_01",(o2,u)=>{hold2(o2,pr.m,chest(o2),rgt(o2.yaw))},g.face),
+   /* đặt vào thước, đo, nhấc ra */
+   A_do(6,"idle_neutral_01",(o2,u)=>{const G0=gs[gi],sw=G0.slotW(),ax=slotAx(),ch=chest(o2);const c=u<.15?lerpV(ch,sw,u/.15):u>.85?lerpV(sw,ch,(u-.85)/.15):sw;hold2(o2,pr.m,c,ax);G0.nd.rotation.z=u>.15&&u<.85?Math.sin(u*20)*.6:0},g.face),
+   A_do(.7,"idle_neutral_01",o2=>{hold2(o2,pr.m,chest(o2),rgt(o2.yaw))},N),
+   A_wait(gap,"idle_neutral_01",o2=>{hold2(o2,pr.m,chest(o2),rgt(o2.yaw))}),
+   /* trả lại băng tải đầu ra */
+   A_do(.7,"idle_neutral_01",(o2,u)=>{const c=lerpV(chest(o2),WP(g.px,AX+dz,hAxis(g.px)),u);hold2(o2,pr.m,c,XV,ramp(u,0,.85));if(u>=1){pr.x=g.px;pr.st="axis"}},N))});
+  op.q.push(A_walk(33547,4894+dz),A_turn(N))};
+ return op});
+function onCount(fl){const op=GOP[fl.li];if(fl.cnt%50===0)op.msr();if(fl.cnt%10===0)op.adj()}
+/* ================= 3) kiểm tra cuối: lấy SP ở đường kẻ xanh → giơ ngang ngực xem 7 s → xếp khay (5 SP) → đặt cả khay lên xe ================= */
+const RAY=new w.Raycaster;const hitsAt=(G,x,y)=>{RAY.set(WP(x,y,3000),new P(0,-1,0));return RAY.intersectObject(G,!0).filter(i=>i.object.visible).map(i=>[Math.round(i.point.y/O),i.object.material&&i.object.material.color?i.object.material.color.getHexString():'',i.object.material&&i.object.material.opacity])};const topAt=(G,x,y)=>{RAY.set(WP(x,y,3000),new P(0,-1,0));const h=RAY.intersectObject(G,!0).find(i=>i.object.visible&&i.point.y<1.1);return h?h.point.y/O:830};
+/* ===== kiểm tra cuối theo phác thảo (nhìn từ Đông): máy rửa phía Nam, bàn mặt trắng phía Bắc liền máy rửa,
+   người đứng phía Tây bàn mặt hướng Đông, khay 5 SP dựng nghiêng trên tấm nêm ở đầu Bắc bàn (cao phía Bắc = tay trái người),
+   xe chở SP sau lưng người lệch tay trái ===== */
+const TB={x0:36950,x1:37760,y0:6310,y1:7300,h:800};
+const KTILT=-.36,KSP=[-100,-50,0,50,100];
+/* khay theo ảnh thật: 3 tấm nhựa trắng + 2 trục thép dẫn hướng.
+   local: X ngang khay, Y dọc SP (lên dốc), Z vuông góc mặt nêm (0 = sát mặt nêm) */
+function mkKhay2(){const g=new w.Group();const PW=SM(15527140,.6,0),ST=SM(13421772,.25,.8),CN=SM(15000804,.5,0),BK=SM(2236962,.6,.1);
+ const b=(m,x0,x1,y0,y1,z0,z1,par=g)=>{const q=new w.Mesh(new w.BoxGeometry(x1-x0,y1-y0,z1-z0),m);q.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);par.add(q);return q};
+ const ZC=34;/* trục SP */
+ /* tấm dưới cố định + 5 chóp nón hướng lên */
+ b(PW,-150,150,0,32,4,64);for(const x of KSP){const c=new w.Mesh(new w.ConeGeometry(11,16,14),CN);c.position.set(x,40,ZC);g.add(c)}
+ /* tấm giữa có 5 rãnh lõm (dựng bằng các răng giữa các rãnh) + nẹp đen */
+ const YM=150;b(PW,-150,150,YM,YM+30,4,ZC-8);for(let k=0;k<=5;k++){const x0=k===0?-150:KSP[k-1]+15,x1=k===5?150:KSP[k]-15;b(PW,x0,x1,YM,YM+30,ZC-8,ZC+14)}b(BK,-140,140,YM+30,YM+40,4,ZC+6);
+ /* 2 trục thép + chân kẹp */
+ for(const x of[-125,125]){const r=new w.Mesh(new w.CylinderGeometry(7,7,470,10),ST);r.position.set(x,235,ZC+30);g.add(r);b(PW,x-14,x+14,0,32,ZC+14,ZC+44);const h=new w.Mesh(new w.CylinderGeometry(11,11,40,10),CN);h.position.set(x,488,ZC+30);g.add(h)}
+ /* tấm trên di chuyển được: 5 chóp nón hướng xuống, lò xo quanh trục */
+ const top=new w.Group();g.add(top);b(PW,-150,150,0,34,4,64,top);for(const x of KSP){const c=new w.Mesh(new w.ConeGeometry(11,16,14),CN);c.rotation.x=Math.PI;c.position.set(x,-8,ZC);top.add(c)}
+ const T0=338;top.position.y=T0;
+ const SPm=SM(14079702,.3,.5);const spr=[-125,125].map(x=>{const pts=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2*6;pts.push(new P(x+Math.cos(a)*11,i/96,ZC+30+Math.sin(a)*11))}const m=new w.Mesh(new w.TubeGeometry(new w.CatmullRomCurve3(pts),192,1.6,5,!1),SPm);g.add(m);return m});
+ const setTop=d=>{top.position.y=T0+d;const y0=T0+34+d,L=Math.min(90,468-y0);spr.forEach(m=>{m.position.y=y0;m.scale.y=Math.max(10,L)})};setTop(0);
+ const im=new w.InstancedMesh(PG,MT.wh,5);im.count=0;g.add(im);
+ g.userData.set=n=>{n=Math.min(n,5);const mt=new w.Matrix4;for(let i=0;i<n;i++){mt.makeRotationZ(Math.PI/2).setPosition(KSP[i],32+150,ZC);im.setMatrixAt(i,mt)}im.count=n;im.instanceMatrix.needsUpdate=!0;g.userData.n=n};
+ g.userData.set(0);g.userData.slotL=i=>new P(KSP[i],182,ZC);g.userData.setTop=setTop;return g}
+function mkInspTable(dz){const g=new w.Group();f.add(g);g.position.copy(MP(0,0,0));const fr=SM(764069,.55,.1),wt=SM(15198183,.55,0),dk=SM(1450302,.5,.2),
+ b=(m,x0,x1,y0,y1,h0,h1)=>box(g,m,x0,x1,y0,y1,h0,h1),{x0,x1,y0,y1,h}=TB,Y0=y0+dz,Y1=y1+dz;
+ /* thân bàn xanh liền máy rửa + mặt trắng */
+ b(fr,x0,x1,Y0,Y1,0,h-25);b(wt,x0-10,x1+10,Y0,Y1+10,h-25,h);
+ /* 2 vấu đỡ SP ở mặt bắc máy rửa */
+ for(const x of[REST_X-120,REST_X+120])b(dk,x-25,x+25,6290+dz,6400+dz,REST_H-80,REST_H-13);
+ /* tấm nêm trắng ở đầu Bắc: lưng đứng phía Bắc, mặt nghiêng quay về phía Nam */
+ const wy=7250+dz,sh=new w.Shape([new w.Vector2(0,0),new w.Vector2(170,0),new w.Vector2(170,470),new w.Vector2(0,0)]);
+ const e=new w.Mesh(new w.ExtrudeGeometry(sh,{depth:640,bevelEnabled:!1}),wt);e.rotation.y=-Math.PI/2;e.position.copy(MP(37600,wy-170,h));
+ /* extrude: shape X→ -world z… dựng lại thủ công cho chắc */
+ f.add(e);e.visible=!1;
+ const wg=new w.Group();wg.position.copy(MP(37290,wy,h));f.add(wg);
+ const pf=new w.Mesh(new w.BoxGeometry(640,500,20),wt);pf.position.set(0,235,40);pf.rotation.x=KTILT;wg.add(pf);
+ const bk=new w.Mesh(new w.BoxGeometry(640,470,20),wt);bk.position.set(0,235,-40);wg.add(bk);
+ for(const x of[-320,310]){const sd=new w.Mesh(new w.BoxGeometry(10,470,170),wt);sd.position.set(x+5,235,10);wg.add(sd)}
+ F(g,"obj.unit");F(wg,"obj.unit");
+ /* điểm đặt khay: tựa trên mặt nghiêng */
+ const ancs=[-165,165].map(x=>{const a=new w.Object3D;a.position.set(x,4,137);a.rotation.x=KTILT;wg.add(a);return a});return ancs}
+const FIN=FL.map(fl=>{const dz=fl.dz,op=mkOp();op.idle="idle_neutral_01";const HX=36700,HY=6560;op.place(HX,HY+dz,E);
+ const ancs=mkInspTable(dz),cart=mkCart(36450,7255,dz,0);f.updateMatrixWorld(!0);
+ /* 2 khay trên tấm nêm, dùng luân phiên */
+ const KS=ancs.map(()=>{const k=mkKhay2();f.add(k);F(k,"obj.unit");return k});
+ const homeK=i=>{const a=ancs[i];a.updateMatrixWorld(!0);const p=new P,q=new w.Quaternion;a.getWorldPosition(p);a.getWorldQuaternion(q);KS[i].position.copy(f.worldToLocal(p));KS[i].quaternion.copy(q);KS[i].updateMatrixWorld(!0)};homeK(0);homeK(1);
+ /* chồng khay rỗng dự phòng nằm trên bàn, gần người */
+ /* không có khay dự phòng trên bàn: khay rỗng lấy lại từ xe */
+ const KY=i=>{const p=new P;ancs[i].getWorldPosition(p);return j-p.z/O};
+ let pr=null,cur=0;const kq=new w.Quaternion;
+ const KH=()=>KS[cur];
+ const kSlotW=i=>KH().localToWorld(KH().userData.slotL(i)),kAx=()=>new P(0,1,0).applyQuaternion(KH().getWorldQuaternion(kq));
+ /* 2 đầu khay để cầm: tay phải luôn lấy đầu bên phải người */
+ const grip=(o2,k)=>{const a=k.localToWorld(new P(-160,250,40)),b2=k.localToWorld(new P(160,250,40));const r=rgt(o2.yaw);return a.clone().sub(b2).dot(r)>0?[a,b2]:[b2,a]};
+ let carried=null;
+ const hold=o2=>{const k=carried,c=chest(o2,.36,1.0);k.position.copy(f.worldToLocal(c.clone().add(new P(0,-.25,0))));k.rotation.set(0,o2.yaw+Math.PI,0);k.updateMatrixWorld(!0);const[R,L]=grip(o2,k);ik(o2,"R",R,1);ik(o2,"L",L,1)};
+ const RW=()=>WP(REST_X,REST_Y+dz,REST_H);const YK=E-.75;
+ op.tick=()=>{if(op.act||op.q.length)return;const w0=fl.wash[0];if(!w0||!w0.ready)return;
+  op.q.push(A_turn(E-.45,"idle_neutral_01"),
+   A_do(.8,"idle_neutral_01",(o2,u)=>{if(u>=1&&!pr)pr=fl.wash.shift();hold2(o2,pr?pr.m:null,RW(),XV,ramp(u,.3,1.2))},E-.45),
+   A_do(7,"idle_neutral_01",(o2,u)=>{const a=rgt(o2.yaw).applyAxisAngle(fwd(o2.yaw),Math.sin(u*Math.PI*6)*.25).applyAxisAngle(UPV,Math.sin(u*Math.PI*3)*.25);const c=u<.06?lerpV(RW(),chest(o2),u/.06):chest(o2);hold2(o2,pr.m,c,u<.06?slerpAx(XV,a,u/.06):a)},E),
+   /* quay trái, nâng tấm trên của khay, cắm SP giữa 2 chóp nón rồi thả tấm trên */
+   A_call(()=>op.post=o2=>{if(pr)hold2(o2,pr.m,chest(o2),rgt(o2.yaw))}),A_walk(HX,KY(cur)),A_turn(E),A_call(()=>op.post=null),
+   A_do(1.4,"idle_neutral_01",(o2,u)=>{const k=KH(),n=k.userData.n,sw=kSlotW(Math.min(n,4));k.userData.setTop(45*Math.min(1,Math.max(0,u<.75?u/.25:(1-u)/.25)));
+     const tgt=sw.clone().addScaledVector(kAx(),.05*(1-Math.min(1,u/.7)));if(pr){hold2(o2,pr.m,lerpV(chest(o2),tgt,Math.min(1,u/.7)),slerpAx(rgt(o2.yaw),kAx().negate(),Math.min(1,u/.7)),ramp(u,0,.9))}
+     if(u>=.75&&pr){pr.m.visible=!1;pr=null;k.userData.set(n+1)}},E),
+   A_call(()=>{if(KH().userData.n>=5){const full=cur;cur=1-cur;carry(full)}else op.q.push(A_walk(HX,HY+dz),A_turn(E))}))};
+ const carry=i=>{const k=KS[i];op.q.push(A_walk(HX,KY(i)),A_turn(E),
+   A_do(.9,"idle_neutral_01",(o2,u)=>{const[R,L]=grip(o2,k);ik(o2,"R",R,ramp(u,.3,1.2));ik(o2,"L",L,ramp(u,.3,1.2))},E),
+   A_call(()=>{carried=k;op.post=hold}),A_turn(Wd),A_walk(cart.front[0],cart.front[1]+dz),A_turn(N),
+   A_do(1.2,"idle_neutral_01",(o2,u)=>{if(u>.6&&op.post){op.post=null;cart.add(k);k.visible=!1;k.userData.set(0)}},N),
+   /* lấy 1 khay rỗng ở xe, mang về đặt vào chỗ trống trên tấm nêm */
+   A_do(.9,"idle_neutral_01",(o2,u)=>{if(u>=1){k.visible=!0;carried=k;op.post=hold}},N),
+   A_walk(HX,KY(i)),A_turn(E),
+   A_do(1,"idle_neutral_01",(o2,u)=>{if(u>.6&&op.post){op.post=null;homeK(i)}},E),
+   A_walk(HX,HY+dz),A_turn(E))};
+ op.KH=KS[0];op.KS=KS;op.cart=cart;return op});
+/* ================= 4) L1 người thứ 3 ================= */
+const OP3=(()=>{const fl=FL[3],dz=19950,e=n1[1];const bop=e.ops[2];bop.root.visible=!1;
+ const op=mkOp();const g=mkGauge(26700,6930+dz,E);
+ const raw=new w.Mesh(GEO.raw,MT.raw),fin=new w.Mesh(GEO.fin,MT.turn);raw.visible=fin.visible=!1;f.add(raw,fin);
+ const HM=[25700,6960],PK=[25380,6960],LD=[25484,6960],GT=[26330,6930],DR=[26650,7120];
+ const chuck=WP(25484,6199+dz,1000),gAx=()=>new P(1,0,0).applyQuaternion(g.g.quaternion);
+ const spec=[{stay:9.8,clip:"idle_look_around_01",yaw:S0},{walk:PK},
+  {stay:.9,clip:"idle_neutral_01",yaw:S0,hook:(o2,st)=>{const c=lerpV(chest(o2),WP(25300,6604+dz,905),1-Math.abs(st.u*2-1));hold2(o2,st.u>.5?raw:null,c,XV,ramp(st.u,.2,1.2))}},
+  {walk:LD},{stay:1.1,clip:"idle_neutral_01",yaw:S0,hook:(o2,st)=>{const c=lerpV(chest(o2),chuck,st.u);if(st.u<.85)hold2(o2,raw,c,rgt(o2.yaw));else{raw.visible=!1;ik(o2,"R",chuck,1-st.u)}}},{walk:HM},
+  {stay:23.5,clip:"idle_look_around_01",yaw:S0},{walk:LD},
+  {stay:1,clip:"idle_neutral_01",yaw:S0,hook:(o2,st)=>{const c=lerpV(chuck,chest(o2),st.u);if(st.u>.3)hold2(o2,fin,c,rgt(o2.yaw));else{fin.visible=!1;ik(o2,"R",chuck,st.u/.3)}}},
+  {walk:GT},{stay:6,clip:"idle_neutral_01",yaw:E,hook:(o2,st)=>{const sw=g.slotW(),u=st.u,ch=chest(o2);const c=u<.12?lerpV(ch,sw,u/.12):u>.88?lerpV(sw,ch,(u-.88)/.12):sw;hold2(o2,fin,c,gAx());g.nd.rotation.z=u>.12&&u<.88?Math.sin(st.tt*3)*.6:0}},
+  {walk:DR},{stay:1,clip:"idle_neutral_01",yaw:N,hook:(o2,st)=>{if(!fin.visible&&st.u>.9)return;const c=lerpV(chest(o2),WP(DR[0],7404+dz,913),st.u);hold2(o2,fin,c,rgt(o2.yaw),ramp(st.u,0,.9));if(st.u>.9){fin.visible=!1;spawnFeed(fl,DR[0])}}},
+  {walk:HM}];
+ const TL=build(HM,S0,spec);TL.segs.push({a:HM.slice(),t0:TL.T,t1:52.5,yaw:S0,yawPrev:S0,clip:"idle_look_around_01",turn:.5});TL.T=52.5;
+ TL.segs.forEach(s=>{s.a=[s.a[0],s.a[1]+dz];if(s.b)s.b=[s.b[0],s.b[1]+dz]});
+ return dt=>{const tb=((C0.t+e.toff)%52.5+52.5)%52.5;const st=evalTL(op,TL,tb);op.mx.update(dt);op.o.root.updateMatrixWorld(!0);st.dt=dt;st.q.hook&&st.q.hook(op,st)};
+ })();
+/* ================= dựng hình phụ cho từng line ================= */
+FL.forEach(fl=>{const dz=fl.dz;
+ if(fl.drill)fl.cleat=mkCleat(28104,28555,7229,8450,880,dz);
+ else{const g=new w.Group();f.add(g);const y0=7354+dz,y1=7454+dz;
+  box(g,mat.greyL,27966,28650,y0-20,y0,810,915).position.copy(MP(28308,y0-10,862));box(g,mat.greyL,27966,28650,y1,y1+20,810,915).position.copy(MP(28308,y1+10,862));
+  for(let x=27990;x<28500;x+=80){const c=new w.Mesh(new w.CylinderGeometry(18,18,100,12),mat.white);c.rotation.x=Math.PI/2;c.position.copy(MP(x,7404+dz,888));g.add(c)}
+  box(g,mat.greyL,28650,28670,y0-20,y1+20,810,1060).position.copy(MP(28660,7404+dz,935));
+  for(const x of[28000,28600])for(const y of[y0-10,y1+10]){const q=new w.Mesh(new w.BoxGeometry(40,810,40),mat.grey);q.position.copy(MP(x,y,405));g.add(q)}F(g,"obj.unit");
+  /* tấm bích chặn trên đầu tay nâng: nâng lên thì chặn SP phía sau */
+  const st=new w.Group();f.add(st);const pl=new w.Mesh(new w.BoxGeometry(12,110,170),mat.steel);pl.position.set(0,875,0);st.add(pl);const br=new w.Mesh(new w.BoxGeometry(150,14,60),mat.steel);br.position.set(70,826,0);st.add(br);fl.stop=st;F(st,"obj.unit")}
+ for(let i=0;i<2;i++)spawnFeed(fl,(fl.drill?27360:LIFTX)-i*315);
+ /* phôi có sẵn trên băng tải cấp phôi lúc mở file (người cấp bắt đầu ở L1) */
+ /* lúc mở file: người cấp bắt đầu ở L1; L1 thiếu nhiều nhất, L4 vừa được xếp */
+ initQ(fl,CAP-{L1:12,L2:9,L3:6,L4:3}[fl.L.n]);
+});
+/* ================= sửa cảnh theo line ================= */
+const BB=new w.Box3;const dbb=o=>{BB.setFromObject(o);return[BB.min.x/O+k,j-BB.max.z/O,BB.max.x/O+k,j-BB.min.z/O]};
+f.updateMatrixWorld(!0);
+/* cắt hộp chặn cuối băng tải nghiêng để nối băng tải ra tới xylanh */
+for(const c of S.L4.children){if(!c.isGroup)continue;const b2=dbb(c);if(b2[0]>27600&&b2[0]<27800&&b2[2]>29300&&b2[2]<29500){c.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;const g=m.geometry,Pa=g.attributes.position,I=g.index,n=I?I.count/3:Pa.count/3,v=new P,pt=[];for(let i=0;i<Pa.count;i++){v.fromBufferAttribute(Pa,i).applyMatrix4(m.matrixWorld);pt.push([v.x/O+k,j-v.z/O])}const keep=[];for(let t=0;t<n;t++){const a=I?I.getX(3*t):3*t,b=I?I.getX(3*t+1):3*t+1,cc=I?I.getX(3*t+2):3*t+2;const cx=(pt[a][0]+pt[b][0]+pt[cc][0])/3,cy=(pt[a][1]+pt[b][1]+pt[cc][1])/3;if(cx>27955&&cx<28565&&cy>7300&&cy<7560)continue;keep.push(a,b,cc)}g.setIndex(keep)})}}
+/* băng tải vấu cấp phôi: thay vấu cũ bằng vấu bước 40 mm (phôi nằm giữa 2 vấu) */
+{const lg=new w.BoxGeometry(30,32,10),n=Math.floor((6524-5584)/PITCH)+1;
+ for(const L of LN){const old=L.G.getObjectByName("OLD4"),inf=old&&old.children.find(c=>c.userData.gid==="inF");if(inf)inf.traverse(m=>{if(m.isMesh&&m.material.color&&m.material.color.getHex()===0xc47a3a)m.visible=!1});
+  const im=new w.InstancedMesh(lg,mat.orange,n*2),mt=new w.Matrix4;let c=0;for(let i=0;i<n;i++){const y=6540-20-i*PITCH;if(y<5584)break;for(const x of[19146,19406]){mt.makeTranslation(...MP(x,y+L.dz,896).toArray());im.setMatrixAt(c++,mt)}}im.count=c;f.add(im)}}
+/* dời xe chở phoi (và đầu xả băng tải phoi đi kèm) vào trong vạch kẻ trắng biên line, cách mép trong vạch ≥30 mm, không chạm thân máy tiện */
+const BRD={L4:[4199,9849],L3:[10649,16649],L2:[17577,23349],L1:[24317,30257]};window.__CARTLOG=[];
+for(const L of LN){const old=L.G.getObjectByName("OLD4");if(!old)continue;const[y0,y1]=BRD[L.n],mid=(y0+y1)/2,v=new P;
+ const kids=n=>old.children.filter(c=>c.userData.gid===n);const cart=kids("cart")[0],chip=kids("chip")[0];if(!cart||!chip)continue;
+ const meshes=o=>{const a=[];o.traverse(m=>{if((m.isMesh||m.isLineSegments)&&m.geometry&&m.geometry.attributes.position)a.push(m)});return a};
+ const ys=(o,fn)=>{let mn=1e9,mx=-1e9;for(const m of meshes(o)){if(!m.isMesh)continue;const Pa=m.geometry.attributes.position;for(let i=0;i<Pa.count;i++){v.fromBufferAttribute(Pa,i).applyMatrix4(m.matrixWorld);const x=v.x/O+k,y=j-v.z/O,h=v.y/O;if(fn(x,y,h)){mn=Math.min(mn,y);mx=Math.max(mx,y)}}}return[mn,mx]};
+ let sBack=1e9,nBack=-1e9;for(const n of["M1","M3","M5"])for(const c of kids(n))sBack=Math.min(sBack,ys(c,(x,y,h)=>h<800)[0]);for(const n of["M2","M4","M6"])for(const c of kids(n))nBack=Math.max(nBack,ys(c,(x,y,h)=>h<800)[1]);
+ const[cS0,cS1]=ys(cart,(x,y)=>y<mid),[cN0,cN1]=ys(cart,(x,y)=>y>mid);
+ const tS=y0+100+30,tN=y1-100-30;const mvS=cS0<tS,mvN=cN1>tN;
+ const DS=Math.min(cS1-cS0,sBack-15-tS),DN=Math.min(cN1-cN0,tN-(nBack+15));
+ const mapCart=y=>y<mid?(mvS?tS+(y-cS0)*DS/(cS1-cS0):y):(mvN?tN-(cN1-y)*DN/(cN1-cN0):y);
+ const dS=tS-cS0,dN=tN-cN1;const mapChip=y=>y<mid?(mvS&&y<sBack?y+dS:y):(mvN&&y>nBack?y+dN:y);
+ for(const[o,fn]of[[cart,mapCart],[chip,mapChip]])for(const m of meshes(o)){m.geometry=m.geometry.clone();const Pa=m.geometry.attributes.position,inv=m.matrixWorld.clone().invert();for(let i=0;i<Pa.count;i++){v.fromBufferAttribute(Pa,i).applyMatrix4(m.matrixWorld);const y=j-v.z/O,y2=fn(y);if(y2===y)continue;v.z=-(y2-j)*O;v.applyMatrix4(inv);Pa.setXYZ(i,v.x,v.y,v.z)}Pa.needsUpdate=!0;m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere();if(m.isMesh)m.geometry.computeVertexNormals()}
+ __CARTLOG.push({line:L.n,vachTrong:[y0+100,y1-100],nam:[Math.round(cS0),Math.round(cS1)],namMoi:mvS?[tS,Math.round(tS+DS)]:"giữ",lungMayNam:Math.round(sBack),bac:[Math.round(cN0),Math.round(cN1)],bacMoi:mvN?[Math.round(tN-DN),tN]:"giữ",lungMayBac:Math.round(nBack)})}
+for(const L of LN){const G=L.G,dz=L.dz,old=G.getObjectByName("OLD4");const lift=old&&old.children.find(c=>c.userData.gid==="lift");
+ if(lift){if(L.n==="L1"||L.n==="L2")lift.visible=!1;else lift.position.x+=714}
+ if(L.n==="L1"||L.n==="L3")for(const c of[...G.children]){if(!c.isGroup)continue;const b2=dbb(c);if(b2[0]>30250&&b2[0]<30350&&b2[2]>31180&&b2[2]<31280)G.remove(c)}
+ const wa=G.getObjectByName("WASH");if(wa){wa.updateMatrixWorld(!0);wa.traverse(m=>{if(!m.isMesh)return;const b2=dbb(m);if(b2[1]>6300+dz&&b2[0]>36850){m.visible=!1;return}if(b2[3]<6330+dz||m.isInstancedMesh)return;
+  /* cắt phần bàn cũ phía bắc của máy rửa (chỗ đặt bàn kiểm tra mới) */
+  const g=m.geometry.index?m.geometry:m.geometry,Pa=g.attributes.position,I=g.index,n=I?I.count/3:Pa.count/3,v=new P,py=new Float32Array(Pa.count);for(let i=0;i<Pa.count;i++){v.fromBufferAttribute(Pa,i).applyMatrix4(m.matrixWorld);py[i]=j-v.z/O}
+  const keep=[];for(let t=0;t<n;t++){const a=I?I.getX(3*t):3*t,b=I?I.getX(3*t+1):3*t+1,c=I?I.getX(3*t+2):3*t+2;if(Math.max(py[a],py[b],py[c])>6325+dz)continue;keep.push(a,b,c)}g.setIndex(keep)})}}
+/* băng tải vào máy rửa: bỏ các thanh ống đen trang trí, nắn thẳng hàng với băng tải ra máy mài (trục AX) */
+const SEENG=new Set;for(const L of LN){const wa=L.G.getObjectByName("WASH");if(!wa)continue;const dz=L.dz,DY=AX-6000;wa.updateMatrixWorld(!0);const v=new P,cc=new w.Color,hsl={};
+ const IN=(x,y,h)=>x>35550&&x<37150&&y>5820+dz&&y<6080+dz&&h>600&&h<1240;
+ wa.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position||SEENG.has(m.geometry))return;SEENG.add(m.geometry);const g=m.geometry,Pa=g.attributes.position,I=g.index,n=I?I.count/3:Pa.count/3;
+  const W=new Float32Array(Pa.count*3);for(let i=0;i<Pa.count;i++){v.fromBufferAttribute(Pa,i).applyMatrix4(m.matrixWorld);W[3*i]=v.x/O+k;W[3*i+1]=j-v.z/O;W[3*i+2]=v.y/O}
+  const dark=m.material&&m.material.color&&(m.material.color.getHSL(hsl),hsl.l<.2||(m.material.metalness>.95&&m.material.color.getHex()===0xe9edf1));
+  const keep=[],mv=new Set;let cut=0;
+  for(let t=0;t<n;t++){const a=I?I.getX(3*t):3*t,b=I?I.getX(3*t+1):3*t+1,c=I?I.getX(3*t+2):3*t+2;const cx=(W[3*a]+W[3*b]+W[3*c])/3,cy=(W[3*a+1]+W[3*b+1]+W[3*c+1])/3,ch=(W[3*a+2]+W[3*b+2]+W[3*c+2])/3;
+   if(dark&&cx>35400&&cx<37150&&cy>5930+dz&&cy<6070+dz&&ch>1085&&ch<1170){cut++;continue}
+   keep.push(a,b,c);if(IN(cx,cy,ch)){mv.add(a);mv.add(b);mv.add(c)}}
+  if(cut){if(I)g.setIndex(keep);else{const nn=[];for(const q of keep)nn.push(q);g.setIndex(nn)}}
+  if(mv.size){g.attributes.position=g.attributes.position.clone();const P2=g.attributes.position,inv=m.matrixWorld.clone().invert();for(const i of mv){v.set((W[3*i]-k)*O,W[3*i+2]*O,-(W[3*i+1]+DY-j)*O).applyMatrix4(inv);P2.setXYZ(i,v.x,v.y,v.z)}P2.needsUpdate=!0;g.computeBoundingBox();g.computeBoundingSphere()}})}
+/* C2: L2 quay 2 máy khoan KRT420/HD120 180° quanh tâm; bỏ băng tải phoi + xe phoi (phần còn lại của máy tiện vị trí M6 đã ẩn) cạnh máy khoan L1, L2 */
+{const BX=new w.Box3,C=new P;for(const c of f.children){const id=c.userData.machine||"";if(id!=="L2-KRT420"&&id!=="L2-HD120")continue;BX.setFromObject(c).getCenter(C);const lc=f.worldToLocal(C.clone());c.rotation.y+=Math.PI;c.position.x+=2*(lc.x-c.position.x);c.position.z+=2*(lc.z-c.position.z);c.updateMatrixWorld(!0)}
+ window.__C2LOG=[];for(const L of LN){if(L.n!=="L1"&&L.n!=="L2")continue;const old=L.G.getObjectByName("OLD4");if(!old)continue;const mid=L.n==="L1"?27287:20463,v=new P;
+  for(const c of old.children){const gid=c.userData.gid||"";if(gid!=="chip"&&gid!=="cart")continue;let cut=0;
+   c.traverse(m=>{if(!(m.isMesh||m.isLineSegments)||!m.geometry||!m.geometry.attributes.position)return;m.updateMatrixWorld(!0);if(m.isInstancedMesh)return;
+    const g=m.geometry=m.geometry.clone(),Pa=g.attributes.position,I=g.index,per=m.isLineSegments?2:3,n=(I?I.count:Pa.count)/per,X=new Float32Array(Pa.count),Y=new Float32Array(Pa.count);
+    for(let i=0;i<Pa.count;i++){v.fromBufferAttribute(Pa,i).applyMatrix4(m.matrixWorld);X[i]=v.x/O+k;Y[i]=j-v.z/O}
+    const keep=[];for(let t=0;t<n;t++){const ids=[];for(let q=0;q<per;q++)ids.push(I?I.getX(per*t+q):per*t+q);let cx=0,cy=0;for(const a of ids){cx+=X[a];cy+=Y[a]}cx/=per;cy/=per;
+     if(cx>24600&&cx<27400&&cy>mid){cut++;continue}keep.push(...ids)}
+    g.setIndex(keep)});__C2LOG.push([L.n,gid,cut])}}}
+/* xóa các SP trang trí đứng im (trên băng tải máy mài, máng, bàn...) */
+f.traverse(m=>{if(m.isMesh&&m.material&&!Array.isArray(m.material)&&m.material.color&&m.material.color.getHex()===13225682&&Math.abs(m.material.metalness-.35)<.01)m.visible=!1});
+/* ===== DÂY CHUYỀN ROD (ghép theo DXF: x_FP=x_rod+12780, y_FP=y_rod+31080) ===== */
+const XRr=await(async()=>{
+const RX=12780,RY=31080;
+const gb=await c1("glb-rod"),ld=new f1.GLTFLoader;ld.setMeshoptDecoder(b1.MeshoptDecoder);
+const R=(await new Promise((a,b)=>ld.parse(gb,"",a,b))).scene;
+R.traverse(m=>{if(m.isMesh){m.castShadow=!0;m.receiveShadow=!0}});
+{const fm=R.getObjectByName("floor_markings");fm&&fm.traverse(m=>{if(m.isMesh)m.material=new w.MeshBasicMaterial({color:16777215,toneMapped:!1})})}
+/* 1) sàn: bỏ sàn riêng của Rod, kéo sàn xanh FP phủ cả Rod (cùng bề rộng) */
+for(const n of["floor_line1","floor_line2"]){const o=R.getObjectByName(n);if(o)o.visible=!1}
+{const fl=r.getObjectByName("floor");if(fl){fl.geometry.dispose();fl.geometry=new w.PlaneGeometry(28.4,39.4);fl.position.z=-(23260-j)*O}}
+R.position.set(0,0,-29673);f.add(R);R.updateMatrixWorld(!0);
+/* hệ toạ độ Rod */
+const FX=x=>x-13900,FZ=y=>-(y+24056);
+const RW=(x,y,h=0)=>WP(x+RX,y+RY,h);
+const AW=(x,y)=>A_walk(x+RX,y+RY);
+const path=pts=>pts.map(([x,y])=>AW(x,y));
+const RB=(g,m,x0,x1,y0,y1,h0,h1)=>{const b=new w.Mesh(new w.BoxGeometry(x1-x0,h1-h0,y1-y0),m);b.position.set(FX((x0+x1)/2),(h0+h1)/2,FZ((y0+y1)/2));b.castShadow=!0;g.add(b);return b};
+const RC=(g,m,r0,h,x,y,h0,seg=16)=>{const c=new w.Mesh(new w.CylinderGeometry(r0,r0,h,seg),m);c.position.set(FX(x),h0+h/2,FZ(y));g.add(c);return c};
+const G=new w.Group;G.name="ROD_ADD";f.add(G);
+const M={teal:SM(764069,.55,.05),tealD:SM(557182,.6,.05),ss:SM(13883612,.35,.45),ssD:SM(11186872,.4,.4),dark:SM(2500134,.6,.2),blk:SM(1315860,.4,.1),
+ wood:SM(7950128,.85,0),yel:SM(15254042,.5,.1),grey:SM(9211020,.5,.3),red:SM(13115434,.5,.1),strap:SM(4304956,.7,0),white:SM(15592941,.55,0),
+ gran:SM(1381653,.25,.1),glass:new w.MeshStandardMaterial({color:13294818,roughness:.1,metalness:.1,transparent:!0,opacity:.35}),
+ tray:SM(3487029,.7,.05)};
+const cv=(W0,H0,fn)=>{const c=document.createElement("canvas");c.width=W0;c.height=H0;fn(c.getContext("2d"),W0,H0);const t=new w.CanvasTexture(c);t.colorSpace=w.SRGBColorSpace;t.wrapS=t.wrapT=w.RepeatWrapping;t.anisotropy=8;return t};
+/* ---- sản phẩm Rod Ø10×200: đầu Ø6×18, đầu Ø9.1×20 (sau tiện) / M10×20 (sau cán ren) ---- */
+const thTex=cv(4,32,(g,W0,H0)=>{for(let i=0;i<H0;i+=4){g.fillStyle="#cfd4d9";g.fillRect(0,i,W0,2);g.fillStyle="#5d6369";g.fillRect(0,i+2,W0,2)}});thTex.repeat.set(1,3.3);
+const PSt=SM(13227476,.28,.75),PTh=new w.MeshStandardMaterial({color:16777215,roughness:.45,metalness:.7,map:thTex});
+function mergeG(list){const pos=[],nor=[],uv=[],grp=[];let off=0;for(const[g0,mi]of list){const g=g0.index?g0.toNonIndexed():g0;pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);uv.push(...g.attributes.uv.array);const n=g.attributes.position.count;grp.push([off,n,mi]);off+=n}
+ const g=new w.BufferGeometry;g.setAttribute("position",new w.Float32BufferAttribute(pos,3));g.setAttribute("normal",new w.Float32BufferAttribute(nor,3));g.setAttribute("uv",new w.Float32BufferAttribute(uv,2));for(const[a,b,c]of grp)g.addGroup(a,b,c);return g}
+const cylX=(r0,len,cx,seg=14)=>{const g=new w.CylinderGeometry(r0,r0,len,seg);g.rotateZ(-Math.PI/2);g.translate(cx,0,0);return g};
+const GT=mergeG([[cylX(3,18,-91),0],[cylX(5,162,0),0],[cylX(4.55,20,90),0]]);
+const GR=mergeG([[cylX(3,18,-91),0],[cylX(5,162,0),0],[cylX(5,20,90),1]]);
+const GLO=(()=>{const g=new w.CylinderGeometry(5,5,200,6,1,!0);g.rotateZ(-Math.PI/2);return g})();/* hình đơn giản cho SP xếp trong xe/khay */
+const PM=[PSt,PTh];
+const newP=(rolled)=>{const m=new w.Mesh(rolled?GR:GT,PM);m.visible=!1;f.add(m);return m};
+const setPR=(m,x,y,h,ax="x")=>{m.position.set(FX(x),h,FZ(y));m.quaternion.identity();if(ax==="y")m.rotation.set(0,Math.PI/2,0);else if(ax==="v")m.rotation.set(0,0,Math.PI/2);else m.rotation.set(0,0,0);m.visible=!0};
+const POOL=[];const getP=rolled=>{let m=POOL.pop();if(!m)m=newP(rolled);m.geometry=rolled?GR:GT;m.visible=!0;return m};const putP=m=>{m.visible=!1;m.userData.in=0;POOL.push(m)};
+const VUP=new P(0,1,0);
+/* ================= 2) GANTRY LINE 1: chỉ X (dọc dầm, theo y bản vẽ) + Z; dầm cố định ================= */
+const GN=R.getObjectByName("bar_supply_gantry_line1");
+const GA={beam:R.getObjectByName("GAN_beam"),car:R.getObjectByName("GAN_car"),zax:R.getObjectByName("GAN_zax")};
+GA.beam.position.x=8162-13900;
+const kids=GN.children.slice();
+/* bỏ hàng rào cũ (lưới + 4 thanh vàng) */
+for(const i of[43,44,45,46,96])kids[i]&&(kids[i].visible=!1);
+/* tủ điện: đưa ra ngoài bao che, sát bên trái */
+for(const i of[89,90,91,92])if(kids[i]){kids[i].position.x+=-1601;kids[i].position.z+=67}
+/* phôi trên tay gắp: 3 thanh Ø10×3000 */
+const hb=GA.zax.children.find(c=>c.isMesh&&c.material&&c.material.color&&c.material.color.getHex()===0xd0d6dc&&c.geometry);
+const HB=new w.Group;GA.zax.add(HB);
+if(hb){hb.visible=!1;hb.geometry.computeBoundingBox();const c=hb.geometry.boundingBox.getCenter(new P).applyMatrix4(hb.matrix);HB.position.copy(c)}
+const barG=new w.CylinderGeometry(5,5,3000,10);barG.rotateZ(Math.PI/2);
+const BARM=SM(9605784,.45,.6);
+for(const dz of[-13,0,13]){const b=new w.Mesh(barG,BARM);b.position.z=dz;HB.add(b)}HB.visible=!1;
+/* máy tiện Line 1 / Line 2 (toạ độ Rod) */
+const MD=(main,head,front,feedY,cart)=>({main,head,front,feedY,cart,bars:0,left:14,t:0,ch:[],pend:!1});
+const LT={1:[MD([3671,4841,9362,10397],"e","y0",9966,10570),MD([3671,4871,7323,8403],"e","y1",7845,10570),MD([10659,11859,8977,10057],"w","y0",9536,6460),MD([11375,12545,6702,7737],"w","y1",7134,6460)],
+ 2:[MD([2488,3688,3257,4337],"e","y0",3685),MD([2489,3689,1097,2177],"e","y1",1618),MD([11168,12368,2697,3777],"w","y0",3255),MD([11169,12369,537,1617],"w","y1",1188)]};
+/* số thanh dự trữ ban đầu để thấy cấp phôi sớm */
+[[0,5],[0,12],[1,9],[2,6]].forEach(([b,l],i)=>{LT[1][i].bars=b;LT[1][i].left=l});
+[[0,4],[1,10],[0,11],[2,7]].forEach(([b,l],i)=>{LT[2][i].bars=b;LT[2][i].left=l});
+const GJ={job:null,steps:[],k:0,t:0,y:8462,z:0};
+const gStart=m=>{const st=[],add=(d,y,z,fn)=>st.push({d,y,z,fn});
+ add(Math.abs(GJ.y-m.cart)/250+.01,m.cart,0);add(7,m.cart,-1740);add(2,m.cart,-1740,()=>HB.visible=!0);add(7,m.cart,0);
+ add(Math.abs(m.cart-m.feedY)/250,m.feedY,0);add(4.4,m.feedY,-1100);add(2,m.feedY,-1100,()=>{HB.visible=!1;m.bars+=3;m.pend=!1});add(4.4,m.feedY,0);add(Math.abs(m.cart-m.feedY)/250,m.cart,0);
+ const tot=st.reduce((a,s)=>a+s.d,0),sc=70/tot;st.forEach(s=>s.d*=sc);GJ.steps=st;GJ.k=0;GJ.t=0;GJ.y0=GJ.y;GJ.z0=GJ.z;GJ.job=m;m.pend=!0};
+const gStep=dt=>{if(!GJ.job){const m=LT[1].filter(m=>m.bars===0&&!m.pend).sort((a,b)=>a.left-b.left)[0];if(m)gStart(m);else return}
+ const s=GJ.steps[GJ.k];GJ.t+=dt;const u=Math.min(1,GJ.t/s.d),e=u*u*(3-2*u);GJ.y=GJ.y0+(s.y-GJ.y0)*e;GJ.z=GJ.z0+(s.z-GJ.z0)*e;
+ if(u>=1){s.fn&&s.fn();GJ.k++;GJ.t=0;GJ.y0=GJ.y;GJ.z0=GJ.z;if(GJ.k>=GJ.steps.length)GJ.job=null}
+ GA.car.position.z=5617-GJ.y;GA.zax.position.y=GJ.z};
+/* ---- bao che lưới vàng theo ảnh: cột khung giữ nguyên, lưới 2 hàng, panel đầu vát góc trên ---- */
+{const mt=cv(64,64,(g,W0,H0)=>{g.clearRect(0,0,W0,H0);g.fillStyle="#e8c21a";g.fillRect(0,0,W0,5);g.fillRect(0,0,5,H0)});mt.repeat.set(1/55,1/55);
+ const meshM=new w.MeshStandardMaterial({color:16777215,map:mt,alphaTest:.5,side:w.DoubleSide,roughness:.6,metalness:.1});
+ const frM=SM(15254042,.5,.15);
+ const shp=(w0,h0,h1,ch)=>{const s=new w.Shape;s.moveTo(-w0/2,h0);s.lineTo(w0/2,h0);if(ch===1){s.lineTo(w0/2,h1-160);s.lineTo(w0/2-160,h1)}else s.lineTo(w0/2,h1);if(ch===-1){s.lineTo(-w0/2+160,h1);s.lineTo(-w0/2,h1-160)}else s.lineTo(-w0/2,h1);s.closePath();return s};
+ const panel=(cx,cy,al,w0,h0,h1,ch=0,door=!1)=>{const g=new w.Group;g.position.set(FX(cx),0,FZ(cy));g.rotation.y=al==="x"?0:Math.PI/2;G.add(g);
+  const o=shp(w0,h0,h1,ch),inn=shp(w0-50,h0+25,h1-25,ch);const ring=new w.Shape(o.getPoints());ring.holes.push(new w.Path(inn.getPoints()));
+  const fr=new w.Mesh(new w.ExtrudeGeometry(ring,{depth:22,bevelEnabled:!1}),frM);fr.position.z=-11;g.add(fr);
+  const me=new w.Mesh(new w.ShapeGeometry(inn),meshM);g.add(me);
+  if(door){for(const hy of[h0+120,h1-120]){const b=new w.Mesh(new w.BoxGeometry(18,70,30),M.ss);b.position.set(-w0/2+4,hy,0);g.add(b)}const l=new w.Mesh(new w.BoxGeometry(60,20,34),M.ss);l.position.set(w0/2-30,(h0+h1)/2,0);g.add(l)}};
+ const side=(al,fix,segs,open)=>{segs.forEach(([a,b],si)=>{const n=3,pw=(b-a)/n;for(let i=0;i<n;i++){const c=a+pw*(i+.5),endL=si===0&&i===0,endR=si===segs.length-1&&i===n-1;
+   const P2=(h0,h1,ch,dr)=>al==="x"?panel(c,fix,"x",pw-6,h0,h1,ch,dr):panel(fix,c,"y",pw-6,h0,h1,ch,dr);
+   const lowOpen=open.some(([o0,o1])=>c+pw/2>o0&&c-pw/2<o1);if(!lowOpen)P2(80,1100,0,i===1);P2(1200,2500,endL?-1:endR?1:0,!1)}})};
+ side("x",5895,[[6330,8430],[8580,10680]],[]);side("x",11030,[[6330,8430],[8580,10680]],[]);
+ side("y",6188,[[6037,8387],[8537,10887]],[[6762,8216],[9164,10337]]);side("y",10822,[[6037,8387],[8537,10887]],[[6652,7815],[8899,10107]]);
+ for(const x of[6255,10755])RB(G,M.teal,x-60,x+60,5887,11037,1100,1200);
+ /* hộp nút dừng khẩn trên cột */
+ RB(G,M.grey,6070,6180,8410,8510,1250,1460);RC(G,M.red,22,30,6050,8460,1400).rotation.z=Math.PI/2;
+}
+/* ================= 3) ĐỒ VẬT ================= */
+/* xe phôi chờ (khung chữ V, phôi Ø10×3000 dài hơn xe) */
+const pileG=(n,len)=>{const g=new w.CylinderGeometry(5,5,len,6);g.rotateZ(Math.PI/2);return g};
+function barCart(x0,x1,y0,y1){const yc=(y0+y1)/2,xc=(x0+x1)/2,hw=(y1-y0)/2;
+ for(const x of[x0+60,xc,x1-60]){RB(G,M.teal,x-40,x+40,y0,y0+60,0,780);RB(G,M.teal,x-40,x+40,y1-60,y1,0,780);RB(G,M.teal,x-40,x+40,y0,y1,0,80);
+  const a=RB(G,M.teal,x-30,x+30,yc-hw*.75,yc,330,370);a.rotation.x=.55;const b2=RB(G,M.teal,x-30,x+30,yc,yc+hw*.75,330,370);b2.rotation.x=-.55;
+  RB(G,M.white,x-50,x+50,y0+60,y0+90,600,780);RB(G,M.white,x-50,x+50,y1-90,y1-60,600,780)}
+ RB(G,M.teal,x0,x1,y0,y0+60,700,780);RB(G,M.teal,x0,x1,y1-60,y1,700,780);
+ const n=180,im=new w.InstancedMesh(pileG(n,3000),BARM,n),mm=new w.Matrix4;let k2=0;
+ for(let row=0;row<9&&k2<n;row++){const wr=Math.min(hw*1.4,100+row*70),cnt=Math.floor(wr/11);for(let i=0;i<cnt&&k2<n;i++){mm.makeTranslation(FX(xc),300+row*10,FZ(yc-wr/2+i*11+(row%2)*5));im.setMatrixAt(k2++,mm)}}
+ im.count=k2;G.add(im)}
+barCart(6399,8999,197,947);barCart(6399,8999,1787,2537);barCart(7746,11984,4072,4747);
+/* giá phôi tồn đầu Line 1: 4 tầng × 3 bó (490 thanh/bó), bó bọc bạt sọc */
+{const tarp=cv(64,64,(g,W0,H0)=>{const cs=["#e05a6a","#ffffff","#5b8fd8","#ffffff"];for(let i=-H0;i<W0*2;i+=16){g.fillStyle=cs[((i/16)%4+4)%4];g.beginPath();g.moveTo(i,0);g.lineTo(i+16,0);g.lineTo(i+16-H0,H0);g.lineTo(i-H0,H0);g.fill()}});tarp.repeat.set(1,12);
+ const TM=new w.MeshStandardMaterial({map:tarp,roughness:.8});const x0=1109,x1=4619,y0=5739,y1=7119;
+ for(const[x,y]of[[x0,y0],[x1-80,y0],[x0,y1-80],[x1-80,y1-80],[(x0+x1)/2-40,y0],[(x0+x1)/2-40,y1-80]])RB(G,M.teal,x,x+80,y,y+80,0,1560);
+ RB(G,M.teal,x0,x1,y0,y0+80,1480,1560);RB(G,M.teal,x0,x1,y1-80,y1,1480,1560);
+ const bg=new w.CylinderGeometry(115,115,3200,14);bg.rotateZ(Math.PI/2);
+ [80,440,800,1160].forEach(h=>{RB(G,M.teal,x0,x1,y0,y0+80,h-60,h);RB(G,M.teal,x0,x1,y1-80,y1,h-60,h);
+  for(let i=0;i<4;i++){const yy=y0+150+i*(y1-y0-300)/3;RB(G,M.wood,x0+80,x1-80,yy-40,yy+40,h,h+70)}
+  for(let i=0;i<3;i++){const yy=y0+230+i*460,b=new w.Mesh(bg,TM);b.position.set(FX((x0+x1)/2),h+70+115,FZ(yy));G.add(b);
+   for(const sx of[-900,900]){const s=new w.Mesh(new w.TorusGeometry(118,10,6,20),M.strap);s.position.set(FX((x0+x1)/2+sx),h+185,FZ(yy));s.rotation.y=Math.PI/2;G.add(s)}}})}
+/* bàn đo giữa Line 1 (không dựng người QC) */
+{const x0=14552,x1=16112,y0=7432,y1=8062,xm=x1-330;
+ RB(G,M.teal,x0+40,xm,y0+60,y1-40,90,840);RB(G,M.gran,x0,xm,y0,y1,840,900);RB(G,M.teal,x0-10,xm+10,y1-15,y1+5,840,905);
+ RB(G,M.teal,xm,x1,y0+60,y1-40,90,1000);RB(G,M.grey,xm+40,x1-40,y1-30,y1-10,1000,1300).rotation.x=-.3;RB(G,M.white,xm+60,x1-60,y1-34,y1-24,1020,1280).rotation.x=-.3;
+ const pw=(xm-x0-80)/3;for(let i=0;i<2;i++)for(const[h0,h1]of[[480,820],[130,460]]){RB(G,M.ss,x0+60+i*pw,x0+60+(i+1)*pw-10,y0+40,y0+60,h0,h1);RB(G,M.glass,x0+90+i*pw,x0+30+(i+1)*pw-10,y0+36,y0+42,h0+30,h1-30)}
+ RB(G,M.ss,x0+60+2*pw,xm-20,y0+40,y0+60,130,820);RB(G,M.ss,xm+30,x1-30,y0+40,y0+60,130,960);
+ for(const x of[x0+60,xm-20,xm+40,x1-60])RC(G,M.dark,25,90,x,y0+120,0);
+ RC(G,M.ss,15,360,x0+300,y1-200,900);RB(G,M.grey,x0+220,x0+380,y1-300,y1-120,900,940);const d=RC(G,M.white,45,25,x0+300,y1-240,1180);d.rotation.x=Math.PI/2;
+ RB(G,M.ssD,x0+700,x0+820,y1-260,y1-160,900,990);RB(G,M.grey,x0+480,x0+620,y1-260,y1-160,900,950)}
+/* xe chứa SP 700×500×800, thùng inox 3 ngăn, SP dựng đứng */
+function prodCart(cx,cy,n0,cap=900,rot=0){const g=new w.Group;g.position.set(FX(cx),0,FZ(cy));g.rotation.y=rot;G.add(g);
+ const B=(m,x0,x1,y0,y1,h0,h1)=>{const b=new w.Mesh(new w.BoxGeometry(x1-x0,h1-h0,y1-y0),m);b.position.set((x0+x1)/2,(h0+h1)/2,-(y0+y1)/2);g.add(b);return b};
+ for(const[x,y]of[[-350,-250],[310,-250],[-350,210],[310,210]])B(M.teal,x,x+40,y,y+40,90,800);
+ B(M.teal,-350,350,-250,250,120,160);B(M.teal,-350,350,-250,-235,330,800);B(M.teal,-350,350,235,250,330,800);B(M.teal,-350,-335,-250,250,330,800);B(M.teal,335,350,-250,250,330,800);
+ B(M.ss,-330,330,-232,232,560,575);for(const x of[-110,110])B(M.ss,x-4,x+4,-232,232,575,790);
+ B(M.ss,-340,340,-245,-232,785,800);B(M.ss,-340,340,232,245,785,800);
+ const hd=new w.Mesh(new w.CylinderGeometry(14,14,520,10),M.ss);hd.rotation.x=Math.PI/2;hd.position.set(-400,720,0);g.add(hd);
+ for(const[x,y]of[[-310,-210],[310,-210],[-310,210],[310,210]]){const c=new w.Mesh(new w.CylinderGeometry(55,55,30,14),M.dark);c.rotation.z=Math.PI/2;c.position.set(x,55,-y);g.add(c)}
+ const im=new w.InstancedMesh(GLO,PSt,cap);im.count=0;g.add(im);const mm=new w.Matrix4,q=new w.Quaternion().setFromAxisAngle(new P(0,0,1),Math.PI/2),S1=new P(1,1,1);
+ const slot=i=>{const per=cap/3,c=Math.floor(i/per),k=i%per,cols=Math.floor(200/12);const r2=Math.floor(k/cols),cc=k%cols;return new P(-330+c*220+15+cc*12,675,-(-220+r2*11))};
+ const C={g,n:0,cap,set(n){this.n=Math.max(0,Math.min(cap,n));for(let i=0;i<this.n;i++){mm.compose(slot(i),q,S1);im.setMatrixAt(i,mm)}im.count=this.n;im.instanceMatrix.needsUpdate=!0},
+  top(){return g.localToWorld(new P(0,800,0))}};C.set(n0);return C}
+/* khay nhựa 400×200×70, 12×8 = 96 lỗ, SP cắm đứng ren lên */
+const holeTex=cv(128,64,(g,W0,H0)=>{g.fillStyle="#3a3c3f";g.fillRect(0,0,W0,H0);g.fillStyle="#111";for(let i=0;i<12;i++)for(let k2=0;k2<8;k2++){g.beginPath();g.arc((i+.5)*W0/12,(k2+.5)*H0/8,3.2,0,7);g.fill()}});
+const holeM=new w.MeshStandardMaterial({map:holeTex,roughness:.7});
+const qV=new w.Quaternion().setFromAxisAngle(new P(0,0,1),Math.PI/2),S1=new P(1,1,1),mm4=new w.Matrix4;
+function mkTray(n0=0){const g=new w.Group;const tp=new w.Mesh(new w.BoxGeometry(400,8,200),[M.tray,M.tray,holeM,M.tray,M.tray,M.tray]);tp.position.y=66;g.add(tp);
+ const bt=new w.Mesh(new w.BoxGeometry(400,8,200),M.tray);bt.position.y=4;g.add(bt);for(const[x,z]of[[-185,-85],[185,-85],[-185,85],[185,85]]){const c=new w.Mesh(new w.CylinderGeometry(8,8,62,8),M.grey);c.position.set(x,35,z);g.add(c)}
+ const im=new w.InstancedMesh(GR,PM,96);im.count=0;g.add(im);
+ g.userData.hole=i=>new P(-200+(i%12+.5)*400/12,108,-100+(Math.floor(i/12)+.5)*25);
+ g.userData.set=n=>{for(let i=0;i<n;i++){mm4.compose(g.userData.hole(i),qV,S1);im.setMatrixAt(i,mm4)}im.count=n;im.instanceMatrix.needsUpdate=!0;g.userData.n=n};
+ g.userData.set(n0);f.add(g);return g}
+/* xe khay 3 tầng × 6 khay (2×3) */
+function trayCart(cx,cy,n0,rot=0){const g=new w.Group;g.position.set(FX(cx),0,FZ(cy));g.rotation.y=rot;G.add(g);
+ const B=(m,x0,x1,y0,y1,h0,h1)=>{const b=new w.Mesh(new w.BoxGeometry(x1-x0,h1-h0,y1-y0),m);b.position.set((x0+x1)/2,(h0+h1)/2,-(y0+y1)/2);g.add(b);return b};
+ for(const x of[-410,-25,370])for(const y of[-320,280])B(M.teal,x,x+40,y,y+40,90,750);
+ for(const h of[150,450,750])for(const y of[-320,280])B(M.teal,-410,410,y,y+40,h-30,h);
+ for(const h of[150,450,750])for(const x of[-410,370])B(M.teal,x,x+40,-320,320,h-30,h);
+ const hd=B(M.dark,420,450,-300,300,690,720);B(M.dark,410,450,-300,-270,600,720);B(M.dark,410,450,270,300,600,720);
+ for(const[x,y]of[[-370,-280],[370,-280],[-370,280],[370,280]]){const c=new w.Mesh(new w.CylinderGeometry(55,55,30,14),M.dark);c.rotation.z=Math.PI/2;c.position.set(x,55,-y);g.add(c)}
+ const slots=[];for(const h of[750,450,150])for(let r2=0;r2<3;r2++)for(let c=0;c<2;c++)slots.push(new P(-200+c*400,h,-(-200+r2*200)));
+ const T=[];const C={g,T,slots,add(t){const p=slots[T.length%slots.length];t.position.copy(f.worldToLocal(g.localToWorld(p.clone())));t.quaternion.copy(g.getWorldQuaternion(new w.Quaternion));t.updateMatrixWorld(!0);T.push(t)},
+  slotW(i){return g.localToWorld(slots[i%slots.length].clone())}};
+ g.updateMatrixWorld(!0);for(let i=0;i<n0;i++){C.add(mkTray(C.full?96:0))}return C}
+/* ================= 4) DÒNG SẢN PHẨM + NGƯỜI ================= */
+const sm=u=>u*u*(3-2*u);
+const ROPS=[];
+/* --- máng ra SP + jig đo chiều dài tại mỗi máy tiện --- */
+for(const L of[1,2])for(const m of LT[L]){const[x0,x1,y0,y1]=m.main;m.fy=m.front==="y0"?y0:y1;m.out=m.front==="y0"?-1:1;
+ m.cx0=m.head==="e"?x1-560:x0+60;m.cx1=m.cx0+500;m.cx=m.cx0+250;const a=m.fy,b=m.fy+m.out*180;
+ RB(G,M.ss,m.cx0,m.cx1,Math.min(a,b),Math.max(a,b),850,862);RB(G,M.ss,m.cx0,m.cx1,b-m.out*6,b,850,960);RB(G,M.ss,m.cx0-6,m.cx0,Math.min(a,b),Math.max(a,b),850,960);RB(G,M.ss,m.cx1,m.cx1+6,Math.min(a,b),Math.max(a,b),850,960);
+ m.jx=m.head==="e"?m.cx0-130:m.cx1+130;m.jy=m.fy+m.out*70;
+ RB(G,M.ss,m.jx-35,m.jx+35,m.jy-12,m.jy+12,860,1420);RB(G,M.teal,m.jx-60,m.jx+60,m.jy-50,m.jy+50,1420,1560);
+ const dial=RC(G,M.white,40,8,m.jx,m.jy+m.out*52,1490-4);dial.rotation.x=Math.PI/2;
+ RB(G,M.white,m.jx-40,m.jx+40,m.jy-25,m.jy+25,1200,1240);RB(G,M.white,m.jx-40,m.jx+40,m.jy-25,m.jy+25,920,960);RC(G,M.ssD,22,15,m.jx,m.jy,880);
+ m.slot=i=>[m.cx,m.fy+m.out*(25+i*11),868];m.aisle=0}
+/* xe SP sau tiện (mỗi người 1 xe) */
+const CARTP={1:[prodCart(2650,8883,120),prodCart(14300,8357,80)],2:[prodCart(5350,2717,60),prodCart(14750,2157,150)]};
+LT[1][0].aisle=LT[1][1].aisle=8882;LT[1][2].aisle=LT[1][3].aisle=8357;LT[2][0].aisle=LT[2][1].aisle=2717;LT[2][2].aisle=LT[2][3].aisle=2157;
+const lathes=dt=>{for(const L of[1,2])for(const m of LT[L]){if(m.left<=0&&m.bars>0){m.bars--;m.left=14}
+ if(m.left>0){m.t+=dt;if(m.t>=17){if(m.ch.length<12){m.t-=17;m.left--;const p=getP(!1);m.ch.push(p)}else m.t=17}}
+ m.ch.forEach((p,i)=>{const[x,y,h]=m.slot(i);const tz=FZ(y);if(!p.userData.in){setPR(p,x,y+m.out*120,h+40);p.userData.in=1}p.position.x=FX(x);p.position.z+=(tz-p.position.z)*Math.min(1,dt*6);p.position.y+=(h-p.position.y)*Math.min(1,dt*6);p.rotation.set(0,0,0)})}};
+/* --- cầm bó SP trên tay trái --- */
+const bundle=()=>{const g=new w.Group;f.add(g);const ms=[];for(let i=0;i<12;i++){const m=new w.Mesh(GT,PM);m.position.set(0,(i%3)*10,(Math.floor(i/3)-1.5)*10);g.add(m);ms.push(m)}g.userData.set=n=>ms.forEach((m,i)=>m.visible=i<n);g.userData.set(0);return g};
+const lhp=o2=>new P(o2.o.root.position.x,1.0,o2.o.root.position.z).addScaledVector(fwd(o2.yaw),.28).addScaledVector(rgt(o2.yaw),-.16);
+const showB=(o2,B,n)=>{B.userData.set(n);if(!n){B.visible=!1;return}B.visible=!0;const p=lhp(o2);ik(o2,"L",p,1);B.position.copy(toF(hand(o2,"L")));B.quaternion.setFromUnitVectors(XV,fwd(o2.yaw))};
+/* --- người đứng 2 máy tiện đối diện --- */
+function latheOp(L,ia,ib,home,cart,load){const op=mkOp(),A=LT[L][ia],Bm=LT[L][ib];op.idle="idle_neutral_01";op.place(home[0]+RX,home[1]+RY,A.out<0?N:S0);
+ const B=bundle();let n=0,pr=null,last=1;const yawOf=m=>m.out<0?N:S0;
+ const bars3=new w.Group;f.add(bars3);for(const dz of[-12,0,12]){const b=new w.Mesh(barG,BARM);b.position.z=dz;bars3.add(b)}bars3.visible=!1;
+ op.post=o2=>{showB(o2,B,n);if(pr&&o2.prHook)o2.prHook(o2)};
+ const pickAt=m=>[A_turn(yawOf(m)),
+  A_do(.7,"idle_neutral_01",(o2,u)=>{const s=m.slot(0),tg=RW(s[0],s[1],s[2]+20);ik(o2,"R",tg,ramp(u,.4,1.1));if(u>=.55&&!pr&&m.ch.length){pr=m.ch.shift();o2.prHook=o3=>{putW(pr,hand(o3,"R"));pr.quaternion.setFromUnitVectors(XV,rgt(o3.yaw))}}},yawOf(m)),
+  A_do(1.0,"idle_neutral_01",(o2,u)=>{const tg=RW(m.jx,m.jy+m.out*20,1150);ik(o2,"R",tg.clone().add(new P(0,-.02,0)),ramp(u,.25,.85));if(pr){o2.prHook=null;putW(pr,lerpV(hand(o2,"R"),tg,Math.min(1,u*2)));pr.quaternion.setFromUnitVectors(XV,u>.3?VUP:rgt(o2.yaw))}},yawOf(m)),
+  A_do(.4,"idle_neutral_01",(o2,u)=>{ik(o2,"R",lhp(o2),ramp(u,.3,1.2));if(pr){putW(pr,hand(o2,"R"));pr.quaternion.setFromUnitVectors(XV,fwd(o2.yaw))}if(u>=.8&&pr){putP(pr);pr=null;n++}},yawOf(m))];
+ const toCart=()=>{const c=CARTP[L][cart],cp=c.g.getWorldPosition(new P()),cx=cp.x/O+26680-RX,cy=7024-cp.z/O-RY,sx=cx+(cx<home[0]?420:-420);
+  return[AW(sx,home[1]),A_turn(yawTo(cx-sx,0)),A_do(1.2,"idle_neutral_01",(o2,u)=>{bend(o2,.45*Math.sin(Math.PI*u));ik(o2,"L",c.top().add(new P(0,-.05,0)),ramp(u,.2,.8));if(u>=.5&&n){c.set(c.n+n);n=0;if(c.n>=c.cap)c.set(60)}},yawTo(cx-sx,0)),AW(home[0],home[1])]};
+ const loadBars=m=>{const ld=load[m===A?0:1];let carry=0;const cPt=RW(...ld.pick),fPt=RW(...ld.feed);
+  const showBars=o2=>{if(!carry){bars3.visible=!1;return}bars3.visible=!0;const c=new P(o2.o.root.position.x,1.05,o2.o.root.position.z).addScaledVector(fwd(o2.yaw),.32);bars3.position.copy(toF(c));bars3.quaternion.identity();ik(o2,"R",c.clone().add(new P(.25,0,0)),1);ik(o2,"L",c.clone().add(new P(-.25,0,0)),1)};
+  return[...path(ld.go),A_turn(ld.pyaw),A_do(2,"idle_neutral_01",(o2,u)=>{bend(o2,.9*Math.sin(Math.PI*u));const hp=lerpV(chest(o2,.32,1.05),cPt,Math.sin(Math.PI*Math.min(1,u*1.0)));ik(o2,"R",hp.clone().add(new P(.25,0,0)),ramp(u,.1,.9));ik(o2,"L",hp.clone().add(new P(-.25,0,0)),ramp(u,.1,.9));if(u>=.5&&!carry){carry=1;m.pend=!0}if(carry){bars3.visible=!0;bars3.position.copy(toF(hp));bars3.quaternion.identity()}},ld.pyaw),
+   A_call(()=>op.post=o2=>{showB(o2,B,n);showBars(o2)}),A_turn(ld.fyaw),
+   A_do(1.6,"idle_neutral_01",(o2,u)=>{const hp=lerpV(chest(o2,.32,1.05),fPt,Math.sin(Math.PI*u));ik(o2,"R",hp.clone().add(new P(.25,0,0)),1);ik(o2,"L",hp.clone().add(new P(-.25,0,0)),1);bars3.position.copy(toF(hp));if(u>=.5&&carry){carry=0;bars3.visible=!1;m.bars+=3;m.pend=!1}},ld.fyaw),
+   A_call(()=>op.post=o2=>{showB(o2,B,n);if(pr&&o2.prHook)o2.prHook(o2)}),...path(ld.back)]};
+ const plan=()=>{if(load){const need=[A,Bm].filter(m=>m.bars===0&&m.left<=4&&!m.pend)[0];if(need){op.q.push(...loadBars(need),A_call(plan));return}}
+  if(n>=10){op.q.push(...toCart(),A_call(plan));return}
+  const cand=[A,Bm].filter(m=>m.ch.length);if(cand.length){const m=cand.length>1?(cand[0].ch.length===cand[1].ch.length?(last?cand[0]:cand[1]):cand.sort((a,b)=>b.ch.length-a.ch.length)[0]):cand[0];last=m===A?0:1;
+   op.q.push(AW(m.cx,m.aisle),...pickAt(m),A_call(plan));return}
+  op.q.push(A_do(1.2,"idle_look_around_01",null),A_call(plan))};
+ op.q.push(A_call(plan));ROPS.push(op);return op}
+latheOp(1,0,1,[4380,8882],0,null);latheOp(1,2,3,[11464,8357],1,null);
+latheOp(2,0,1,[3000,2717],0,[{go:[[4520,2800],[4520,4560],[7446,4560],[7446,4420]],back:[[7446,4560],[4520,4560],[4520,2800],[3000,2717]],pick:[7950,4410,600],pyaw:E,feed:[7446,3685,1000],fyaw:S0},
+ {go:[[5800,2717],[6099,2160]],back:[[5800,2717],[3000,2717]],pick:[6600,2162,600],pyaw:E,feed:[6099,1618,1000],fyaw:S0}]);
+latheOp(2,2,3,[11630,2157],1,[{go:[[11000,2740],[6099,2740]],back:[[11000,2740],[11630,2157]],pick:[6600,2380,600],pyaw:E,feed:[6099,3255,1000],fyaw:N},
+ {go:[[11000,2740],[6099,2740],[6099,570]],back:[[6099,2740],[11000,2740],[11630,2157]],pick:[6600,572,600],pyaw:E,feed:[6099,1188,1000],fyaw:N}]);
+/* --- cán ren + máng nghiêng + băng tải mài + kiểm tra cuối --- */
+const LN2={1:{um:[16952,18052,9123,9723],cvY:9225,wY:9131,x0:18150,xEnd:23230,qc:[23163,23613,8192,9312],gx:21004,gy:10503,gyaw:S0,full:[24150,8831],empty:[24150,7900],stand:[22850,7932]},
+ 2:{um:[16643,18043,2082,3582],cvY:3256,wY:3256,x0:18100,xEnd:23290,qc:[23224,23674,2317,3437],gx:21021,gy:2055,gyaw:N,full:[24220,2888],empty:[24220,1957],stand:[22950,2055]}};
+for(const L of[1,2]){const D=LN2[L],[ux0,ux1,uy0,uy1]=D.um,ucx=(ux0+ux1)/2,fy=uy1;
+ /* hộp nhỏ trước cán, bên phải cặp con lăn */
+ const tx=ucx-300,ty=fy+40;RB(G,M.ss,tx-150,tx+150,ty-110,ty+110,960,968);RB(G,M.ss,tx-150,tx+150,ty+104,ty+110,960,1010);RB(G,M.ss,tx-150,tx+150,ty-110,ty-104,960,1010);RB(G,M.ss,tx-156,tx-150,ty-110,ty+110,960,1010);RB(G,M.ss,tx+150,tx+156,ty-110,ty+110,960,1010);RB(G,M.teal,tx-60,tx+60,ty-60,ty+60,700,960);
+ /* máng nghiêng xuống băng tải mài */
+ const cx0=ux1+10,cx1=cx0+260,yH=fy+80,yL=D.cvY+80,hH=1150,hL=1015;
+ const len=Math.hypot(yH-yL,hH-hL),ang=Math.atan2(hH-hL,yH-yL);const ch=new w.Group;ch.position.set(FX((cx0+cx1)/2),(hH+hL)/2,FZ((yH+yL)/2));ch.rotation.x=-ang;G.add(ch);
+ for(const[gx,gw,gh,gz]of[[0,cx1-cx0,6,0],[-(cx1-cx0)/2,6,40,0],[(cx1-cx0)/2,6,40,0]]){const b=new w.Mesh(new w.BoxGeometry(gw,gh,len),M.ss);b.position.set(gx,gh/2-3,0);ch.add(b)}
+ for(const x of[cx0+30,cx1-30])RB(G,M.teal,x-15,x+15,yL+20,yL+50,0,hL);for(const x of[cx0+30,cx1-30])RB(G,M.teal,x-15,x+15,yH-50,yH-20,0,hH);
+ const chP=i=>{const y=yL+15+i*12,u=(y-yL)/(yH-yL);return[(cx0+cx1)/2,y,hL+(hH-hL)*u+9]};
+ D.chP=chP;D.chq=[];D.cap=24;D.cvq=[];D.tq=[];
+ D.cin=prodCart(ux0-250,fy+530,600);D.cov=prodCart(cx1+400,fy+530,0);D.tx=tx;D.ty=ty;D.tn=0;D.ucx=ucx;D.fy=fy;D.cx=(cx0+cx1)/2;
+ /* bàn kiểm tra cuối: bàn đặt khay + xe khay đầy / xe khay trống */
+ const[qx0,qx1,qy0,qy1]=D.qc;D.qx=(qx0+qx1)/2;D.qy0=qy0;D.qyc=(qy0+qy1)/2+120;
+ const[sx,sy]=D.stand;RB(G,M.teal,sx-250,sx+250,sy-150,sy+150,0,760);RB(G,M.ss,sx-260,sx+260,sy-160,sy+160,760,780);
+ D.tray=mkTray(30);D.tray.position.set(FX(sx),780,FZ(sy));D.tray.updateMatrixWorld(!0);
+ D.fc=trayCart(D.full[0],D.full[1],4);D.fc.T.forEach(t=>t.userData.set(96));D.ec=trayCart(D.empty[0],D.empty[1],0);D.ecN=12;
+ D.etr=[];for(let i=0;i<D.ecN;i++){const t=mkTray(0);const p=D.ec.slotW(i);t.position.copy(f.worldToLocal(p));t.updateMatrixWorld(!0);D.etr.push(t)}
+ /* ẩn thanh SP giả chạy trên băng tải cũ (thay bằng dòng SP thật) */
+ for(const n of["conveyor_"+L+"-C1","conveyor_"+L+"-C2","conveyor_"+L+"-C3"]){const c=R.getObjectByName(n);c&&c.traverse(o=>{if(/^CV_/.test(o.name))o.visible=!1})}}
+const tableH=(D,y)=>935+(D.qyc-y)*Math.sin(.07);
+const VCV=160;
+const flow=(dt)=>{for(const L of[1,2]){const D=LN2[L];
+ /* máng nghiêng: SP lăn xuống, nhả 1 SP lên băng tải mỗi 3 s */
+ D.rt=(D.rt||0)+dt;
+ D.chq.forEach((p,i)=>{const[x,y,h]=D.chP(i);p.position.x=FX(x);p.position.z+=(FZ(y)-p.position.z)*Math.min(1,dt*5);p.position.y+=(h-p.position.y)*Math.min(1,dt*5)});
+ const lastS=D.cvq.length?D.cvq[D.cvq.length-1].s:1e9;
+ if(D.rt>=3&&D.chq.length&&lastS>240){D.rt=0;const p=D.chq.shift();D.cvq.push({m:p,s:0})}
+ /* băng tải → qua 2 máy mài → cuối băng tải */
+ const Lp=D.xEnd-D.x0;let lim=1e9;
+ for(let i=0;i<D.cvq.length;i++){const c=D.cvq[i];const cap=i===0?(D.tq.length<36?Lp+999:Lp):lim;c.s=Math.min(c.s+VCV*dt,cap);lim=c.s-215;
+  const x=D.x0+Math.min(c.s,Lp),y=x<19300?D.cvY+(D.wY-D.cvY)*Math.max(0,(x-19000)/300):D.wY;setPR(c.m,x,y,1004)}
+ if(D.cvq.length&&D.cvq[0].s>=Lp+60&&D.tq.length<36){const c=D.cvq.shift();D.tq.push({m:c.m,y:D.qyc+430})}
+ D.tq.forEach((t,i)=>{const ty=D.qy0+90+i*11;t.y=Math.max(ty,t.y-300*dt);setPR(t.m,D.qx,t.y,tableH(D,t.y))})}};
+/* người cán ren */
+function umOp(L){const D=LN2[L],op=mkOp(),sx=D.ucx+260,sy=D.fy+280;op.idle="idle_neutral_01";op.place(sx+RX,sy+RY,S0);
+ const B=bundle();let n=0,pr=null;op.post=o2=>{showB(o2,B,n);o2.prHook&&o2.prHook(o2)};
+ const hold=(o2)=>{if(pr){putW(pr,hand(o2,"R"));pr.quaternion.setFromUnitVectors(XV,rgt(o2.yaw))}};
+ const reach=(dur,pt,fn)=>A_do(dur,"idle_neutral_01",(o2,u)=>{ik(o2,"R",pt(),ramp(u,.3,1.05));fn&&fn(o2,u)},S0);
+ const trayPt=()=>RW(D.tx+40*(D.tn%5-2),D.ty,985),rollPt=()=>RW(D.ucx,D.fy-110,1090);
+ const refill=()=>{const c=D.cin,ix=D.um[0]-250;return[AW(ix+520,sy),A_turn(Wd),A_do(1.6,"idle_neutral_01",(o2,u)=>{bend(o2,.5*Math.sin(Math.PI*u));ik(o2,"R",c.top(),ramp(u,.2,.8));if(u>=.5&&!n){n=10;c.set(c.n-10);if(c.n<20)c.set(600)}},Wd),AW(sx,sy),A_turn(S0),
+  A_do(.9,"idle_neutral_01",(o2,u)=>{ik(o2,"L",trayPt(),ramp(u,.2,.9));if(u>=.6&&n){D.tn+=n;n=0;trayShow()}},S0)]};
+ const tp=[];for(let i=0;i<10;i++){const m=new w.Mesh(GT,PM);m.visible=!1;f.add(m);tp.push(m)}
+ const trayShow=()=>tp.forEach((m,i)=>{if(i<D.tn){setPR(m,D.tx,D.ty-80+i*16,975)}else m.visible=!1});
+ const cyc=()=>{if(D.tn<=0){op.q.push(...refill(),A_call(cyc));return}
+  op.q.push(reach(.5,trayPt,(o2,u)=>{if(u>=.6&&!pr){D.tn--;trayShow();pr=getP(!1);o2.prHook=hold}}),
+   reach(.5,rollPt),
+   A_do(2,"idle_neutral_01",(o2,u)=>{ik(o2,"R",rollPt(),1);if(pr){putW(pr,rollPt());pr.quaternion.setFromUnitVectors(XV,new P(0,0,1));pr.rotateX(u*40)}},S0),
+   reach(.3,()=>chest(o2c(),.35,1.1),(o2,u)=>{if(pr&&pr.geometry!==GR)pr.geometry=GR}),
+   A_call(()=>{if(D.chq.length<D.cap){op.q.unshift(reach(.6,()=>{const c=D.chP(D.chq.length);return RW(c[0],c[1],c[2]+30)},(o2,u)=>{if(u>=.8&&pr){o2.prHook=null;D.chq.push(pr);pr=null}}))}
+    else{op.q.unshift(A_turn(E),A_do(1.0,"idle_neutral_01",(o2,u)=>{bend(o2,.35*Math.sin(Math.PI*u));ik(o2,"R",D.cov.top(),ramp(u,.2,.8));if(u>=.5&&pr){o2.prHook=null;putP(pr);pr=null;D.cov.set(D.cov.n+1);if(D.cov.n>=D.cov.cap)D.cov.set(0)}},E),A_turn(S0))}}),
+   A_call(cyc))};
+ let o2r=op;const o2c=()=>o2r;
+ D.tn=6;trayShow();op.q.push(A_call(cyc));ROPS.push(op)}
+umOp(1);umOp(2);
+/* người kiểm tra cuối: nhặt từng SP, kiểm 2 s, cắm khay 96; khay đầy → bê lên xe khay đầy, lấy khay trống ở xe khay trống */
+function qcOp(L){const D=LN2[L],op=mkOp(),sx=D.qx,sy=D.qy0-250;op.idle="idle_neutral_01";op.place(sx+RX,sy+RY,N);
+ let pr=null,carried=null;const hold=o2=>{if(pr){putW(pr,hand(o2,"R"));pr.quaternion.setFromUnitVectors(XV,rgt(o2.yaw))}};
+ const carryT=o2=>{if(!carried)return;const c=chest(o2,.38,1.0);carried.position.copy(toF(c.clone().add(new P(0,-.06,0))));carried.rotation.set(0,o2.yaw+Math.PI/2,0);carried.updateMatrixWorld(!0);const r2=rgt(o2.yaw);ik(o2,"R",c.clone().addScaledVector(r2,.2),1);ik(o2,"L",c.clone().addScaledVector(r2,-.2),1)};
+ op.post=o2=>{o2.prHook&&o2.prHook(o2);carryT(o2)};
+ const yT=yawTo(D.stand[0]-sx,D.stand[1]-sy);
+ const midY=(D.full[1]+D.empty[1])/2,mx=D.full[0];
+ const swap=()=>[A_do(.8,"idle_neutral_01",(o2,u)=>{if(u>=.5&&!carried){carried=D.tray}},yT),A_call(()=>{}),
+  AW(mx,midY),A_turn(N),A_do(1.0,"idle_neutral_01",(o2,u)=>{bend(o2,.3*Math.sin(Math.PI*u));if(u>=.5&&carried){const t=carried;carried=null;D.fc.add(t);if(D.fc.T.length>=18){D.fc.T.forEach(t2=>{t2.parent&&t2.parent.remove(t2)});D.fc.T.length=0}}},N),
+  A_turn(S0),A_do(1.0,"idle_neutral_01",(o2,u)=>{bend(o2,.3*Math.sin(Math.PI*u));if(u>=.5&&!carried){let t=D.etr.pop();if(!t)t=mkTray(0);carried=t;if(!D.etr.length){for(let i=0;i<12;i++){const t2=mkTray(0);t2.position.copy(f.worldToLocal(D.ec.slotW(i)));t2.updateMatrixWorld(!0);D.etr.push(t2)}}}},S0),
+  AW(sx,sy),A_turn(yT),A_do(.8,"idle_neutral_01",(o2,u)=>{if(u>=.5&&carried){D.tray=carried;carried=null;D.tray.position.set(FX(D.stand[0]),780,FZ(D.stand[1]));D.tray.rotation.set(0,0,0);D.tray.updateMatrixWorld(!0)}},yT),A_turn(N)];
+ const cyc=()=>{if(D.tray.userData.n>=96){op.q.push(A_turn(yT),...swap(),A_call(cyc));return}
+  if(!D.tq.length){op.q.push(A_do(.6,"idle_neutral_01",null,N),A_call(cyc));return}
+  op.q.push(A_do(.6,"idle_neutral_01",(o2,u)=>{const t=D.tq[0];const tg=t?RW(D.qx,t.y,tableH(D,t.y)+20):chest(o2);ik(o2,"R",tg,ramp(u,.35,1.1));if(u>=.55&&!pr&&D.tq.length){pr=D.tq.shift().m;o2.prHook=hold}},N),
+   A_do(2,"idle_neutral_01",(o2,u)=>{const c=chest(o2,.32,1.15);ik(o2,"R",c.clone().addScaledVector(rgt(o2.yaw),.08),1);ik(o2,"L",c.clone().addScaledVector(rgt(o2.yaw),-.08),ramp(u,.1,.9));o2.prHook=null;if(pr){putW(pr,c);pr.quaternion.setFromUnitVectors(XV,rgt(o2.yaw).applyAxisAngle(fwd(o2.yaw),Math.sin(u*Math.PI*2)*.8))}},N),
+   A_turn(yT),A_do(.7,"idle_neutral_01",(o2,u)=>{const t=D.tray,h=t.localToWorld(t.userData.hole(t.userData.n).clone().add(new P(0,40,0)));ik(o2,"R",h,ramp(u,.3,1.1));if(pr){putW(pr,lerpV(chest(o2,.32,1.15),h,u));pr.quaternion.setFromUnitVectors(XV,VUP)}if(u>=.8&&pr){putP(pr);pr=null;t.userData.set(t.userData.n+1)}},yT),A_turn(N),A_call(cyc))};
+ op.q.push(A_call(cyc));ROPS.push(op)}
+qcOp(1);qcOp(2);
+/* người máy mài (giữ chu kỳ quan sát/thao tác) */
+for(const L of[1,2]){const D=LN2[L],op=mkOp(),X=D.gx+RX,Y=D.gy+RY,yw=D.gyaw;op.idle="idle_neutral_01";op.place(X,Y,yw);
+ const wk=(x,y)=>[A_walk(x,y),A_turn(yw)];
+ const cyc=()=>[A_do(6,"work_table",null,yw),...wk(X-1300,Y),A_do(7,"work_table",null,yw),...wk(X+1100,Y),A_do(7,"work_table",null,yw),A_do(3,"idle_look_around_01",null,yw),...wk(X,Y)];
+ op.tick=()=>{if(!op.act&&!op.q.length)op.q.push(...cyc())};op.q.push(A_do(1.5*L,"idle_look_around_01",null,yw));ROPS.push(op)}
+
+/* ===== xe SP đầy phủ khăn xám xếp sát mép cuối layout: 4 line FP + 2 line Rod ===== */
+{const clothM=new w.MeshStandardMaterial({color:12171705,roughness:1,metalness:0,side:w.DoubleSide});
+ const cloth=(g,cx,cz,W0,D0,top,bot)=>{const geo=new w.BoxGeometry(W0,top-bot,D0,10,4,10),pa=geo.attributes.position,v=new P;
+  for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);const t=(v.y+(top-bot)/2)/(top-bot);if(t<.99){const s2=Math.sin(v.x*.031+v.z*.017)*Math.cos(v.z*.027-v.x*.011);const k2=(1-t)*14;if(Math.abs(Math.abs(v.x)-W0/2)<1)v.x+=Math.sign(v.x)*(k2+s2*6);if(Math.abs(Math.abs(v.z)-D0/2)<1)v.z+=Math.sign(v.z)*(k2+s2*6);v.y+=s2*10*(1-t)}else v.y+=Math.sin(v.x*.02)*Math.cos(v.z*.02)*4;pa.setXYZ(i,v.x,v.y,v.z)}
+  geo.deleteAttribute("uv");geo.computeVertexNormals();const idx=geo.index.array,keep=[];for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];if(pa.getY(a)<-(top-bot)/2+12&&pa.getY(b)<-(top-bot)/2+12&&pa.getY(c)<-(top-bot)/2+12)continue;keep.push(a,b,c)}geo.setIndex(keep);
+  const m=new w.Mesh(geo,clothM);m.position.set(cx,(top+bot)/2,cz);g.add(m);return m};
+ const B3=(g,m,x0,x1,z0,z1,h0,h1)=>{const b=new w.Mesh(new w.BoxGeometry(x1-x0,h1-h0,z1-z0),m);b.position.set((x0+x1)/2,(h0+h1)/2,(z0+z1)/2);g.add(b);return b};
+ const wheel=(g,x,z)=>{const c=new w.Mesh(new w.CylinderGeometry(60,60,32,14),M.dark);c.rotation.x=Math.PI/2;c.position.set(x,65,z);g.add(c)};
+ /* xe FP (ảnh 1): khung thép xanh, thùng lót đen viền trắng, tay đẩy 1 đầu, khăn phủ trên thùng */
+ const fpCart=(xd,yd)=>{const g=new w.Group;g.position.set(xd-k,0,-(yd-j));f.add(g);const X=310,Z=530;
+  for(const[x,z]of[[-X,-Z],[X-40,-Z],[-X,Z-40],[X-40,Z-40]])B3(g,M.teal,x,x+40,z,z+40,90,860);
+  for(const h of[150,860])for(const z of[-Z,Z-40])B3(g,M.teal,-X,X,z,z+40,h-40,h);for(const h of[150,860])for(const x of[-X,X-40])B3(g,M.teal,x,x+40,-Z,Z,h-40,h);
+  B3(g,M.blk,-X+40,X-40,-Z+40,Z-40,430,445);B3(g,M.white,-X+40,X-40,-Z+40,-Z+55,445,860);B3(g,M.white,-X+40,X-40,Z-55,Z-40,445,860);
+  const h=new w.Mesh(new w.CylinderGeometry(15,15,560,10),M.dark);h.position.set(0,760,-Z-70);h.rotation.z=Math.PI/2;g.add(h);for(const x of[-260,260])B3(g,M.dark,x-12,x+12,-Z-70,-Z,748,772);
+  for(const[x,z]of[[-X+40,-Z+60],[X-40,-Z+60],[-X+40,Z-60],[X-40,Z-60]])wheel(g,x,z);
+  cloth(g,0,0,X*2-60,Z*2-90,900,560)};
+ const FPL=[[24317,30257],[17577,23349],[10649,16649],[4199,9849]];
+ for(const[y0,y1]of FPL){const n=Math.floor((y1-y0-300)/1250);const st=(y1+y0)/2-(n-1)*625;for(let i=0;i<n;i++)fpCart(39810,st+i*1250)}
+ /* xe khay Rod (ảnh 2): xe khay 3 tầng phủ khăn trùm gần chạm sàn, xếp vào các ô kẻ trắng */
+ const rodCart=(xr,yr)=>{const C=trayCart(xr,yr,18);C.T.forEach(t=>t.userData.set(96));cloth(C.g,0,0,860,680,1000,170)};
+ for(let i=0;i<7;i++)rodCart(26879,5787+375+i*750);for(let i=0;i<6;i++)rodCart(26879,297+375+i*750)}
+const ROT=[["ROT_0", "x", 20], ["ROT_1", "x", 20], ["ROT_2", "x", 20], ["ROT_3", "x", 20], ["ROT_4", "x", 20], ["ROT_5", "x", 20], ["ROT_6", "x", 20], ["ROT_7", "x", 20], ["ROT_8", "z", -3.2], ["ROT_9", "z", 3.2], ["ROT_10", "z", -8], ["ROT_11", "z", -3.2], ["ROT_12", "z", 3.2], ["ROT_13", "z", -8], ["ROT_14", "x", -14], ["ROT_15", "x", 1.3], ["ROT_16", "x", 10], ["ROT_17", "x", 10], ["ROT_18", "x", 10], ["ROT_19", "x", -14], ["ROT_20", "x", 1.3], ["ROT_21", "x", 10], ["ROT_22", "x", 10], ["ROT_23", "x", 10], ["ROT_24", "x", -14], ["ROT_25", "x", 1.3], ["ROT_26", "x", 10], ["ROT_27", "x", 10], ["ROT_28", "x", 10], ["ROT_29", "x", -14], ["ROT_30", "x", 1.3], ["ROT_31", "x", 10], ["ROT_32", "x", 10], ["ROT_33", "x", 10]].map(([n,ax,sp])=>({o:R.getObjectByName(n),ax,sp})).filter(a=>a.o);
+return function(dt){
+ for(const op of ROPS){op.tick&&op.tick();runOp(op,dt)}
+ if(dt<=0)return;
+ for(const a of ROT)a.o.rotation[a.ax]+=a.sp*dt;
+ lathes(dt);flow(dt);gStep(dt);
+}})();
+/* ================= COBOT Elite CS66: cặp máy M1+M2 Line 4 (chu kỳ 77 s theo CT COBOT.xlsx) ================= */
+const COB=(()=>{

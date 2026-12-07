@@ -6,6 +6,7 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 
 - Đã kiểm tra dữ liệu đầu vào (2 HTML mô phỏng, 1 PDF 3D, ảnh mặt bằng).
 - Kế hoạch triển khai: bản nháp v0.1, chờ trả lời các câu hỏi ưu tiên cao.
+- G1 (chuẩn hóa mô hình) đang làm: đã tách `src/cobot/` và build tái tạo đúng từng byte; còn bảng ánh xạ PDF ↔ HTML.
 
 ## Điểm chính cần biết
 
@@ -30,6 +31,7 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 | `data/cobot_cycle_events.csv` | Lịch sự kiện chu kỳ cobot 77 s (cửa, trục chính, kẹp, nạp/rút) |
 | `tools/extract_u3d_tree.py` | Trích cây lắp ráp từ PDF 3D |
 | `tools/extract_cobot_data.py` | Trích sự kiện chu kỳ và tốc độ khớp từ HTML cobot |
+| `tools/split_html.py`, `tools/build_html.py` | Tách HTML 18 MB thành `src/` và ghép lại (xem `src/README.md`) |
 
 ```bash
 python3 -I tools/extract_u3d_tree.py  <fork-pipe.pdf>  data/pdf_assembly_tree.json

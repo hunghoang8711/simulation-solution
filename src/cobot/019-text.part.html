@@ -1,0 +1,363 @@
+const B=CE.B,GY=70,GZ=118,PR=13,JW=30;
+/* ---- động học CS66 (trục khớp lấy từ hình trụ ổ trục trong file STEP) ---- */
+const AXq=[[[0,1,0],[0,0,0]],[[1,0,0],[0,162,0]],[[1,0,0],[0,589,0]],[[1,0,0],[0,980,0]],[[0,1,0],[-147,980,0]],[[1,0,0],[0,1076,0]]];
+const mul=(a,b)=>{const o=new Array(16).fill(0);for(let r=0;r<4;r++)for(let c=0;c<4;c++){let s=0;for(let k=0;k<4;k++)s+=a[r*4+k]*b[k*4+c];o[r*4+c]=s}return o};
+const rotAbout=(ax,p,q)=>{const[x,y,z]=ax,c=Math.cos(q),s=Math.sin(q),t=1-c;const R=[t*x*x+c,t*x*y-s*z,t*x*z+s*y,t*x*y+s*z,t*y*y+c,t*y*z-s*x,t*x*z-s*y,t*y*z+s*x,t*z*z+c];
+ return[R[0],R[1],R[2],p[0]-(R[0]*p[0]+R[1]*p[1]+R[2]*p[2]),R[3],R[4],R[5],p[1]-(R[3]*p[0]+R[4]*p[1]+R[5]*p[2]),R[6],R[7],R[8],p[2]-(R[6]*p[0]+R[7]*p[1]+R[8]*p[2]),0,0,0,1]};
+const links=q=>{const out=[[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]];let M=out[0];for(let i=0;i<6;i++){M=mul(M,rotAbout(AXq[i][0],AXq[i][1],q[i]));out.push(M)}return out};
+const ss=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+const MS=(c,r,m)=>new w.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+/* ================= bố trí lại cặp máy 1 Line 4 ================= */
+const OLD=FL[0].L.G.getObjectByName("OLD4"),mach=n=>OLD.children.find(c=>c.userData.gid===n);
+const M1o=mach("M1"),M2o=mach("M2");
+const D1=M1o.getObjectByName("DOOR1"),D2=M2o.getObjectByName("DOOR2"),C1=M1o.getObjectByName("CHUCK1"),C2=M2o.getObjectByName("CHUCK2");
+/* sửa đỉnh hình học theo toạ độ f (clone trước vì hình học dùng chung với các máy/line khác). fn(v) trả true nếu đã sửa v */
+const editGeo=(o,fn)=>{let P=o.geometry&&o.geometry.attributes.position;if(!P)return;f.updateMatrixWorld(!0);let cl=!1;const inv=o.matrixWorld.clone().invert(),v=new w.Vector3;
+ for(let i=0;i<P.count;i++){v.set(P.getX(i),P.getY(i),P.getZ(i)).applyMatrix4(o.matrixWorld);f.worldToLocal(v);if(!fn(v))continue;
+  if(!cl){o.geometry=o.geometry.clone();P=o.geometry.attributes.position;cl=!0}f.localToWorld(v);v.applyMatrix4(inv);P.setXYZ(i,v.x,v.y,v.z)}
+ if(cl){P.needsUpdate=!0;o.geometry.computeBoundingBox();o.geometry.computeBoundingSphere()}};
+/* xoá (suy biến) các tam giác/đoạn có trọng tâm thoả cond(trọng tâm f) */
+const dropPrims=(o,cond)=>{const g=o.geometry;if(!g||!g.attributes.position)return;f.updateMatrixWorld(!0);const n=o.isLineSegments?2:3,P=g.attributes.position,I=g.index,v=new w.Vector3,c=new w.Vector3;
+ const cnt=I?I.count:P.count;let g2=null;for(let k=0;k+n<=cnt;k+=n){c.set(0,0,0);for(let j=0;j<n;j++){const id=I?I.getX(k+j):k+j;v.set(P.getX(id),P.getY(id),P.getZ(id)).applyMatrix4(o.matrixWorld);f.worldToLocal(v);c.add(v)}c.multiplyScalar(1/n);
+  if(!cond(c))continue;if(!g2){g2=g.clone();o.geometry=g2}const P2=g2.attributes.position,I2=g2.index;
+  if(I2){const a=I2.getX(k);for(let j=1;j<n;j++)I2.setX(k+j,a);I2.needsUpdate=!0}else{const a=k;for(let j=1;j<n;j++)P2.setXYZ(k+j,P2.getX(a),P2.getY(a),P2.getZ(a));P2.needsUpdate=!0}}
+ if(g2){g2.computeBoundingBox();g2.computeBoundingSphere()}};
+/* (1) M2 (máy bên trái trong ảnh nhìn từ trên, băng tải dọc, +x hướng lên) dịch -443 mm theo x cho cánh cửa thẳng hàng cửa M1 và đế cobot;
+       băng tải phoi + xe phoi của M2 (nằm chung lưới với cả line) dịch theo */
+M2o.position.x+=CE.M2DX;
+for(const gid of["chip","cart"]){const g=mach(gid);if(g)g.traverse(o=>{if(o.geometry)editGeo(o,v=>{if(v.z<-300&&v.x<-5000&&v.x>-7300){v.x+=CE.M2DX;return!0}return!1})})}
+/* (2) xoá giá kiểm tra dưỡng của cặp 1 (bàn GAUGE0 + phần bàn của cặp 1 trong lưới bàn chung): người vận hành không còn */
+{const tb=mach("table");if(tb){const g0=tb.getObjectByName("GAUGE0");if(g0)g0.visible=!1;tb.children.forEach(o=>{if(o.geometry)dropPrims(o,c=>c.x<-6000)})}}
+/* (3) nới khoang gia công về phía vách trái (M1; M2 đối xứng qua đế): mặt trong vách + mép trái cửa sổ/cánh cửa dịch 110 mm, mặt ngoài vỏ
+       dịch 52 mm (vách vẫn dày 37 mm). Lý do: phôi 300 mm phải rút/đút thẳng dọc trục collet (mặt collet -> vách cũ chỉ 268.5 mm), và lúc gá phôi
+       thô thì SP đã gia công (cobot kẹp cách đuôi 135 mm theo bước kéo 150 mm) nằm song song ở xylanh kia, đuôi dài hơn phôi thô 50 mm.
+       Hành trình cửa tăng 400 -> 452 mm để mép phải cửa sổ khi mở giữ nguyên (x -6387). */
+const DSTROKE=452;
+{const COLS=new Set([0x0ba8a5,0x6f777e,0x099c99,0x3a4047,0x1d2329,0x1c1f22]),DXI=110,DXO=52;
+ [[M1o,1,D1,C1],[M2o,-1,D2,C2]].forEach(([M,sg,Dr,Cr])=>{M.traverse(o=>{if(!o.geometry||!o.material||!o.material.color)return;
+  let inD=!1;for(let p=o;p&&p!==M;p=p.parent){if(p===Cr)return;if(p===Dr)inD=!0}
+  if(!inD&&!COLS.has(o.material.color.getHex()))return;
+  editGeo(o,v=>{const xm=sg>0?v.x:2*B[0]-v.x,zm=sg>0?v.z:2*B[2]-v.z;
+   if(inD){if(xm>-6731&&xm<-6727){v.x-=sg*DXI;return!0}return!1}
+   if(!(v.y>=700&&v.y<=1735&&zm>=530&&zm<=1600))return!1;
+   if(xm>-6747&&xm<-6717){v.x-=sg*DXI;return!0}
+   if((xm>-6827&&xm<-6821)||(xm>-6789&&xm<-6785)){v.x-=sg*DXO;return!0}return!1})})})}
+/* (4) khối đài dao thật nằm chung lưới với mặt bích trục chính -> cắt bỏ phần khối đài dao, thay bằng đài dao chuyển động bên dưới */
+[[M1o,1],[M2o,-1]].forEach(([M,sg])=>M.children.forEach(o=>{if(o.isMesh&&o.material.color&&o.material.color.getHex()===0x7e868e&&o.geometry.attributes.position.count===1296)
+ dropPrims(o,c=>(sg>0?c.x:2*B[0]-c.x)<-6420)}));
+/* ================= cobot ================= */
+const root=new w.Group();root.position.set(B[0],B[1],B[2]);f.add(root);
+const NAMES=["CS66-Base","CS66-J1","CS66-J2_Link1_J3","CS66-Link2A_Link2B_J4","CS66-J5","CS66-J6","CS66-Flange"];
+const MCOL=[3949374,15264495,15264495,15264495,15264495,15264495,2105376];
+const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
+const LG=NAMES.map((n,i)=>{const m=MD.m[n],P16=new Int16Array(b64(m.p)),N8=new Int8Array(b64(m.nr));
+ const pos=new Float32Array(P16.length),nor=new Float32Array(N8.length);for(let k=0;k<P16.length;k++)pos[k]=P16[k]*MD.step;for(let k=0;k<N8.length;k++)nor[k]=N8[k]/127;
+ const g=new w.BufferGeometry;g.setAttribute("position",new w.BufferAttribute(pos,3));g.setAttribute("normal",new w.BufferAttribute(nor,3));
+ const me=new w.Mesh(g,MS(MCOL[i],.42,.25));const gr=new w.Group;gr.matrixAutoUpdate=!1;gr.add(me);root.add(gr);return gr});
+/* chân đế mảnh: ống tròn D110 cao 700, bích sàn D200, bích đầu D170 */
+const ped=new w.Group;ped.position.set(B[0],0,B[2]);f.add(ped);
+const pc=(r1,r2,h,y,m)=>{const c=new w.Mesh(new w.CylinderGeometry(r1,r2,h,40),m);c.position.y=y;ped.add(c);return c};
+pc(100,100,20,10,mat.tealD);pc(55,55,665,20+665/2,mat.teal);pc(85,85,15,692.5,mat.tealD);
+for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,g=new w.Mesh(new w.BoxGeometry(6,90,40),mat.tealD);g.position.set(Math.cos(a)*68,65,Math.sin(a)*68);g.rotation.y=-a;ped.add(g)}
+/* tool: tấm gá + 2 xylanh kẹp song song (G1 / G2), má kẹp rộng 30 mm; toạ độ tool: Z ra khỏi mặt bích, trục phôi // X tại Z=GZ, kẹp ở Y=±GY */
+const tool=new w.Group;tool.matrixAutoUpdate=!1;tool.matrix.set(0,0,-1,-242.5, 1,0,0,1076, 0,-1,0,0, 0,0,0,1);LG[6].add(tool);
+const alu=MS(13158600,.38,.6),dk=MS(2763306,.5,.4),bl=MS(1985434,.45,.35),sl=MS(12632256,.3,.75);
+const add=(g,m,x,y,z,par)=>{const o=new w.Mesh(g,m);o.position.set(x,y,z);(par||tool).add(o);return o};
+{const o=add(new w.CylinderGeometry(40,40,15,32),dk,0,0,7.5);o.rotation.x=Math.PI/2}
+add(new w.BoxGeometry(96,2*(GY+26),14),alu,0,0,22);
+const FIN=[[],[]];
+[1,-1].forEach((s,gi)=>{add(new w.BoxGeometry(JW,46,52),bl,0,GY*s,55);add(new w.BoxGeometry(JW+4,50,6),dk,0,GY*s,78);
+ for(const e of[1,-1]){const fit=add(new w.CylinderGeometry(4,4,10,12),sl,e*9,GY*s+s*28,45);fit.rotation.z=Math.PI/2}
+ for(const sg of[1,-1]){const fg=add(new w.BoxGeometry(JW,9,47),sl,0,0,104.5);FIN[gi].push([fg,sg])}
+ for(const e of[1,-1]){const c=new w.CatmullRomCurve3([new w.Vector3(e*9,GY*s+s*33,45),new w.Vector3(e*14,GY*s+s*45,28),new w.Vector3(e*30,s*40,-8),new w.Vector3(e*14,s*10,-30)]);
+  add(new w.TubeGeometry(c,16,3.2,8),e>0?MS(1849034,.55,0):MS(15233073,.55,0),0,0,0)}});
+const setGrip=(gi,cl)=>{const s=gi===0?1:-1;FIN[gi].forEach(([fg,sg])=>{fg.position.y=GY*s+sg*(PR+1+4.5+(1-cl)*8)})};
+/* ================= đài dao (thay khối đài dao thật): trống 12 cạnh + đầu đẩy, tool gắp 2 má, dao tiện =================
+   M2 = M1 quay 180° quanh trục đứng qua đế cobot */
+const TU=CE.TUR,TURS=[];
+[1,-1].forEach(sg=>{const fr=new w.Group;if(sg<0){fr.rotation.y=Math.PI;fr.position.set(2*B[0],0,2*B[2])}f.add(fr);
+ const base=new w.Group;fr.add(base);const drum=new w.Group;base.add(drum);
+ const dm=new w.Mesh(new w.CylinderGeometry(TU.R,TU.R,TU.L,12),MS(3816264,.5,.45));dm.rotation.z=Math.PI/2;drum.add(dm);
+ const cap=new w.Mesh(new w.CylinderGeometry(60,60,TU.L+12,24),MS(1710618,.5,.4));cap.rotation.z=Math.PI/2;drum.add(cap);
+ const st=ph=>{const g=new w.Group;g.rotation.x=ph;drum.add(g);return g};
+ const box=(g,sx,sy,sz,x,y,z,m)=>add(new w.BoxGeometry(sx,sy,sz),m,x,y,z,g);
+ /* đầu đẩy: thanh hướng tâm + mặt đẩy tròn quay về +x (phía collet) */
+ const gp=st(TU.phi.push);box(gp,18,TU.Rt-150,18,TU.pad-12,150+(TU.Rt-150)/2,0,sl);
+ {const pd=add(new w.CylinderGeometry(19,19,12,24),MS(15233073,.45,.3),TU.pad-6,TU.Rt,0,gp);pd.rotation.z=Math.PI/2}
+ /* tool gắp 2 má (má có vân nhám) */
+ const gg=st(TU.phi.grip);box(gg,24,TU.Rt-150-46,24,TU.jaw,150+(TU.Rt-150-46)/2,0,sl);box(gg,44,30,70,TU.jaw,TU.Rt-46,0,MS(1315860,.6,.3));
+ const JAWS=[];for(const e of[1,-1]){const j=box(gg,22,48,8,TU.jaw,TU.Rt-12,e*21,MS(2105376,.85,.3));for(let k=-3;k<=3;k++)box(j,22,2,9,0,k*6,0,MS(8421504,.9,.2));JAWS.push([j,e])}
+ /* dao tiện */
+ const gt=st(TU.phi.turn);box(gt,24,TU.Rt-150-40,28,TU.jaw,150+(TU.Rt-150-40)/2,0,sl);box(gt,12,18,12,TU.jaw,TU.Rt-14-9,0,MS(14329120,.4,.6));
+ for(const ph of[Math.PI/3,Math.PI,-Math.PI/3]){const g=st(ph);box(g,40,40,50,0,TU.R+20,0,MS(5263440,.5,.4))}
+ TURS.push({base,drum,JAWS})});
+const turAt=(kf,p)=>{let i=0;while(i<kf.length-2&&kf[i+1][0]<=p)i++;const a=kf[i],b=kf[i+1];const u=b[0]>a[0]?ss((p-a[0])/(b[0]-a[0])):0;return a.map((v,k)=>k?v+(b[k]-v)*u:p)};
+function setTurret(m,p){const T=TURS[m],[,th,s,z,j]=turAt(TJ.TUR[m],p);T.base.position.set(TU.c[0]+z,TU.c[1]+s*TU.u[0],TU.c[2]+s*TU.u[1]);T.drum.rotation.x=th;
+ T.JAWS.forEach(([jw,e])=>{jw.position.z=e*(PR+4+(1-j)*10)})}
+/* ================= máy: cửa, mâm cặp, đèn ================= */
+const pulse=(p,iv)=>{let a=0;for(const[o,c]of iv){a=Math.max(a,ss((p-o)/.5)-ss((p-c)/.5))}return a};
+const DOOR=CE.DOOR,SPIN=TJ.SPIN;
+const inIv=(p,iv)=>iv.some(([a,b])=>p>=a&&p<b);
+const CL1=TJ.CL1,CL2=TJ.CL2;
+const grip=(p,iv)=>{let c=0;for(const[a,b]of iv)c=Math.max(c,Math.min(ss((p-a+.3)/.3),1-ss((p-b)/.3)));return c};
+/* ================= phôi/SP: vòng đời 2 chu kỳ, 2 bản thể lệch -77 s =================
+   Trục collet thật song song trục x, tâm h=1000; M1 z=825 mặt collet x=-6460.5 quay về -x; M2 đối xứng qua đế.
+   Độ thò ra khỏi collet theo thời gian (PRT, tính trong cell.js): gá 100 -> đầu đẩy 30 -> tool gắp kéo ra 230 (trước gá đầu 2) / 180 (lấy hẳn). */
+const GM={raw:[GEO.raw,MT.raw],a:[GEO.a,MT.turn],fin:[GEO.fin,MT.turn]},MA=CE.MACH,CH=CE.CH;
+const prt=(m,p)=>{const a=TJ.PRT[m];let i=0;while(i<a.length-2&&a[i+1][0]<=p)i++;const A=a[i],Bk=a[i+1];return Bk[0]>A[0]?A[1]+(Bk[1]-A[1])*Math.min(1,(p-A[0])/(Bk[0]-A[0])):A[1]};
+const RZ=TJ.RZ,UC=TJ.UC,Ev=CE.EV;
+/* lần kẹp 1 (đầu 1): đầu phải thò ra -> M1 rotY 0, M2 rotY PI ; lần kẹp 2 (đầu 2, đã lật) ngược lại */
+const LIFE=[
+ {s:.9,e:Ev[0].grab2+12.1,m:0,st:t=>t<Ev[0].load1?{m:"G2",g:"raw",rz:RZ.r1,u:UC.r}:t<Ev[0].grab1?{m:"C",g:t<34.8?"raw":"a",k:0}:t<Ev[0].load2?{m:"G1",g:"a",rz:RZ.a1,u:UC.a1}:t<Ev[0].grab2?{m:"C",g:t<61.9?"a":"fin",k:1}:{m:"G1",g:"fin",rz:RZ.f1,u:UC.f}},
+ {s:13.3,e:Ev[1].grab2+10,m:1,st:t=>t<Ev[1].load1?{m:"G2",g:"raw",rz:RZ.r2,u:UC.r}:t<Ev[1].grab1?{m:"C",g:t<49.9?"raw":"a",k:0}:t<Ev[1].load2?{m:"G1",g:"a",rz:RZ.a2,u:UC.a2}:t<Ev[1].grab2?{m:"C",g:t<77?"a":"fin",k:1}:{m:"G1",g:"fin",rz:RZ.f2,u:UC.f}}];
+const INS=LIFE.map(()=>[0,-CYC].map(off=>{const m=new w.Mesh(GEO.raw,MT.raw);m.visible=!1;f.add(m);return{m,off}}));
+function setInst(I,L,p){const t=p-I.off,m=I.m;if(t<L.s||t>=L.e){m.visible=!1;return}const s=L.st(t);const[g,mt]=GM[s.g];m.geometry=g;m.material=mt;m.visible=!0;
+ if(s.m==="C"){const M=MA[L.m],pr=prt(L.m,((t%CYC)+CYC)%CYC);if(m.parent!==f)f.add(m);m.position.set(M.face+M.dir*(150-pr),CH,M.z);
+  const r0=L.m===0?0:Math.PI;m.rotation.set(0,s.k?r0+Math.PI:r0,0)}
+ else{if(m.parent!==tool)tool.add(m);m.position.set(s.u,s.m==="G1"?GY:-GY,GZ);m.rotation.set(0,0,s.rz)}}
+/* ================= sự kiện băng tải (chỉ khi chạy tiến) ================= */
+const fl=FL[0];
+function pickBlank(){const q=fl.inq;let bi=-1,bd=1e9;q.forEach((it,i)=>{if(it.s<SB-5)return;const d=Math.abs((it.x||0)-20271);if(d<bd){bd=d;bi=i}});if(bi>=0){const it=q.splice(bi,1)[0];it.m.visible=!1;rawPool.push(it.m)}}
+const EVT=[[.9,pickBlank],[13.3,pickBlank],[15.7,()=>spawnFeed(fl,TJ.DROPX)],[28.5,()=>spawnFeed(fl,TJ.DROPX)]];
+/* tách M1/M2 khỏi hoạt hình ghi sẵn (chu kỳ người 52.5 s): cửa, mâm cặp, đèn do cobot điều khiển; ẩn SP ghi sẵn của cặp 1 (kể cả ở giá kiểm tra) */
+const LMP={};{const e=n1[0];if(e&&e.lathe){for(const k of[1,2])if(e.lathe[k])e.lathe[k]=Object.assign({},e.lathe[k],{door:new w.Object3D,chuck:new w.Object3D});
+ const lm=Object.assign({},e.lampMats);for(const k of["LAMPG1","LAMPA1","LAMPG2","LAMPA2"])if(lm[k]){LMP[k]=lm[k];lm[k]=new w.MeshStandardMaterial}e.lampMats=lm;
+ const op=OLD.position;e.hide=b=>{const x=b.position.x+op.x,y=b.position.y+op.y,z=b.position.z+op.z;return y>950&&x>-7450&&x<-5800&&z>-1300&&z<1300}}}
+const lamps=(k,run)=>{LMP["LAMPG"+k]&&LMP["LAMPG"+k].emissive.setHex(run?1935930:0);LMP["LAMPA"+k]&&LMP["LAMPA"+k].emissive.setHex(run?0:11893248)};
+{const e=n1[0];if(e&&e.ops&&e.ops[0])e.ops[0].root.visible=!1}
+let tc=0,pPrev=0,spin1=0,spin2=0;
+/* quỹ đạo: đoạn dừng [t0,t1,[q]] hoặc đoạn chuyển động [t0,t1,đa tuyến q,cum]; smoothstep theo cả đoạn rồi chạy dọc đa tuyến theo độ dài */
+function pose(p){let i=0;while(i<S.length-1&&S[i][1]<=p)i++;const[t0,t1,P,C]=S[i];if(P.length===1)return P[0];
+ const u=ss((p-t0)/(t1-t0));let k=1;while(k<C.length-1&&C[k]<u)k++;const v=C[k]>C[k-1]?Math.max(0,Math.min(1,(u-C[k-1])/(C[k]-C[k-1]))):1;const a=P[k-1],b=P[k];return a.map((x,j)=>x+(b[j]-x)*v)}
+const fn=function(dt){
+ if(dt>0)tc+=dt;const p=tc%CYC;
+ if(dt>0){const lo=pPrev,hi=p;for(const[t,ev]of EVT){const hit=lo<=hi?(t>lo&&t<=hi):(t>lo||t<=hi);if(hit)ev()}}
+ pPrev=p;
+ const L=links(pose(p));LG.forEach((g,i)=>{g.matrix.set(L[i][0],L[i][1],L[i][2],L[i][3],L[i][4],L[i][5],L[i][6],L[i][7],L[i][8],L[i][9],L[i][10],L[i][11],0,0,0,1);g.matrixWorldNeedsUpdate=!0});
+ setGrip(0,grip(p,CL1));setGrip(1,grip(p,CL2));
+ D1.position.x=-DSTROKE*pulse(p,DOOR[0]);D2.position.x=-DSTROKE*pulse(p,DOOR[1]);
+ setTurret(0,p);setTurret(1,p);
+ const r1=inIv(p,SPIN[0]),r2=inIv(p,SPIN[1]);if(dt>0){if(r1)spin1+=dt*25;if(r2)spin2+=dt*25}C1.rotation.x=spin1;C2.rotation.x=spin2;lamps(1,r1);lamps(2,r2);
+ LIFE.forEach((Ld,i)=>INS[i].forEach(I=>setInst(I,Ld,p)));
+ };
+fn.seek=t=>{tc=t;pPrev=t%CYC};/*DBG*/
+return fn})();
+
+let first=!0;
+return function(dt){if(!first&&dt<=0){for(const fl of FL)bakedFix(fl);return}first=!1;/* khi dừng mô phỏng vẫn ẩn phôi ghi sẵn trên băng tải cấp phôi */
+ for(const fl of FL){flowStep(fl,dt);bakedFix(fl);if(fl.cleat)fl.cleat.upd(dt)}
+ feeder(dt);
+ for(const op of GOP)runOp(op,dt);
+ for(const op of FIN){op.tick();runOp(op,dt)}
+ OP3(dt);XRr(dt);COB(dt);
+}})();
+let f0=Array.from({length:24},()=>new P),y2=(t,x,G,B,g,L)=>{let A=t*k0+B+g*3,I=x*k0+B+g*3;return n2(U[A]+(U[I]-U[A])*G,U[A+1]+(U[I+1]-U[A+1])*G,U[A+2]+(U[I+2]-U[A+2])*G,L)},h2={R:-25,L:25},p1=0;function l2(t,x,G,B,g){let L=O1+x*U1;for(let Y=0;Y<24;Y++)y2(G,B,g,L,Y,f0[Y]);let[A,I,D,Z,q,b0]=f0;for(let[Y,r0]of Object.entries(t.rest))t.B[Y].quaternion.copy(r0);let G0=I.clone().sub(A);G0.y=0,G0.normalize(),t.root.position.set(A.x,0,A.z),t.root.rotation.set(0,Math.atan2(G0.x,G0.z),0),t.root.updateMatrixWorld(!0),X0(t.B.Spine,d0(t.B.Neck),Z.clone().sub(D));{let Y=new P(0,1,0).applyQuaternion(t.B.Head.getWorldQuaternion(new w.Quaternion).multiply(t.restHeadInv));X0(t.B.Neck,d0(t.B.Neck).add(Y),q.clone().sub(Z))}[["R",6],["L",11]].forEach(([Y,r0])=>{p1=Math.max(p1,c2(t.B[Y+"_UpperArm"],t.B[Y+"_Forearm"],t.B[Y+"_Hand"],f0[r0+2],f0[r0+1])),X0(t.B[Y+"_Hand"],d0(t.B[Y+"_Finger2"]),f0[r0+3].clone().sub(f0[r0+2]))});let $0=new P(1,0,0).applyQuaternion(t.root.quaternion);[["R",16],["L",20]].forEach(([Y,r0])=>{let W1=f0[r0+2].clone().addScaledVector($0,h2[Y]*O);W1.y+=.042;let v2=f0[r0+1].clone().add(G0.clone().multiplyScalar(.2));c2(t.B[Y+"_Thigh"],t.B[Y+"_Calf"],t.B[Y+"_Foot"],W1,v2),X0(t.B[Y+"_Foot"],d0(t.B[Y+"_Toe0"]),f0[r0+3].clone().sub(f0[r0+2]))})}H1.forEach(t=>{t.root.updateMatrixWorld(!0)});let C0={t:0,run:!0,speed:1,T:y1},V2=new P,q2=new w.Quaternion,p2=1935930,g2=11893248;function S2(t,x){x=(x+t.toff)%y1,l1=t.dz;let G=x*u2,B=Math.floor(G)%m1,g=(B+1)%m1,L=G-Math.floor(G);t.ops.forEach((D,Z)=>l2(D,Z,B,g,L));let A=Math.round(G)%m1,I=A*k0;for(let D=0;D<D1;D++){let Z=I+Y1+D*8,q=U[Z],b0=t.pool[D];if(q<0||q>2){b0.visible=!1;continue}b0.visible=!0,b0.geometry=Q[q].geometry,b0.material=Q[q].material,b0.position.set(U[Z+1],U[Z+2],U[Z+3]),b0.quaternion.set(U[Z+4]/32767,U[Z+5]/32767,U[Z+6]/32767,U[Z+7]/32767).normalize();if(t.hide&&t.hide(b0))b0.visible=!1}o2.forEach((D,Z)=>{let q=t.lathe[D],b0=U[B*k0+h1+Z],G0=U[g*k0+h1+Z];q.door.position.x=b0+(G0-b0)*L,U[I+Z1+Z]===1&&(q.chuck.rotation.x=x*45%(Math.PI*2));let $0=U[I+X1+Z]===1,Y=t.lampMats;Y["LAMPG"+D]&&Y["LAMPG"+D].emissive.setHex($0?p2:0),Y["LAMPA"+D]&&Y["LAMPA"+D].emissive.setHex($0?0:g2)}),t.gauges.forEach((D,Z)=>{if(!D)return;let q=I+K1+Z*7;D.position.set(U[q],U[q+1],U[q+2]),D.quaternion.set(U[q+3]/32767,U[q+4]/32767,U[q+5]/32767,U[q+6]/32767).normalize()}),t.liftMov&&(t.liftMov.position.y=U[I+s2])}function g1(t){n1.forEach(x=>S2(x,t)),l1=0}function x2(t){let x=C0.run?Math.min(t,.05)*C0.speed:0;C0.t=(C0.t+x*(52.5/45))%y1,g1(C0.t);for(let G of Z0.mixers)G.update(x);XU(x)}g1(0);let S1=new w.Raycaster,E0=new w.Vector2,_=new b2.TransformControls(d,i.domElement);_.setMode("translate"),_.showY=!1,_.setSize(.8),_.addEventListener("dragging-changed",t=>{a.enabled=!t.value}),r.add(_.getHelper?_.getHelper():_);let V=null,P1=[],w2=t=>{for(;t;){if(t.userData&&t.userData.obj&&v.includes(t))return t;t=t.parent}return null};function k1(t){let x=i.domElement.getBoundingClientRect();if(E0.set((t.clientX-x.left)/x.width*2-1,-((t.clientY-x.top)/x.height)*2+1),window.__proj&&window.__proj!=="P"){let G=new P(E0.x,E0.y,-1).unproject(d),B=new P(E0.x,E0.y,1).unproject(d);S1.set(G,B.sub(G).normalize())}else S1.setFromCamera(E0,d);for(let G of S1.intersectObjects(v.filter(B=>B.visible),!0)){if(G.object.isLineSegments||!G.object.visible)continue;let B=w2(G.object);if(B)return B}return null}function N1(t,x){let G=new w.Color(x);if(t.userData.obj==="obj.op"){q0.light.copy(G);return}if(!t.userData.own){let A=new Map;t.traverse(I=>{!I.isMesh||Array.isArray(I.material)||I.isSkinnedMesh||(A.has(I.material)||A.set(I.material,I.material.clone()),I.material=A.get(I.material))}),t.userData.own=[...A.values()]}let B=t.userData.own.filter(A=>A.color&&!A.transparent&&!A.map&&!/^LAMP/.test(A.name));if(!B.length)return;let g=t.userData.mainSet;if(!g){if(g=B.filter(A=>(A.color.getHSL(n),A.userData.main||n.h>.4&&n.h<.56&&n.s>.2)),!g.length){let A=null,I=-1;t.traverse(D=>{if(D.isMesh&&B.includes(D.material)){let Z=D.geometry.attributes.position.count;Z>I&&(I=Z,A=D.material)}}),g=[A]}t.userData.mainSet=g,g.forEach(A=>{A.color.getHSL(n),A.userData.l0=n.l})}let L=Math.max(...g.map(A=>A.userData.l0));g.forEach(A=>{A.color.copy(G).multiplyScalar(Math.max(.4,Math.min(1.2,A.userData.l0/L))),A.metalness>.5&&(A.metalness=.25,A.roughness=.5)})}function N0(t,x){t.userData.moved=!0,t.updateMatrixWorld(!0);let G=new w.Box3().setFromObject(t).getCenter(new P);t.parent.worldToLocal(G);let B=new w.Matrix4().makeTranslation(G.x,0,G.z).multiply(x).multiply(new w.Matrix4().makeTranslation(-G.x,0,-G.z));t.matrix.premultiply(B),t.matrix.decompose(t.position,t.quaternion,t.scale),t.updateMatrixWorld(!0)}let j0=o("ctx");function j1(t,x,G){V=t,j0.style.display="block",j0.style.left=Math.min(x,innerWidth-300)+"px",j0.style.top=Math.min(G,innerHeight-330)+"px",j0.querySelector("h5").textContent=y.t(t.userData.obj)+(t.userData.n?" "+t.userData.n:"")}let v0=()=>{j0.style.display="none"},T0=null;i.domElement.addEventListener("pointerdown",t=>{T0=[t.clientX,t.clientY,t.button]}),i.domElement.addEventListener("pointerup",t=>{if(!T0)return;let x=Math.hypot(t.clientX-T0[0],t.clientY-T0[1])>5,G=T0[2];if(T0=null,!x){if(G===2){let B=k1(t);B?j1(B,t.clientX,t.clientY):(v0(),x1.onEmpty&&x1.onEmpty(t))}else if(G===0&&(v0(),_.object&&!_.dragging)){let B=k1(t);B&&B!==_.object?_.attach(B):B||_.detach()}}}),i.domElement.addEventListener("contextmenu",t=>t.preventDefault()),o("ctxColor").oninput=t=>V&&N1(V,t.target.value),o("ctxHide").onclick=()=>{V&&(V.visible=!1,P1.push(V),_.object===V&&_.detach()),v0()},o("ctxShow").onclick=()=>{P1.splice(0).forEach(t=>t.visible=!0),v0()},o("ctxMove").onclick=()=>{V&&_.attach(V),v0()},o("ctxRotL").onclick=()=>V&&N0(V,new w.Matrix4().makeRotationY(Math.PI/2)),o("ctxRotR").onclick=()=>V&&N0(V,new w.Matrix4().makeRotationY(-Math.PI/2)),o("ctxMirX").onclick=()=>V&&N0(V,new w.Matrix4().makeScale(-1,1,1)),o("ctxMirZ").onclick=()=>V&&N0(V,new w.Matrix4().makeScale(1,1,-1)),o("ctxDone").onclick=()=>{_.detach(),v0()},addEventListener("keydown",t=>{t.key==="Escape"&&(_.detach(),v0())});let J0=(t,x,G)=>[(Q0.x+t)*O,G*O,(Q0.z+x)*O],z2={pos:[.3,31,14.5],tgt:[.3,0,-9.8]},M2={cell:{pos:J0(-1300,5200,3600),tgt:J0(1300,1860,1e3)},aisle:{pos:J0(-1100,1860,2300),tgt:J0(1300,1860,1e3)}},x1={recolor:N1,openMenu:j1,pivotOp:N0};return{UNI:q0,HOME:z2,VIEWS:M2,sim:C0,tick:x2,apply:g1,OBJ:v,floor:e,ops:H1,lathe:$,pool:C,reach:()=>p1,api:x1}}return L2(_2);})();
+
+const TEST = new URLSearchParams(location.search).has('test');
+controls.maxPolarAngle = Math.PI / 2 - 0.03; controls.minDistance = 0.02; controls.maxDistance = 150; controls.zoomSpeed = 1.6; camera.near = 0.05; camera.far = 400; camera.updateProjectionMatrix();
+const M = await FAC.build({ scene, camera, controls, renderer, label, t, fmt, $ });
+const HOME = M.HOME, sim = M.sim;
+const STEPS = [];
+if (TEST) flyTo = v => setView(v);
+
+/* ---- display controls: sharpness, brightness, hide header ---- */
+const DISP = { q: 1.5, b: 1 };
+try { DISP.q = +localStorage.getItem('disp-q') || DISP.q; DISP.b = +localStorage.getItem('disp-b') || DISP.b; } catch (e) {}
+let EXPOSURE = renderer.toneMappingExposure;
+function resize() {
+  const w = innerWidth, h = innerHeight, gl = renderer.getContext(), dpr = Math.max(1, devicePixelRatio || 1);
+  const side = Math.min(4096, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0]);
+  let pr = Math.max(Math.min(dpr * DISP.q, side / Math.max(w, h), Math.sqrt(8.3e6 / (w * h))), Math.min(1, dpr));
+  for (let i = 0; i < 4; i++) { renderer.setPixelRatio(pr); renderer.setSize(w, h);
+    if (gl.drawingBufferWidth >= Math.floor(w * pr) - 1 && gl.drawingBufferHeight >= Math.floor(h * pr) - 1) break; pr *= 0.8; }
+  labelRenderer.setSize(w, h); camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix();
+}
+function setSharp(q) { DISP.q = q; try { localStorage.setItem('disp-q', q); } catch (e) {} resize(); document.querySelectorAll('[data-q]').forEach(b => b.classList.toggle('on', +b.dataset.q === q)); }
+function setBright(b) { DISP.b = b; try { localStorage.setItem('disp-b', b); } catch (e) {}
+  renderer.toneMappingExposure = EXPOSURE * b; scene.environmentIntensity = b;
+  scene.traverse(o => { if (o.isLight) { o.userData.i0 ??= o.intensity; o.intensity = o.userData.i0 * b; } });
+  const r = $('rngBright'); if (r) { r.value = Math.round(b * 100); $('valBright').textContent = Math.round(b * 100) + '%'; } }
+function togglePanels() { document.body.classList.toggle('nopanel'); }
+function wireDisplay() {
+  document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => setSharp(+b.dataset.q)); setSharp(DISP.q); setBright(DISP.b);
+  $('rngBright').oninput = e => setBright(e.target.value / 100); $('btnDisp').onclick = () => $('disp').classList.toggle('open');
+}
+addEventListener('resize', resize);
+addEventListener('keydown', e => { if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'h' || e.key === 'H') togglePanels(); else if (e.key === 'k' || e.key === 'K') setRun(!sim.run); else if (e.key === 'Escape') $('disp').classList.remove('open'); });
+let fpsAcc = 0, fpsN = 0;
+function fpsGuard(dt) { if (navigator.webdriver || DISP.q <= 1 || performance.now() < 5000) return; fpsAcc += dt; fpsN++; if (fpsAcc < 3) return;
+  const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (fps >= 24) return;
+  DISP.q = DISP.q > 1.5 ? 1.5 : 1; resize(); document.querySelectorAll('[data-q]').forEach(b => b.classList.toggle('on', +b.dataset.q === DISP.q));
+  const el = $('toast'); el.textContent = t('disp.auto'); el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 6000); }
+
+/* ---- run / speed (header) ---- */
+function setRun(on) { sim.run = on; $('btnRun').textContent = t(on ? 'sim.pause' : 'sim.run'); $('btnRun').classList.toggle('on', on); }
+function buildSimUI() {
+  $('speedBtns').innerHTML = [0.5, 1, 2, 4].map(v => `<button data-sp="${v}" class="${v === sim.speed ? 'on' : ''}">×${v}</button>`).join('');
+  $('speedBtns').querySelectorAll('button').forEach(b => b.onclick = () => { sim.speed = +b.dataset.sp; $('speedBtns').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('btnRun').onclick = () => setRun(!sim.run); setRun(sim.run);
+}
+function onLang(l) { wireDisplay(); buildSimUI(); buildColPanel(); buildCube();
+  $('helpTable').insertAdjacentHTML('beforeend', [['K', t('sim.run') + ' / ' + t('sim.pause')], ['H', t('ui.panels')], ['C', TX('col')], ['P / I / O', TX('proj')], ['L', TX('lang')], ['🖱', TX('mouse')]].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')); }
+function onFlows(on) {}
+function onTheme(th) { M.floor.material.color.set(th === 'dark' ? 0x0d6a07 : 0x129009); EXPOSURE = 1.05; setBright(DISP.b); }
+function update(dt, time) { fpsGuard(dt); M.tick(dt); }
+setTimeout(() => { wireDisplay(); buildSimUI(); resize();
+  window.__sim = { ready: true, set: tt => { sim.run = false; sim.t = tt; M.apply(tt); }, state: () => ({ t: sim.t, T: sim.T, reach: M.reach() }) }; }, 0);
+
+/* ===== colour panel (left), mouse handling, view selector, projections (ported from vnhn-2d-to-3d) ===== */
+const TXD = {
+  col: { vi: 'Màu sắc', en: 'Colours', ja: '色' }, proj: { vi: 'Phối cảnh / Trục đo / Xiên góc cân', en: 'Perspective / Isometric / Oblique', ja: '透視 / 等角 / 斜投影' },
+  lang: { vi: 'Đổi ngôn ngữ', en: 'Language', ja: '言語' },
+  mouse: { vi: 'Kéo trái: xoay · Lăn: zoom · Giữ lăn/kéo phải: di chuyển · Bấm phải vào máy: menu máy · Bấm phải chỗ trống: khối hướng nhìn', en: 'Left drag: rotate · Wheel: zoom · Middle/right drag: move · Right-click a machine: machine menu · Right-click empty space: view selector', ja: '左ドラッグ:回転 · ホイール:ズーム · 中/右ドラッグ:移動 · 機械を右クリック:メニュー · 空白を右クリック:視点キューブ' },
+  machine: { vi: 'Máy (tất cả)', en: 'Machines (all)', ja: '機械(全体)' }, mop: { vi: 'Độ đục máy', en: 'Machine opacity', ja: '機械の不透明度' },
+  floor: { vi: 'Sàn', en: 'Floor', ja: '床' }, lines: { vi: 'Vạch kẻ sàn', en: 'Floor lines', ja: '床ライン' }, bg: { vi: 'Nền', en: 'Background', ja: '背景' },
+  uL: { vi: 'Áo: vai + tay', en: 'Jacket: shoulders + sleeves', ja: '上着:肩・袖' }, uD: { vi: 'Áo thân dưới + quần', en: 'Jacket body + trousers', ja: '上着胴・ズボン' }, uR: { vi: 'Viền / sọc đỏ', en: 'Red piping', ja: '赤ライン' },
+  helm: { vi: 'Mũ', en: 'Cap', ja: '帽子' }, reset: { vi: 'Màu mặc định', en: 'Default colours', ja: '既定の色' },
+  front: { vi: 'Trước', en: 'Front', ja: '前' }, back: { vi: 'Sau', en: 'Back', ja: '後' }, left: { vi: 'Trái', en: 'Left', ja: '左' }, right: { vi: 'Phải', en: 'Right', ja: '右' }, top: { vi: 'Trên', en: 'Top', ja: '上' }, bottom: { vi: 'Dưới', en: 'Bottom', ja: '下' },
+  P: { vi: 'Phối cảnh', en: 'Perspective', ja: '透視' }, I: { vi: 'Trục đo', en: 'Isometric', ja: '等角' }, O: { vi: 'Xiên góc cân', en: 'Oblique', ja: '斜投影' }, close: { vi: 'Đóng', en: 'Close', ja: '閉じる' },
+  cubeHint: { vi: 'Bấm mặt / cạnh / góc để xoay tới hướng đó', en: 'Click a face / edge / corner to turn the view', ja: '面・辺・角をクリックで視点変更' },
+};
+const TX = k => (TXD[k] && (TXD[k][document.documentElement.lang] || TXD[k].en)) || k;
+const colCss = document.createElement('style'); colCss.textContent = `
+#colp{position:fixed;left:1rem;top:1rem;z-index:6;width:17.5rem;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:.6rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.12);font:700 .9375rem var(--font)}
+#colp h4{margin:0;padding:.6rem .8rem;font:800 1rem var(--font);display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+#colp .rows{padding:0 .8rem .7rem} #colp.min .rows{display:none}
+#colp .r{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.35rem 0} #colp input[type=color]{width:3rem;height:1.9rem;border:1px solid var(--line);border-radius:.3rem;padding:0;background:none;cursor:pointer}
+#colp input[type=range]{width:7rem} #colp button{width:100%;margin-top:.4rem;height:2.2rem;border-radius:.45rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .9375rem var(--font);cursor:pointer}
+body.nopanel #colp,body.nopanel #vsel{display:none}
+#vsel{position:fixed;right:1rem;top:8rem;z-index:7;width:19.75rem;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.15);display:none;padding:.5rem;font:700 .875rem var(--font);color:var(--fg)}
+#vsel.open{display:block} #vsel canvas{display:block;margin:0 auto;cursor:pointer} #vsel .b{display:flex;gap:.3rem;margin-top:.4rem} #vsel .b button{flex:1;height:2.2rem;border-radius:.4rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .875rem var(--font);cursor:pointer}
+#vsel .b button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)} #vsel p{margin:.35rem 0 0;color:var(--muted);font-weight:700;font-size:.875rem;text-align:center}`;
+document.head.appendChild(colCss);
+
+/* ---- colour targets ---- */
+const COLS = { machine: [], lines: [], helm: [] }, TEALREF = new THREE.Color(0x0ba8a5).getHSL({});
+{ const hsl = {}, seen = new Set();
+  scene.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) { if (seen.has(m) || !m.color) continue; seen.add(m);
+    if (o.isSkinnedMesh) { if (/helmet/.test(m.name)) COLS.helm.push(m); continue; }
+    if (m === M.floor.material) continue;
+    if (m.isMeshBasicMaterial) { m.color.getHSL(hsl); if (hsl.l > 0.9) COLS.lines.push(m); continue; }
+    if (/^LAMP/.test(m.name)) continue;
+    m.color.getHSL(hsl); if (hsl.h > 0.44 && hsl.h < 0.54 && hsl.s > 0.4 && hsl.l > 0.08) { m.userData.k = hsl.l / TEALREF.l; m.userData.op0 = m.opacity; m.userData.tr0 = m.transparent; COLS.machine.push(m); } } }); }
+const DEF = { machine: '#0ba8a5', floor: '#129009', lines: '#ffffff', bg: '', uL: '#' + M.UNI.light.getHexString(), uD: '#' + M.UNI.dark.getHexString(), uR: '#' + M.UNI.red.getHexString(), helm: '#c4c7ca', mop: 100 };
+const CUR = { ...DEF };
+function applyCol(k, v) {
+  CUR[k] = v; const c = new THREE.Color(v);
+  if (k === 'machine') COLS.machine.forEach(m => m.color.copy(c).multiplyScalar(m.userData.k));
+  else if (k === 'floor') M.floor.material.color.copy(c);
+  else if (k === 'lines') COLS.lines.forEach(m => m.color.copy(c));
+  else if (k === 'bg') $('c3d').style.background = v;
+  else if (k === 'uL') M.UNI.light.copy(c); else if (k === 'uD') M.UNI.dark.copy(c); else if (k === 'uR') M.UNI.red.copy(c);
+  else if (k === 'helm') COLS.helm.forEach(m => m.color.copy(c));
+  else if (k === 'mop') COLS.machine.forEach(m => { const o = v / 100; m.opacity = Math.min(m.userData.op0, o); m.transparent = m.userData.tr0 || o < 1; m.depthWrite = o >= 1 || !m.transparent ? true : false; m.needsUpdate = true; });
+}
+function buildColPanel() {
+  let p = $('colp'); const min = p ? p.classList.contains('min') : false; if (p) p.remove();
+  p = document.createElement('div'); p.id = 'colp'; if (min) p.classList.add('min');
+  const bgNow = CUR.bg || getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#eef1f5';
+  const row = k => `<div class="r"><span>${TX(k)}</span><input type="color" data-k="${k}" value="${k === 'bg' ? (/^#/.test(bgNow) ? bgNow.slice(0, 7) : '#eef1f5') : CUR[k]}"></div>`;
+  p.innerHTML = `<h4><span>🎨 ${TX('col')}</span><span id="colMin">${min ? '▸' : '▾'}</span></h4><div class="rows">${['machine'].map(row).join('')}
+    <div class="r"><span>${TX('mop')}</span><input type="range" min="15" max="100" value="${CUR.mop}" data-k="mop"></div>
+    ${['floor', 'lines', 'bg', 'uL', 'uD', 'uR', 'helm'].map(row).join('')}<button id="colReset">${TX('reset')}</button></div>`;
+  document.body.appendChild(p);
+  p.querySelectorAll('input').forEach(i => i.oninput = e => applyCol(i.dataset.k, i.type === 'range' ? +i.value : i.value));
+  p.querySelector('h4').onclick = () => { p.classList.toggle('min'); $('colMin').textContent = p.classList.contains('min') ? '▸' : '▾'; };
+  $('colReset').onclick = () => { Object.keys(DEF).forEach(k => DEF[k] !== '' && applyCol(k, DEF[k])); CUR.bg = ''; $('c3d').style.background = ''; buildColPanel(); };
+}
+addEventListener('keydown', e => { if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'c' || e.key === 'C') { const p = $('colp'); p && p.querySelector('h4').onclick(); }
+  else if (e.key === 'l' || e.key === 'L') { const L = ['en', 'vi', 'ja'], i = L.indexOf(document.documentElement.lang); const b = document.querySelector(`#langseg button[data-lang="${L[(i + 1) % 3]}"]`); b && b.click(); }
+  else if ('pPiIoO'.includes(e.key) && e.key.length === 1) setProj(e.key.toUpperCase()); });
+
+/* ---- mouse: left = rotate, wheel = zoom to cursor, middle / right drag = move (follows the cursor exactly) ---- */
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: -1, RIGHT: -1 }; controls.enablePan = false; controls.zoomToCursor = true;
+{ const el = renderer.domElement; let pan = null;
+  el.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+  el.addEventListener('pointerdown', e => { if (e.button !== 1 && e.button !== 2) return; pan = { x: e.clientX, y: e.clientY, id: e.pointerId }; { const rc = el.getBoundingClientRect(), nd = new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), ray = new THREE.Raycaster(); ray.setFromCamera(nd, camera); const hp = new THREE.Vector3(); if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hp)) { const fw = new THREE.Vector3(); camera.getWorldDirection(fw); pan.depth = Math.max(0.3, hp.sub(camera.position).dot(fw)); } } el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (!pan || e.pointerId !== pan.id) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y; pan.x = e.clientX; pan.y = e.clientY;
+    const d = pan.depth || camera.position.distanceTo(controls.target), per = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / el.clientHeight;
+    const r = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), u = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    const off = r.multiplyScalar(-dx * per).add(u.multiplyScalar(dy * per)); camera.position.add(off); controls.target.add(off); el.style.cursor = 'move'; });
+  const end = e => { if (pan && e.pointerId === pan.id) { pan = null; el.style.cursor = ''; } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
+
+/* ---- projections: P perspective · I isometric (parallel) · O oblique (cabinet, 45°, 0.5), always at the current viewing angle ---- */
+let PROJ = 'P'; window.__proj = 'P';
+function setProj(k) { PROJ = k; window.__proj = k; document.querySelectorAll('#vsel [data-proj]').forEach(b => b.classList.toggle('on', b.dataset.proj === k)); }
+const SH = new THREE.Matrix4();
+function projFrame() {
+  camera.updateProjectionMatrix(); if (PROJ === 'P') return;
+  const d = camera.position.distanceTo(controls.target), h = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), w = h * camera.aspect;
+  camera.projectionMatrix.makeOrthographic(-w / 2, w / 2, h / 2, -h / 2, -400, 400);
+  if (PROJ === 'O') { const a = Math.PI / 4, kc = 0.5 * Math.cos(a), ks = 0.5 * Math.sin(a); SH.set(1, 0, -kc, -kc * d, 0, 1, -ks, -ks * d, 0, 0, 1, 0, 0, 0, 0, 1); camera.projectionMatrix.multiply(SH); }
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+
+/* ---- view selector (SolidWorks-style cube, right-click on empty space) ---- */
+const VS = { r: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1.9, 1.9, 1.9, -1.9, 0.1, 20), zones: [], hover: null, ray: new THREE.Raycaster() };
+VS.scene.add(new THREE.HemisphereLight(0xffffff, 0x99a0a8, 2.2));
+function faceTex(txt) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#f4f6f8'; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = '#1d2329'; x.font = 'bold 54px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 128, 132); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function buildCube() {
+  let box = $('vsel'); const open = box && box.classList.contains('open'); if (box) box.remove();
+  box = document.createElement('div'); box.id = 'vsel'; if (open) box.classList.add('open');
+  box.innerHTML = `<div id="vsc"></div><div class="b">${['P', 'I', 'O'].map(k => `<button data-proj="${k}" class="${k === PROJ ? 'on' : ''}">${TX(k)}</button>`).join('')}</div><div class="b"><button id="vsClose">${TX('close')}</button></div><p>${TX('cubeHint')}</p>`;
+  document.body.appendChild(box);
+  if (!VS.r) { VS.r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); VS.r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); VS.r.setSize(300, 300); VS.r.outputColorSpace = THREE.SRGBColorSpace; }
+  $('vsc').appendChild(VS.r.domElement);
+  VS.zones.forEach(z => VS.scene.remove(z)); VS.zones = [];
+  const names = { '0,0,1': 'front', '0,0,-1': 'back', '-1,0,0': 'left', '1,0,0': 'right', '0,1,0': 'top', '0,-1,0': 'bottom' };
+  for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const c of [-1, 0, 1]) {
+    if (!a && !b && !c) continue; const dir = [a, b, c], nz = dir.filter(v => v).length;
+    const sz = dir.map(v => v ? 0.3 : 1.4), key = dir.join(',');
+    const m = nz === 1 ? new THREE.MeshStandardMaterial({ map: faceTex(TX(names[key])), roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: 0xd9dee3, roughness: 0.8 });
+    const z = new THREE.Mesh(new THREE.BoxGeometry(...sz), m); z.position.set(a * 0.85, b * 0.85, c * 0.85); z.userData.dir = new THREE.Vector3(a, b, c).normalize(); z.userData.c0 = m.color.clone();
+    if (nz === 1) { const n = new THREE.Vector3(a, b, c); z.material = [0, 1, 2, 3, 4, 5].map(i => { const nn = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]][i]; return (nn[0] === a && nn[1] === b && nn[2] === c) ? m : new THREE.MeshStandardMaterial({ color: 0xc7cdd3, roughness: 0.8 }); }); }
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(z.geometry), new THREE.LineBasicMaterial({ color: 0x3a4148 })); z.add(e);
+    VS.scene.add(z); VS.zones.push(z);
+  }
+  const el = VS.r.domElement, pick = ev => { const r = el.getBoundingClientRect(); VS.ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), VS.cam); const h = VS.ray.intersectObjects(VS.zones, false)[0]; return h && h.object; };
+  const tint = (z, on) => [].concat(z.material).forEach(m => m.emissive && m.emissive.setHex(on ? 0x2266cc : 0));
+  el.onpointermove = ev => { const z = pick(ev); if (VS.hover && VS.hover !== z) tint(VS.hover, false); VS.hover = z; if (z) tint(z, true); };
+  el.onpointerleave = () => { if (VS.hover) tint(VS.hover, false); VS.hover = null; };
+  el.onclick = ev => { const z = pick(ev); if (z) viewDir(z.userData.dir); };
+  box.querySelectorAll('[data-proj]').forEach(b => b.onclick = () => setProj(b.dataset.proj));
+  $('vsClose').onclick = () => box.classList.remove('open');
+}
+let vTween = null;
+function viewDir(dir) {     // keep target, distance and projection; fly ≈450 ms
+  const d = camera.position.distanceTo(controls.target), to = dir.clone(); if (Math.abs(to.y) > 0.999) to.set(0, Math.sign(to.y), 0.002).normalize();
+  if (to.y < 0.03) to.y = Math.max(to.y, 0.03);                               // layout: no view from under the floor
+  vTween = { a: camera.position.clone().sub(controls.target).normalize(), b: to.normalize(), d, t0: performance.now() };
+}
+M.api.onEmpty = e => { const b = $('vsel'); if (b) b.classList.add('open'); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { const b = $('vsel'); b && b.classList.remove('open'); } });
+const _up = { update }; update = (dt, time) => { _up.update(dt, time);
+  if (vTween) { const k = Math.min(1, (performance.now() - vTween.t0) / 450), q = new THREE.Quaternion().setFromUnitVectors(vTween.a, vTween.b), qi = new THREE.Quaternion().slerp(q, k * k * (3 - 2 * k));
+    camera.position.copy(controls.target).add(vTween.a.clone().applyQuaternion(qi).multiplyScalar(vTween.d)); if (k >= 1) vTween = null; }
+  const b = $('vsel'); if (b && b.classList.contains('open') && VS.r) { const v = camera.position.clone().sub(controls.target).normalize().multiplyScalar(6); VS.cam.position.copy(v); VS.cam.up.copy(camera.up); VS.cam.lookAt(0, 0, 0); VS.r.render(VS.scene, VS.cam); }
+};
+scene.onBeforeRender = () => projFrame();
+
+/* ====================================================================
+   BOOT + LOOP
+   ==================================================================== */
+Object.assign(window, { togglePanels, setSharp, setBright, setRun, M, goStep, flyTo, setView, planView, applyLang, setTheme, setUiScale, capturePNG, deoverlapLabels, fontFor, setTour, STEPS });   // reachable from render_check.py / capture_film.py and the console
+setTheme(document.documentElement.dataset.theme || 'light'); applyLang(lang); setView(HOME);   // opens LIGHT + EN
+if (STEPS.length) goStep(0); else $('panel').style.display = 'none';
+try { await renderer.compileAsync(scene, camera); } catch (e) {}   // shader warm-up (from teardown): compile every material in parallel, no frozen first frame on a weak GPU
+if (new URLSearchParams(location.search).has('tour')) setTour(true);
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1), time = clock.elapsedTime;
+  if (camTween) { const k = ease(Math.min(1, (performance.now() - camTween.t0) / camTween.dur)); camera.position.lerpVectors(camTween.from.pos, camTween.to.pos, k); controls.target.lerpVectors(camTween.from.tgt, camTween.to.tgt, k); if (k >= 1) camTween = null; }
+  for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; const k = ease(Math.min(1, (performance.now() - w.t0) / (w.dur * 1000))); w.fn(w.from + (w.to - w.from) * k); if (k >= 1) { tweens.splice(i, 1); w.done && w.done(); } }
+  update(dt, time); controls.update();
+  renderer.render(scene, camera); labelRenderer.render(scene, camera);
+  if (AUTO_DEOVERLAP && performance.now() - lastDeo > 250) { lastDeo = performance.now(); deoverlapLabels(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+{
+ "source": "aa78a00b-M__H_NH_3D_-_COBOT.html",
+ "source_sha256": "54f86772eafe4ec3e1ede0ff200a11d26a334a512a4aa21796ac3aea439a4bf7",
+ "source_bytes": 18183587,
+ "blob_min": 200000,
+ "entries": [
+  {
+   "file": "000-html.part.html",
+   "kind": "part",
+   "lines": 6,
+   "bytes": 180,
+   "sha256": "723e44b3348738a1acefa57bac6a1288e8b2ce40070a4ef19b0992f01efa1f9a",
+   "committed": true
+  },
+  {
+   "file": "001-style.part.html",
+   "kind": "part",
+   "lines": 132,
+   "bytes": 15519,
+   "sha256": "80a43d6c92c5db01f2bc384e31d57a3510cbd14c5d16858d036780551684094a",
+   "committed": true
+  },
+  {
+   "file": "002-glb-worker_m_coverall.blob",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 479237,
+   "sha256": "525560afcfd701fbd3ebeb7751eb6c42bb197a49c1e34123621cf89ec80a0e62",
+   "committed": false
+  },
+  {
+   "file": "003-glb-clips_m.blob",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 724711,
+   "sha256": "b327d6263941facb239c0121375b78b1e0c38e388a13e007d13cc529aea34525",
+   "committed": false
+  },
+  {
+   "file": "004-motion.blob",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 230770,
+   "sha256": "f610d698573ad6be3aa1c3f18ca74ab3da1df4f03e1c13b851618c13d66ce1e5",
+   "committed": false
+  },
+  {
+   "file": "005-glb-drill.blob",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 859817,
+   "sha256": "ec90ab28d45078f9e44bb9ec5984dbdfccc301276c618d1ea8bdf21ac5c1578c",
+   "committed": false
+  },
+  {
+   "file": "006-glb-rod.blob",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 3864487,
+   "sha256": "cdf5eb452e583a9f213f747a2e598995288a8f554a9d37e3008598104ddfbfee",
+   "committed": false
+  },
+  {
+   "file": "007-glb-fp56.blob",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 1420128,
+   "sha256": "f8b96272d99ecf4412337a8bec2f1c605220971bbe06d3876b0ad992992454f0",
+   "committed": false
+  },
+  {
+   "file": "008-text.part.html",
+   "kind": "part",
+   "lines": 2,
+   "bytes": 10,
+   "sha256": "b4be0a5eebb82c1a1bf852479fc7650048c94031300345b1b3860566adfb6fe1",
+   "committed": true
+  },
+  {
+   "file": "009-body.part.html",
+   "kind": "part",
+   "lines": 57,
+   "bytes": 4362,
+   "sha256": "22f337531a0bbe760c163435a83b6fedc2f3c1f336b199725d2cb72c91e0c29a",
+   "committed": true
+  },
+  {
+   "file": "010-script.part.html",
+   "kind": "part",
+   "lines": 6,
+   "bytes": 497,
+   "sha256": "4be58b3a49d789ee058beb14686884a48e860c042092bc52114da542c09b7a73",
+   "committed": true
+  },
+  {
+   "file": "011-i18n.part.html",
+   "kind": "part",
+   "lines": 327,
+   "bytes": 13443,
+   "sha256": "6058ecb025aab9170fbb5a35714dc3428adb0879b21bf2cba5f9a629e11d9243",
+   "committed": true
+  },
+  {
+   "file": "012-three-lib.part.html",
+   "kind": "part",
+   "lines": 39,
+   "bytes": 143023,
+   "sha256": "dda2424d0a6d318eff8425af877be37b4c4599e10508ff1e76ea066bfdef5fbc",
+   "committed": true
+  },
+  {
+   "file": "013-text.blob",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 238773,
+   "sha256": "879bc65a34df61d28fc4f15f1073afdb77bc8726f480221bdcb368a548609db3",
+   "committed": false
+  },
+  {
+   "file": "014-text.part.html",
+   "kind": "part",
+   "lines": 3798,
+   "bytes": 450134,
+   "sha256": "cb5e63da98a9b470473ba26bb8cb2935ffeafe6f97e40765e054bf6074a8dd10",
+   "committed": true
+  },
+  {
+   "file": "015-script-module.part.html",
+   "kind": "part",
+   "lines": 244,
+   "bytes": 21295,
+   "sha256": "a301b1e5a2aeecea3c3a15ce9545c33bd06488643b5ce55b315371fbd36c4772",
+   "committed": true
+  },
+  {
+   "file": "016-text.blob",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 7890450,
+   "sha256": "265c924b4e0d68295c7d72b35e8df4cbe9b1572bbd28fcc524032bd0ca904a96",
+   "committed": false
+  },
+  {
+   "file": "017-text.part.html",
+   "kind": "part",
+   "lines": 775,
+   "bytes": 107428,
+   "sha256": "ae042629d7da2b65d69b19b73e33ffeabec0ad3264895fcc0b0173c7fd31616b",
+   "committed": true
+  },
+  {
+   "file": "018-text.part.html",
+   "kind": "blob",
+   "lines": 1,
+   "bytes": 1674296,
+   "sha256": "a3c84714c5a1a074e8d2b8dd6de134bc011aa3875e35421b75d0b5cbee6285e5",
+   "committed": true
+  },
+  {
+   "file": "019-text.part.html",
+   "kind": "part",
+   "lines": 364,
+   "bytes": 45008,
+   "sha256": "7b72b7486ab9be0ad0872eaea757b8fd9a170a10bc903085559bef90f696451b",
+   "committed": true
+  }
+ ]
+}
