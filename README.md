@@ -12,7 +12,7 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 
 ## Điểm chính cần biết
 
-- CT phương án tự động: **53,1 s/cặp máy → 8,9 s/SP**; kiểm tra cho thấy máy chưa kịp gia công ở chu kỳ kế tiếp (thiếu 2 s) nên tối thiểu **55,1 s → 9,18 s/SP**; chưa tính bar puller.
+- CT phương án tự động **chốt theo bảng xlsx: 53,1 s/cặp máy → 8,9 s/SP**; kiểm tra cho thấy máy chưa kịp gia công ở chu kỳ kế tiếp (thiếu 2 s) nên tối thiểu **55,1 s → 9,18 s/SP**; chưa tính bar puller.
 - Đầu bài ghi "42,5 s/2 máy tiện", khác 53,1 s: cần làm rõ.
 - Cobot **CS66** (đã chốt); SP là ống Ø26,08/Ø19 dài 337,5 mm, không phải thanh đặc Ø26×300 như mô phỏng cũ.
 - Mô phỏng cũ (77 s, 1 cell) bị thay thế; cần dựng 3 cell theo CT mới.

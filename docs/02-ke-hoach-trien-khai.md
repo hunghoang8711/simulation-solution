@@ -9,7 +9,7 @@
 
 - 6 máy tiện HS-22 (3 cặp), mỗi cặp 1 cobot **Elite CS66**, giữ đài dao, thêm cửa tự động và bar puller.
 - Chỉ còn **1 công nhân** cấp phôi vào băng tải tách phôi input; 3 công nhân cấp máy tiện bỏ.
-- Chu trình theo Time chart v02 (53,1 s theo bảng; kiểm tra cho thấy tối thiểu 55,1 s, xem file 05).
+- Chu trình theo Time chart v02, **chốt 53,1 s theo bảng** (xung đột 2 s ở máy xử lý theo mục 6 R1; xem file 05).
 - Hình học máy theo 3D PDF; sản phẩm ống Ø26,08/Ø19, K73P.
 
 **Ngoài phạm vi:** phân tích khả thi bằng phần mềm robot chuyên dụng (RoboDK…), lập trình robot/PLC, thẩm định an toàn chính thức, tối ưu mài/rửa. Chỉ làm kiểm tra tầm với và giới hạn khớp bằng script (G2).
@@ -19,7 +19,7 @@
 | Câu | Quyết định |
 |---|---|
 | Q2 | Model **CS66** (3D PDF của EC66 và CS66 giống nhau) |
-| Q3 | Dùng Time chart v02 làm CT chuẩn |
+| Q3, Q19 | CT chốt theo bảng xlsx Time chart v02 (53,1 s) |
 | Q4 | Bỏ 3 OP cặp máy tiện, giữ 1 OP cấp phôi; mài/rửa lấy từ HTML hiện tại (chỉ có tham số hoạt hình, chưa có CT, xem file 05 mục 5) |
 | Q5 | Máy theo 3D PDF; giữ đài dao, thêm bar puller kéo SP ra trước một nửa và đẩy phôi vào collet; cobot chỉ cấp SP vào một nửa collet |
 | Q6 | Chỉ cần file HTML mô phỏng với chu trình tự động mới |
@@ -70,7 +70,7 @@ Tổng ước tính **khoảng 4–5 tuần**, ngắn hơn bản v0.1 vì bỏ p
 
 | # | Rủi ro | Xử lý |
 |---|---|---|
-| R1 | CT thực dài hơn 53,1 s (xung đột 2 s → 55,1 s; bar puller chưa tính) | Mô phỏng theo 55,1 s, hiển thị cả hai số; xin thời gian bar puller (Q18) |
+| R1 | CT 53,1 s có xung đột 2 s ở hai máy (tối thiểu 55,1 s nếu giữ trình tự) và chưa tính bar puller | Mô phỏng đúng bảng 53,1 s, rút gia công hiển thị 2 s ở hai đoạn xung đột; ghi chú trong tài liệu; đối chiếu Nam Việt; xin thời gian bar puller (Q18) |
 | R2 | Không trích được mesh từ PDF 3D | Xin STEP/GLB; dự phòng dựng theo kích thước |
 | R3 | Số "42,5 s/2 máy" trong đầu bài khác 53,1 s | Hỏi chủ dự án (Q17) |
 | R4 | Hiệu năng trình duyệt với 3 cell | Giữ tùy chọn độ nét; tối ưu mesh |
