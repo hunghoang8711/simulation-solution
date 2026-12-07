@@ -37,6 +37,7 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 | `tools/extract_cobot_data.py` | Trích sự kiện chu kỳ và tốc độ khớp từ HTML cobot |
 | `data/ct_cobot_v02.csv` | Time chart v02 đã nhập |
 | `tools/analyze_ct.py` | Đọc Time chart và kiểm tra chu kỳ |
+| `tools/optimize_ct.py`, `data/ct_schedule_v02.csv` | Mô hình ràng buộc: chu kỳ nhỏ nhất và lịch đề xuất |
 | `tools/split_html.py`, `tools/build_html.py` | Tách HTML 18 MB thành `src/` và ghép lại (xem `src/README.md`) |
 
 ```bash

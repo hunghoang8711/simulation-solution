@@ -107,3 +107,38 @@ Kết luận: giữ nguyên cách hiển thị hiện tại (bottleneck tính th
 8. Sửa hình học SP: ống Ø26,08/Ø19, dài 337,5 mm (K73P).
 9. Quỹ đạo cobot mới theo CT v02: định nghĩa điểm dạy, giải động học ngược bằng script, kiểm tra tầm với và giới hạn khớp, xuất dữ liệu cho `COB`.
 10. Cập nhật panel Cycle time, văn bản JA/VI/EN và các bước trình chiếu.
+
+## 8. Kiểm tra lại bảng CT theo quy tắc E4 / E14 (cập nhật chiều 07/12)
+
+Quy tắc chủ dự án: ô E4 (cửa mở máy 1) và E14 (cửa mở máy 2) được đổi, miễn bắt đầu sau khi cobot tới vị trí chờ (E3+F3 và E13+F13). Mô hình ràng buộc: `tools/optimize_ct.py`; lịch: `data/ct_schedule_v02.csv`.
+
+**Kết luận 1: chu kỳ nhỏ nhất là 55,1 s, không phải 53,1 s, bất kể chọn E4 và E14.** Mỗi máy có một vòng khép kín: cửa mở/đóng 4 × 1,5 s = 6,0 s, cobot làm việc trong cửa 10,5 s, gia công 22 + 16,6 = 38,6 s, tổng 55,1 s. Hai vòng (máy 1 và máy 2) đều như vậy. Con số 53,1 s là chiều dài chuỗi bước của cobot (52,1 + 1,0), không tính vòng máy.
+
+**Kết luận 2: cặp giá trị gốc E4 = 4 và E14 = 18 không dùng được cùng nhau.** E4 = 4 làm cobot chỉ tới chờ máy 2 lúc 44,5 s (STT 33), trong khi bảng cho cửa máy 2 mở lúc 43,6 s (STT 34), lệch 0,9 s so với quy tắc "cửa mở sau khi cobot tới". Với E4 = 4 thì E14 phải ≥ 18,9 s.
+
+**Giá trị đề xuất (C = 55,1 s):**
+
+| Ô | Gốc | Đề xuất | Khoảng khả thi | Ghi chú |
+|---|---:|---:|---|---|
+| E4 | 4,0 | **3,0** | 3,0 – 5,1 (một mình) | = E3+F3, sớm nhất; kéo theo STT 5–13 và 23–33 sớm hơn 1,0 s |
+| E14 | 18,0 | **17,9** (18,0 cũng được) | 17,9 – 20,0 | = đủ để máy 2 xong đầu 1 trước chu kỳ sau |
+| E34 | 43,6 | 43,5 | | = máy 2 xong đầu 2 = cobot tới chờ |
+
+Cobot nghỉ ở vị trí gốc khoảng 2,1 s cuối chu kỳ.
+
+**Cách đạt 53,1 s:** phải cắt 2,0 s trong **mỗi** vòng máy (chỉ đổi E4/E14 không đủ). Các hướng, cần Nam Việt/Astemo xác nhận:
+
+| Hướng | Tiết kiệm tối đa mỗi vòng | Điều kiện |
+|---|---:|---|
+| Đóng cửa ngay khi cobot qua khung cửa, chồng lên bước rút ra (STT 8, 19, 28, 38) | 0,5 s × 2 = 1,0 s | Khoảng hở an toàn, cửa không kẹp cobot/tool |
+| Bắt đầu mở cửa trước khi máy dừng hẳn (đồng thời hãm trục chính) | 0,5 s × 2 = 1,0 s | Máy cho phép mở cửa theo thời điểm này |
+| Rút gia công mỗi đầu 1,0 s | 2,0 s | Thay đổi chương trình gia công |
+
+Chu trình bar puller chưa có trong bảng sẽ cộng thêm vào cả hai vòng.
+
+**Các điểm nhỏ khác cần để ý:**
+
+- Cụm vệ sinh-đo nhận SP cách nhau 39,6 s và 15,5 s (C = 55,1), hoặc 13,5 s (C = 53,1). Chuỗi nối tiếp trong cụm là 13,5 s (cấp 3,5 + vệ sinh 7 + đo 3): ở 53,1 s không còn dư, cần xác nhận cụm chạy gối đầu được.
+- Tên bước chưa thống nhất: STT 21 "Máy tiện 2 gia công đầu 2", STT 40 "Máy 2 gia công đầu thứ nhất" (chỉ khác cách gọi).
+- Cột E ghi "Lũy tiến" nhưng là thời điểm bắt đầu; chỉ E4, E14 là số nhập tay, còn lại là công thức.
+- Không thấy bước nào sai về thứ tự công nghệ: cobot luôn rỗng tool trước khi lấy phôi mới ở STT 1 và 31, đảo đầu ở STT 17 và 26 hợp lý.
