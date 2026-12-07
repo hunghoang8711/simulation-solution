@@ -1,0 +1,615 @@
+{
+ "source": "e0d9807a-fork-pipe.pdf",
+ "counts": {
+  "view": 1,
+  "group": 2267,
+  "model": 4501
+ },
+ "roots": [
+  "vport1",
+  "/",
+  "/-Labels"
+ ],
+ "tree": {
+  "/": [
+   {
+    "name": "05.J5.1.1",
+    "type": "group",
+    "local_xyz": [
+     -326.2,
+     34.9,
+     5077.0
+    ],
+    "descendants": 39,
+    "children": [
+     {
+      "name": "01_tool",
+      "type": "group",
+      "local_xyz": [
+       -14933.7,
+       4356.7,
+       2712.9
+      ],
+      "descendants": 31,
+      "children": [
+       {
+        "name": "RB-04.1",
+        "type": "model",
+        "local_xyz": [
+         38502.9,
+         4543.7,
+         4528.7
+        ],
+        "descendants": 0
+       },
+       {
+        "name": "MSTP6-15",
+        "type": "model",
+        "local_xyz": [
+         38490.9,
+         4543.7,
+         4528.7
+        ],
+        "descendants": 0
+       },
+       {
+        "name": "RB-04",
+        "type": "model",
+        "local_xyz": [
+         38490.9,
+         4543.7,
+         4528.7
+        ],
+        "descendants": 0
+       },
+       {
+        "name": "01-GRIPPER-01",
+        "type": "group",
+        "local_xyz": [
+         22356.0,
+         1817.9,
+         7516.2
+        ],
+        "descendants": 12
+       },
+       {
+        "name": "01-GRIPPER-01.1",
+        "type": "group",
+        "local_xyz": [
+         22356.0,
+         1912.9,
+         7516.2
+        ],
+        "descendants": 12
+       },
+       {
+        "name": "RB-04.1.1",
+        "type": "model",
+        "local_xyz": [
+         18072.2,
+         4543.7,
+         20645.8
+        ],
+        "descendants": 0
+       },
+       {
+        "name": "RB-04.1.1.1",
+        "type": "model",
+        "local_xyz": [
+         18072.2,
+         -15968.2,
+         4527.8
+        ],
+        "descendants": 0
+       }
+      ]
+     },
+     {
+      "name": "COBOT",
+      "type": "group",
+      "local_xyz": [
+       2782.9,
+       2858.3,
+       42.8
+      ],
+      "descendants": 2,
+      "children": [
+       {
+        "name": "EC66-FLANGE.PRT",
+        "type": "model",
+        "local_xyz": [
+         -330.1,
+         2566.6,
+         130.5
+        ],
+        "descendants": 0
+       },
+       {
+        "name": "EC66-J6.PRT",
+        "type": "model",
+        "local_xyz": [
+         -330.1,
+         2557.4,
+         132.9
+        ],
+        "descendants": 0
+       }
+      ]
+     },
+     {
+      "name": "0.SP.1.1.1",
+      "type": "group",
+      "local_xyz": [
+       5288.4,
+       2137.9,
+       169.6
+      ],
+      "descendants": 1,
+      "children": [
+       {
+        "name": "SP__K89L",
+        "type": "model",
+        "local_xyz": [
+         0.0,
+         90.0,
+         -230.0
+        ],
+        "descendants": 0
+       }
+      ]
+     },
+     {
+      "name": "0.SP.1.1",
+      "type": "group",
+      "local_xyz": [
+       5288.4,
+       2232.9,
+       169.6
+      ],
+      "descendants": 1,
+      "children": [
+       {
+        "name": "SP__K89L.1",
+        "type": "model",
+        "local_xyz": [
+         0.0,
+         90.0,
+         -230.0
+        ],
+        "descendants": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "B_NAV2610-02",
+    "type": "group",
+    "local_xyz": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "descendants": 6724,
+    "children": [
+     {
+      "name": "14.SAFETY_TU-DIEN.1",
+      "type": "group",
+      "local_xyz": [
+       8451.8,
+       4328.7,
+       1688.5
+      ],
+      "descendants": 609,
+      "children": [
+       {
+        "name": "07.HMI",
+        "type": "group",
+        "local_xyz": [
+         8139.0,
+         5781.1,
+         -989.9
+        ],
+        "descendants": 123
+       },
+       {
+        "name": "11.TUDIEN-HMI",
+        "type": "group",
+        "local_xyz": [
+         9448.7,
+         -3238.5,
+         -2853.5
+        ],
+        "descendants": 302
+       },
+       {
+        "name": "01.CAM-CCTV",
+        "type": "group",
+        "local_xyz": [
+         8451.8,
+         4138.7,
+         -1688.5
+        ],
+        "descendants": 181
+       }
+      ]
+     },
+     {
+      "name": "03.COBOT",
+      "type": "group",
+      "local_xyz": [
+       -630.0,
+       -197.5,
+       -22.7
+      ],
+      "descendants": 261,
+      "children": [
+       {
+        "name": "01.COBOT",
+        "type": "group",
+        "local_xyz": [
+         -20203.7,
+         4918.9,
+         -1319.9
+        ],
+        "descendants": 86
+       },
+       {
+        "name": "01.COBOT.1",
+        "type": "group",
+        "local_xyz": [
+         22722.2,
+         408.9,
+         -1319.9
+        ],
+        "descendants": 86
+       },
+       {
+        "name": "01.COBOT.2",
+        "type": "group",
+        "local_xyz": [
+         25672.2,
+         408.9,
+         -1319.9
+        ],
+        "descendants": 86
+       }
+      ]
+     },
+     {
+      "name": "01.BT-IN-OUTPUT-MAY-TIEN",
+      "type": "group",
+      "local_xyz": [
+       -562.8,
+       3203.5,
+       18.2
+      ],
+      "descendants": 2550,
+      "children": [
+       {
+        "name": "01.BANG-TAI-OUTPUT",
+        "type": "group",
+        "local_xyz": [
+         5603.6,
+         345.8,
+         126.0
+        ],
+        "descendants": 1170
+       },
+       {
+        "name": "03.khung-chan",
+        "type": "group",
+        "local_xyz": [
+         -4688.4,
+         -13.1,
+         1776.3
+        ],
+        "descendants": 160
+       },
+       {
+        "name": "01.BANG-TAI-INPUT",
+        "type": "group",
+        "local_xyz": [
+         4906.3,
+         -37.9,
+         125.7
+        ],
+        "descendants": 1118
+       },
+       {
+        "name": "0.PHOI",
+        "type": "group",
+        "local_xyz": [
+         564.1,
+         22.7,
+         -3203.2
+        ],
+        "descendants": 98
+       }
+      ]
+     },
+     {
+      "name": "0.MAY-KH",
+      "type": "group",
+      "local_xyz": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "descendants": 681,
+      "children": [
+       {
+        "name": "0.Hs22_tongtai",
+        "type": "group",
+        "local_xyz": [
+         -10.0,
+         0.0,
+         0.0
+        ],
+        "descendants": 67
+       },
+       {
+        "name": "01.group-01",
+        "type": "group",
+        "local_xyz": [
+         177.9,
+         0.0,
+         0.0
+        ],
+        "descendants": 204
+       },
+       {
+        "name": "0.Hs22_tongtai.1",
+        "type": "group",
+        "local_xyz": [
+         2940.0,
+         0.0,
+         0.0
+        ],
+        "descendants": 67
+       },
+       {
+        "name": "0.Hs22_tongtai.2",
+        "type": "group",
+        "local_xyz": [
+         5890.0,
+         0.0,
+         0.0
+        ],
+        "descendants": 67
+       },
+       {
+        "name": "0.BT_tach-phoi_kh-CAP",
+        "type": "group",
+        "local_xyz": [
+         -2230.6,
+         3518.9,
+         -839.3
+        ],
+        "descendants": 271
+       }
+      ]
+     },
+     {
+      "name": "02.CUM-TRUNG-GIAN",
+      "type": "group",
+      "local_xyz": [
+       889.9,
+       726.9,
+       -516.7
+      ],
+      "descendants": 209,
+      "children": [
+       {
+        "name": "005.J5.1",
+        "type": "group",
+        "local_xyz": [
+         -867.5,
+         -2709.8,
+         4019.8
+        ],
+        "descendants": 37
+       },
+       {
+        "name": "01.CUM-TRUNG-GIAN-01",
+        "type": "group",
+        "local_xyz": [
+         -2057.7,
+         4365.5,
+         550.0
+        ],
+        "descendants": 56
+       },
+       {
+        "name": "01.CUM-TRUNG-GIAN-01.1",
+        "type": "group",
+        "local_xyz": [
+         892.3,
+         4365.5,
+         550.0
+        ],
+        "descendants": 56
+       },
+       {
+        "name": "01.CUM-TRUNG-GIAN-01.2",
+        "type": "group",
+        "local_xyz": [
+         3842.3,
+         4365.5,
+         550.0
+        ],
+        "descendants": 56
+       }
+      ]
+     },
+     {
+      "name": "06.OUTPUT",
+      "type": "group",
+      "local_xyz": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "descendants": 484,
+      "children": [
+       {
+        "name": "01.nang-ha",
+        "type": "group",
+        "local_xyz": [
+         33.6,
+         -5.0,
+         -0.0
+        ],
+        "descendants": 34
+       },
+       {
+        "name": "02.BT-DOC",
+        "type": "group",
+        "local_xyz": [
+         6926.3,
+         6138.2,
+         1016.6
+        ],
+        "descendants": 200
+       },
+       {
+        "name": "03.BT-CONG-DOAN-SAU",
+        "type": "group",
+        "local_xyz": [
+         6684.2,
+         -32239.9,
+         -354.4
+        ],
+        "descendants": 245
+       },
+       {
+        "name": "0.SP.3.1",
+        "type": "group",
+        "local_xyz": [
+         7192.1,
+         2590.8,
+         147.6
+        ],
+        "descendants": 1
+       }
+      ]
+     },
+     {
+      "name": "05.cum-ve-sinh_do",
+      "type": "group",
+      "local_xyz": [
+       0.0,
+       -0.0,
+       -50.0
+      ],
+      "descendants": 1923,
+      "children": [
+       {
+        "name": "05.cum-ve-sinh_do-01.2",
+        "type": "group",
+        "local_xyz": [
+         11532.7,
+         5206.5,
+         -212.3
+        ],
+        "descendants": 640
+       },
+       {
+        "name": "05.cum-ve-sinh_do-01",
+        "type": "group",
+        "local_xyz": [
+         5632.7,
+         5206.5,
+         -212.3
+        ],
+        "descendants": 640
+       },
+       {
+        "name": "05.cum-ve-sinh_do-01.1",
+        "type": "group",
+        "local_xyz": [
+         8582.7,
+         5206.5,
+         -212.3
+        ],
+        "descendants": 640
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ISO-60",
+    "type": "model",
+    "local_xyz": [
+     3350.0,
+     -1396.9,
+     2290.0
+    ],
+    "descendants": 0
+   }
+  ]
+ },
+ "top_model_name_stems": [
+  [
+   "IMO_C-SPA40B15-N-15_M3",
+   302
+  ],
+  [
+   "MSBO10283",
+   151
+  ],
+  [
+   "01Drawing1",
+   151
+  ],
+  [
+   "CUT-EXTRUDE3",
+   151
+  ],
+  [
+   "CIRPATTERN1",
+   151
+  ],
+  [
+   "BODY-MOVE_COPY1",
+   151
+  ],
+  [
+   "SPROCKET_C-SPA40B15-N-15",
+   151
+  ],
+  [
+   "SP__K89L",
+   130
+  ],
+  [
+   "p1",
+   99
+  ],
+  [
+   "p2",
+   87
+  ],
+  [
+   "ROLLER_C-CHET60-80",
+   80
+  ],
+  [
+   "FRQ_40x3",
+   79
+  ],
+  [
+   "LINK_C-CHET60-80",
+   78
+  ],
+  [
+   "018",
+   78
+  ],
+  [
+   "Drawing1",
+   63
+  ]
+ ]
+}
