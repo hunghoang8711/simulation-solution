@@ -6,14 +6,16 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 
 - Đã kiểm tra dữ liệu đầu vào (2 HTML mô phỏng, 1 PDF 3D, ảnh mặt bằng).
 - Kế hoạch triển khai: bản nháp v0.1, chờ trả lời các câu hỏi ưu tiên cao.
+- Đã nhận đề xuất Nam Việt ver 3.0 và Time chart v02: phạm vi chốt = file HTML mô phỏng Line 4 tự động (3 cobot CS66, 1 công nhân cấp phôi). Kế hoạch v0.2.
+- **Repo đang public**: cần chuyển private trước khi đưa tài liệu gốc/blob lên (xem docs/02 mục 3).
 - G1 (chuẩn hóa mô hình) đang làm: đã tách `src/cobot/` và build tái tạo đúng từng byte; còn bảng ánh xạ PDF ↔ HTML.
 
 ## Điểm chính cần biết
 
-- Chu kỳ cobot trong mô phỏng **77 s/cặp máy** so với **52,5 s** của người: Line 4 từ 8,75 s/SP xuống 12,83 s/SP.
-- Tốc độ khớp trong quỹ đạo cobot vượt giới hạn catalog ở nhiều khớp, nên 77 s chưa chắc đạt được.
-- PDF ghi cobot **EC66**, mô phỏng dùng **CS66**; cần xác nhận.
-- Mô phỏng mới có 1 cell cobot, PDF phạm vi có 3.
+- CT phương án tự động: **53,1 s/cặp máy → 8,9 s/SP**; kiểm tra cho thấy máy chưa kịp gia công ở chu kỳ kế tiếp (thiếu 2 s) nên tối thiểu **55,1 s → 9,18 s/SP**; chưa tính bar puller.
+- Đầu bài ghi "42,5 s/2 máy tiện", khác 53,1 s: cần làm rõ.
+- Cobot **CS66** (đã chốt); SP là ống Ø26,08/Ø19 dài 337,5 mm, không phải thanh đặc Ø26×300 như mô phỏng cũ.
+- Mô phỏng cũ (77 s, 1 cell) bị thay thế; cần dựng 3 cell theo CT mới.
 
 ## Tài liệu
 
@@ -21,7 +23,9 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 |---|---|
 | [docs/01-kiem-tra-du-lieu.md](docs/01-kiem-tra-du-lieu.md) | Kết quả kiểm tra dữ liệu, phát hiện F1–F9, phân tích chu kỳ |
 | [docs/02-ke-hoach-trien-khai.md](docs/02-ke-hoach-trien-khai.md) | Kế hoạch theo giai đoạn G0–G5, mốc, tiêu chí nghiệm thu, rủi ro |
-| [docs/03-cau-hoi-can-chot.md](docs/03-cau-hoi-can-chot.md) | Câu hỏi cần chốt và giả định mặc định |
+| [docs/03-cau-hoi-can-chot.md](docs/03-cau-hoi-can-chot.md) | Câu trả lời đã chốt và câu hỏi mới Q16–Q22 |
+| [docs/04-nhat-ky-quyet-dinh.md](docs/04-nhat-ky-quyet-dinh.md) | Nhật ký quyết định |
+| [docs/05-phan-tich-de-xuat-ver03-va-ct.md](docs/05-phan-tich-de-xuat-ver03-va-ct.md) | Phân tích đề xuất Nam Việt ver 3.0 và Time chart v02 |
 
 ## Dữ liệu và công cụ
 
@@ -31,6 +35,8 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 | `data/cobot_cycle_events.csv` | Lịch sự kiện chu kỳ cobot 77 s (cửa, trục chính, kẹp, nạp/rút) |
 | `tools/extract_u3d_tree.py` | Trích cây lắp ráp từ PDF 3D |
 | `tools/extract_cobot_data.py` | Trích sự kiện chu kỳ và tốc độ khớp từ HTML cobot |
+| `data/ct_cobot_v02.csv` | Time chart v02 đã nhập |
+| `tools/analyze_ct.py` | Đọc Time chart và kiểm tra chu kỳ |
 | `tools/split_html.py`, `tools/build_html.py` | Tách HTML 18 MB thành `src/` và ghép lại (xem `src/README.md`) |
 
 ```bash
