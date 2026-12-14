@@ -4,6 +4,7 @@ Ghi mọi quyết định có ảnh hưởng đến phạm vi, thông số hoặ
 
 | Ngày | Quyết định | Lý do | Người chốt |
 |---|---|---|---|
+| 14/12/2026 | Nhận file tham khảo khách "Line 3,4 FP.html" (phương án mới nhất, yêu cầu gửi lại giải pháp dạng chuyển động). Phân tích ở docs/06; không commit file gốc (repo public). Chưa đổi phạm vi cho đến khi trả lời Q23–Q27 | Yêu cầu của chủ dự án | Chờ chủ dự án chọn |
 | 07/12/2026 | Kiểm tra lại CT với E6/E16 (Excel) tự do: chu kỳ nhỏ nhất vẫn **55,1 s** (vòng máy 6,0 + 10,5 + 38,6); đề xuất E6 = 3,0 s, E16 = 17,9 s (tính lại bằng Excel đã kiểm chứng). Muốn 53,1 s phải cắt 2,0 s mỗi vòng máy (docs/05 mục 8) | Chủ dự án yêu cầu kiểm tra | Chờ chủ dự án chọn |
 | 07/12/2026 | Phạm vi sản phẩm: chỉ file HTML mô phỏng Line 4 theo phương án tự động mới; bỏ phần khả thi bằng phần mềm robot, chỉ kiểm tầm với/giới hạn khớp bằng script | Q6 | Chủ dự án |
 | 07/12/2026 | **CT chốt theo bảng xlsx Time chart v02: 53,1 s/cặp máy (8,9 s/SP).** Bảng có xung đột 2 s (máy 1 đầu 2 xong 59,1 s so với cửa mở 57,1 s; máy 2 đầu 1 xong 73,1 s so với 71,1 s). Mặc định khi mô phỏng: giữ đúng thời điểm trong bảng, rút phần gia công hiển thị 2 s ở hai đoạn đó (trục chính dừng khi cửa mở). Cần đối chiếu lại với Nam Việt | Q19 | Chủ dự án (xung đột: chờ xác nhận) |

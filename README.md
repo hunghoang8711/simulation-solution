@@ -19,6 +19,9 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 
 ## Tài liệu
 
+- `docs/06-phan-tich-ban-tham-khao-line34.md` — phân tích file tham khảo của khách (Line 3,4 FP), 14/12/2026
+- `docs/07-kinh-nghiem.md` — kinh nghiệm rút ra
+
 | File | Nội dung |
 |---|---|
 | [docs/01-kiem-tra-du-lieu.md](docs/01-kiem-tra-du-lieu.md) | Kết quả kiểm tra dữ liệu, phát hiện F1–F9, phân tích chu kỳ |

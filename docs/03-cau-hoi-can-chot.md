@@ -58,3 +58,13 @@ Mỗi câu có **giả định mặc định**: nếu không có trả lời, k�
 | Q13 | Có cần mô phỏng sự cố (kẹt phôi, dừng máy, lỗi cobot) không? | Không, chỉ chu kỳ chuẩn |
 | Q14 | Có cần xuất video cho từng cell hay chỉ toàn line? | Toàn line + 1 cell cận cảnh |
 | Q15 | Cần thêm Line nào dùng cobot ngoài Line 4 không? | Chỉ Line 4 |
+
+## Câu hỏi mới sau khi nhận file tham khảo Line 3,4 FP (14/12/2026)
+
+| # | Câu hỏi | Giả định mặc định |
+|---|---|---|
+| Q23 | Bản giao theo phương án nào: băng tải + 1 công nhân (Nam Việt ver 3.0) hay gantry cấp phôi (file tham khảo)? | Băng tải + 1 công nhân theo Q4, tham khảo gantry chỉ để lấy cơ cấu chung |
+| Q24 | Phạm vi: Line 4 hay Line 3+4? | Line 4 |
+| Q25 | Có được dùng lại hình học đã giải mã trong file tham khảo (`tg4blob`) và mô hình CS66/MHZ2/KK100 không? | Có, nếu khách/chủ dự án đồng ý |
+| Q26 | Cobot ở máy tiện: CS66 hoàn toàn (Q2) hay có ô EC66 như tham khảo? | CS66 |
+| Q27 | Có giữ người ở bàn (thay xe, thay tip mỗi 300 SP) và vùng camera AI vàng/đỏ như tham khảo? | Giữ vùng camera AI; thay tip là tuỳ chọn |

@@ -87,3 +87,11 @@ Tổng ước tính **khoảng 4–5 tuần**, ngắn hơn bản v0.1 vì bỏ p
 
 1. Chủ dự án: chuyển repo sang private (Q16) và trả lời Q17–Q22 (file 03).
 2. Claude: bảng ánh xạ PDF ↔ HTML và ảnh đối chiếu (G1), rồi timeline + quỹ đạo từ CT v02 (G2).
+
+## 9. Cập nhật 14/12/2026 — mục tiêu giao hàng
+
+Khách muốn nhận **giải pháp dạng file HTML chuyển động** giống `Line 3,4 FP.html` (docs/06). Điều chỉnh kế hoạch:
+- G1 (tách mã): thêm bước tách file tham khảo cục bộ (không commit) để đọc mã; commit chỉ khi repo private.
+- G2: dựng HTML nền từ hình học PDF đã giải mã (nếu Q25 được đồng ý) thay vì tự rút U3D; giữ mô hình CS66/MHZ2 có sẵn.
+- G3: chuyển động theo phương án đã chốt ở Q23; đo chu kỳ thực (thêm hook `window.__sim`) và đối chiếu CT v02 (53,1/55,1 s).
+- Cần chốt trước khi dựng: Q16 (repo private), Q23–Q27, và 53,1 vs 55,1 s.
