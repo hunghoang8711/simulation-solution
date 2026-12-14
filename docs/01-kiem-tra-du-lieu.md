@@ -3,6 +3,8 @@
 > Ngày kiểm tra: 07/12/2026 · Phạm vi: 2 file HTML mô phỏng + 1 file PDF 3D + 1 ảnh mặt bằng Line 4.
 > Mọi số liệu dưới đây được trích trực tiếp từ file (có script tái lập trong `tools/`), trừ khi ghi rõ là **suy luận** hoặc **tra cứu ngoài**.
 
+> **Cập nhật 07/12/2026:** sau khi nhận đề xuất Nam Việt ver 3.0 và Time chart v02, các mục F1 (cobot 77 s), F2, F4 (sửa khoang máy), F6 đã được thay thế; F3 đã chốt CS66. Xem [05](05-phan-tich-de-xuat-ver03-va-ct.md) và [bảng quan hệ ở mục 6](05-phan-tich-de-xuat-ver03-va-ct.md).
+
 ## 1. Tóm tắt
 
 | # | Phát hiện | Mức độ |

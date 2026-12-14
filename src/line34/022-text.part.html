@@ -1,0 +1,383 @@
+const decG=m=>{const P16=new Int16Array(b64(m.p)),N8=new Int8Array(b64(m.nr));const pos=new Float32Array(P16.length),nor=new Float32Array(N8.length);
+ for(let k=0;k<P16.length;k++)pos[k]=P16[k]*MZ.step;for(let k=0;k<N8.length;k++)nor[k]=N8[k]/127;
+ const g=new w.BufferGeometry;g.setAttribute("position",new w.BufferAttribute(pos,3));g.setAttribute("normal",new w.BufferAttribute(nor,3));return g};
+const GBODY=decG(MZ.m.body),GFA=decG(MZ.m.fa),GFB=decG(MZ.m.fb);
+const matBody=MS(14080478,.38,.55),matFing=MS(12171706,.3,.8);
+const mapM=m=>{m.matrixAutoUpdate=!1;m.matrix.set(0,1,0,0, -1,0,0,0, 0,0,1,-ZC, 0,0,0,1);return m};
+function mk(dx){
+const root=new w.Group();root.name="CS66_ROOT";root.position.set(B[0]+dx,B[1],B[2]);if(IDX===1)root.rotation.y=Math.PI;FG.add(root);
+const NAMES=["CS66-Base","CS66-J1","CS66-J2_Link1_J3","CS66-Link2A_Link2B_J4","CS66-J5","CS66-J6","CS66-Flange"];
+const MCOL=[3949374,15264495,15264495,15264495,15264495,15264495,2105376];
+const LG=NAMES.map((n,i)=>{const m=MD.m[n],P16=new Int16Array(b64(m.p)),N8=new Int8Array(b64(m.nr));
+ const pos=new Float32Array(P16.length),nor=new Float32Array(N8.length);for(let k=0;k<P16.length;k++)pos[k]=P16[k]*MD.step;for(let k=0;k<N8.length;k++)nor[k]=N8[k]/127;
+ const g=new w.BufferGeometry;g.setAttribute("position",new w.BufferAttribute(pos,3));g.setAttribute("normal",new w.BufferAttribute(nor,3));
+ const me=new w.Mesh(g,MS(MCOL[i],.42,.25));const gr=new w.Group;gr.matrixAutoUpdate=!1;gr.add(me);root.add(gr);return gr});
+/* chân đế mảnh: ống tròn D110 cao 700, bích sàn D200, bích đầu D170 */
+const ped=new w.Group;ped.name="CS66_PED";ped.position.set(B[0]+dx,0,B[2]);FG.add(ped);
+const pc=(r1,r2,h,y,m)=>{const c=new w.Mesh(new w.CylinderGeometry(r1,r2,h,40),m);c.position.y=y;ped.add(c);return c};
+pc(100,100,20,10,mat.tealD);pc(55,55,665,20+665/2,mat.teal);pc(85,85,15,692.5,mat.tealD);
+for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,g=new w.Mesh(new w.BoxGeometry(6,90,40),mat.tealD);g.position.set(Math.cos(a)*68,65,Math.sin(a)*68);g.rotation.y=-a;ped.add(g)}
+/* tool chữ V (hình người dùng 2026-11-28): bích nối vuông 126 mm quay 45° (cắt phẳng ở mặt bích robot), 2 xylanh SMC MHZ2-25D vuông góc nhau (±45° so với trục J6).
+   Toạ độ tool: Z ra khỏi mặt bích, trục phôi // X; tâm kẹp G1 = (0,+GY,GZ), G2 = (0,-GY,GZ) (GY = GZ-ZB = 106,07; ZB = 30). Kích thước MHZ2-25D theo catalog SMC:
+   dài thân 63,6 + khối trượt 11 + ngón nhô 25 (tổng 102,7); thân 63 (phương ngón) x 52 (dọc trục phôi); ngón dày 10; khe mở 33,3 / đóng 19,3. */
+const tool=new w.Group;tool.matrixAutoUpdate=!1;tool.matrix.set(0,0,-1,-242.5, 1,0,0,1076, 0,-1,0,0, 0,0,0,1);LG[6].add(tool);
+const alu=MS(13158600,.38,.6),dk=MS(2763306,.5,.4),bl=MS(1985434,.45,.35),sl=MS(12632256,.3,.75),smc=MS(14540253,.35,.55),smcD=MS(9211020,.4,.6);
+const add=(g,m,x,y,z,par)=>{const o=new w.Mesh(g,m);o.position.set(x,y,z);(par||tool).add(o);return o};
+{const o=add(new w.CylinderGeometry(40,40,15,32),dk,0,0,7.5);o.rotation.x=Math.PI/2}
+{const sh=new w.Shape;sh.moveTo(-84.85,30);sh.lineTo(0,114.85);sh.lineTo(84.85,30);sh.lineTo(69.85,15);sh.lineTo(-69.85,15);sh.closePath();
+ const g=new w.ExtrudeGeometry(sh,{depth:50,bevelEnabled:!1});g.translate(0,0,-25);const m=new w.Mesh(g,alu);m.matrixAutoUpdate=!1;m.matrix.set(0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1);tool.add(m)}
+const FIN=[[],[]];
+/* ---- xylanh kẹp song song SMC MHZ2-25C: hình học THẬT từ file STEP của người dùng (thân + 2 ngón). Hệ STEP: z = hướng ra ngón (đỉnh ngón z=102,7),
+   x = phương ngón đóng/mở, y = dọc trục phôi. Hệ cục bộ xylanh: x = trục phôi (= y STEP), y = phương ngón (= -x STEP), z = ra ngón; gốc = tâm kẹp (z STEP = ZC). ---- */
+/* má kẹp dạng V tự thiết kế (theo hình người dùng): tấm đỡ thép nối dài từ đỉnh ngón + miếng đệm xanh polyurethane rãnh V 90°, rộng 30 dọc trục phôi.
+   Khi ngón ĐÓNG HẾT (khe đầu ngón 19,3 = mặt đệm cách tâm 9,65) rãnh V (sâu 8,7) chạm đúng phôi Ø26: đáy V cách tâm 18,4. Mở thêm 7 mm mỗi ngón = khe 33,3 (nhả). */
+const JAWW=30,PADZ=ZC,VD=8.7,M0=9.65,M1=24.0,blueM=MS(2052056,.55,.05),jawSt=MS(11447982,.3,.8);
+const mkPad=sg=>{const sh=new w.Shape,P=[[-15,M0],[-VD,M0],[0,M0+VD],[VD,M0],[15,M0],[15,M1],[-15,M1]];   /* z cục bộ: 0 = tâm rãnh V */
+ P.forEach((p,i)=>i?sh.lineTo(p[0],sg*p[1]):sh.moveTo(p[0],sg*p[1]));sh.closePath();
+ const g=new w.ExtrudeGeometry(sh,{depth:JAWW,bevelEnabled:!1});g.translate(0,0,-JAWW/2);const m=new w.Mesh(g,blueM);m.matrixAutoUpdate=!1;m.matrix.set(0,0,-1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1);return m};
+[1,-1].forEach((s,gi)=>{const G=new w.Group;G.position.set(0,GY*s,GZ);G.rotation.x=s>0?-Math.PI/4:Math.PI/4;tool.add(G);
+ G.add(mapM(new w.Mesh(GBODY,matBody)));
+ [[GFA,-1],[GFB,1]].forEach(([gg,out])=>{const fgG=new w.Group;G.add(fgG);fgG.add(mapM(new w.Mesh(gg,matFing)));
+  const cm=out*(M0+M1)/2;
+  /* tay kẹp bắt dọc SUỐT chiều dài ngón (mặt ngoài, z STEP 77,7..102,7) rồi nhô lên quá đầu ngón; đệm xanh gắn ở phía trên */
+  add(new w.BoxGeometry(JAWW,8,PADZ+15-77.7),jawSt,0,out*(M1+4),(77.7+PADZ+15)/2-ZC,fgG);                      // tấm thép ngoài, dày 8, dài từ khối trượt tới trên đệm
+  add(new w.BoxGeometry(JAWW,M1-M0,113-102.7),jawSt,0,out*(M0+M1)/2,(102.7+113)/2-ZC,fgG);                   // khối đệm thép giữa đầu ngón và miếng đệm xanh
+  for(const zz of[85,97]){const sc=add(new w.CylinderGeometry(3.4,3.4,3.2,14),sl,0,out*(M1+8+1.6),zz-ZC,fgG);sc.rotation.z=Math.PI/2}   // 2 bu lông M5 bắt vào ngón
+  const pd=mkPad(out);fgG.add(pd);                                                         // miếng đệm xanh rãnh V (toạ độ tuyệt đối trong hệ xylanh)
+  FIN[gi].push([fgG,out])});
+});
+const setGrip=(gi,cl)=>{FIN[gi].forEach(([fg,sg])=>{fg.position.y=sg*(1-cl)*7})};   /* STEP = ngón đóng hết (khe 19,3); kẹp phôi Ø26 = mở thêm 3,35 mỗi ngón; mở hết (33,3) = 7,0 */
+/* ================= đài dao (thay khối đài dao thật): trống 12 cạnh + đầu đẩy, tool gắp 2 má, dao tiện =================
+   M2 = M1 quay 180° quanh trục đứng qua đế cobot */
+const TU=CE.TUR,TURS=[];
+[1,-1].forEach(sg=>{const fr=new w.Group;if(sg<0){fr.rotation.y=Math.PI;fr.position.set(2*B[0]+dx,0,2*B[2])}else fr.position.set(dx,0,0);FG.add(fr);
+ const base=new w.Group;fr.add(base);const drum=new w.Group;base.add(drum);
+ const dm=new w.Mesh(new w.CylinderGeometry(TU.R,TU.R,TU.L,12),MS(3816264,.5,.45));dm.rotation.z=Math.PI/2;drum.add(dm);
+ const cap=new w.Mesh(new w.CylinderGeometry(60,60,TU.L+12,24),MS(1710618,.5,.4));cap.rotation.z=Math.PI/2;drum.add(cap);
+ const st=ph=>{const g=new w.Group;g.rotation.x=ph;drum.add(g);return g};
+ const box=(g,sx,sy,sz,x,y,z,m)=>add(new w.BoxGeometry(sx,sy,sz),m,x,y,z,g);
+ /* đầu đẩy: thanh hướng tâm + mặt đẩy tròn quay về +x (phía collet) */
+ const gp=st(TU.phi.push);box(gp,18,TU.Rt-150,18,TU.pad-12,150+(TU.Rt-150)/2,0,sl);
+ {const pd=add(new w.CylinderGeometry(19,19,12,24),MS(15233073,.45,.3),TU.pad-6,TU.Rt,0,gp);pd.rotation.z=Math.PI/2}
+ /* tool gắp 2 má (má có vân nhám) */
+ const gg=st(TU.phi.grip);box(gg,24,TU.Rt-150-46,24,TU.jaw,150+(TU.Rt-150-46)/2,0,sl);box(gg,44,30,70,TU.jaw,TU.Rt-46,0,MS(1315860,.6,.3));
+ const JAWS=[];for(const e of[1,-1]){const j=box(gg,22,48,8,TU.jaw,TU.Rt-12,e*21,MS(2105376,.85,.3));for(let k=-3;k<=3;k++)box(j,22,2,9,0,k*6,0,MS(8421504,.9,.2));JAWS.push([j,e])}
+ /* dao tiện */
+ const gt=st(TU.phi.turn);box(gt,24,TU.Rt-150-40,28,TU.jaw,150+(TU.Rt-150-40)/2,0,sl);box(gt,12,18,12,TU.jaw,TU.Rt-14-9,0,MS(14329120,.4,.6));
+ for(const ph of[Math.PI/3,Math.PI,-Math.PI/3]){const g=st(ph);box(g,40,40,50,0,TU.R+20,0,MS(5263440,.5,.4))}
+ TURS.push({base,drum,JAWS})});
+const turAt=(kf,p)=>{let i=0;while(i<kf.length-2&&kf[i+1][0]<=p)i++;const a=kf[i],b=kf[i+1];const u=b[0]>a[0]?ss((p-a[0])/(b[0]-a[0])):0;return a.map((v,k)=>k?v+(b[k]-v)*u:p)};
+function setTurret(m,p){const T=TURS[m],[,th,s,z,j]=turAt(TJ.TUR[m],p);T.base.position.set(TU.c[0]+z,TU.c[1]+s*TU.u[0],TU.c[2]+s*TU.u[1]);T.drum.rotation.x=th;
+ T.JAWS.forEach(([jw,e])=>{jw.position.z=e*(PR+4+(1-j)*10)})}
+ /* ---- dáng tĩnh: q của tư thế 'IP' (tool trong khoang M(2k+1), xylanh 1 kẹp SP tại mặt collet), 2 xylanh đóng kẹp ---- */
+ {const L=links(TJ.q);LG.forEach((g,i)=>{g.matrix.set(L[i][0],L[i][1],L[i][2],L[i][3],L[i][4],L[i][5],L[i][6],L[i][7],L[i][8],L[i][9],L[i][10],L[i][11],0,0,0,1);g.matrixWorldNeedsUpdate=!0})}
+ setGrip(0,1);setGrip(1,1);setTurret(0,PS);setTurret(1,PS);
+ /* SP đã lấy ra trong xylanh 1 (G1), phôi mới trong xylanh 2 (G2) song song bên cạnh; máy bên kia (M(2k+2)) đang gia công 1 SP, cửa đóng */
+ {const g1=new w.Mesh(GEO.fin,MT.turn);g1.position.set(TJ.UC.f,GY,GZ);g1.rotation.set(0,0,TJ.RZ.f1);tool.add(g1);
+  const g2=new w.Mesh(GEO.raw,MT.raw);g2.position.set(TJ.UC.r,-GY,GZ);g2.rotation.set(0,0,TJ.RZ.r1);tool.add(g2);
+  const M=CE.MACH[1],pk=TJ.PRT[1];let pr=pk[0][1];for(let i=0;i<pk.length-1;i++)if(pk[i][0]<=PS&&pk[i+1][0]>PS){pr=pk[i][1]+(pk[i+1][1]-pk[i][1])*Math.min(1,(PS-pk[i][0])/(pk[i+1][0]-pk[i][0]))}
+  const c=new w.Mesh(GEO.fin,MT.turn);c.position.set(dx+M.face+M.dir*(150-pr),CE.CH,M.z);c.rotation.set(0,0,0);if(IDX===1){c.position.set(2*(B[0]+dx)-c.position.x,CE.CH,2*B[2]-c.position.z);c.rotation.y=Math.PI}FG.add(c)}
+}
+
+/* bản 27: không dựng cobot tại máy tiện (người thao tác) */
+
+/* ---- (B) host: ẩn 3 người vận hành + SP ghi sẵn của Line 4, tách cửa/mâm cặp/đèn khỏi hoạt hình ghi sẵn (cobot đứng yên) ---- */
+{const e=n1[BK],LMP={};
+ if(e&&e.lathe)for(let i=1;i<=6;i++)if(e.lathe[i])e.lathe[i]=Object.assign({},e.lathe[i],{door:new w.Object3D,chuck:new w.Object3D});
+ if(e&&e.lampMats){const lm=Object.assign({},e.lampMats);for(let i=1;i<=6;i++)for(const p of["LAMPG","LAMPA"]){const key=p+i;if(lm[key]){LMP[key]=lm[key];lm[key]=new w.MeshStandardMaterial}}e.lampMats=lm;
+  for(let i=1;i<=6;i++){LMP["LAMPG"+i]&&LMP["LAMPG"+i].emissive.setHex(0);LMP["LAMPA"+i]&&LMP["LAMPA"+i].emissive.setHex(11893248)}}
+ e.hide=()=>!0;
+ /* bản 27: giữ người thao tác ở máy tiện */}
+/* ================= băng tải 2 tầng CON LĂN Line 4 (ĐỀ XUẤT, chờ người dùng duyệt) =================
+   Đặt phía M2/M4/M6 (z=-380, đối xứng z=20 của vị trí cũ), con lăn/thanh bên/tấm đáy/chân lấy đúng kích thước từ convA/convB của mô hình gốc:
+   con lăn trắng bước 75, tâm thấp hơn mặt 32 mm, rộng 70; thanh bên cao 70 dày 12; tấm đáy 10 mm; băng rộng 100.
+   Tầng trên (phôi) mặt 900; tầng dưới (SP) mặt 600, kéo dài tới cơ cấu xylanh nâng ở x 1290..1470; 3 máng nghiêng miệng 700 nhô về phía cobot.
+   Đoạn vào băng tải vấu: sao chép nguyên đoạn vào cũ (inF + vấu đỏ) sang góc trên-trái, vuông góc băng tải dài (chạy dọc z). */
+const CV=TJ.CONV,CU=CV.chute;CV.x0=-8200-DSH;CV.posts=CV.posts.filter(x=>x>-7700).concat([-8180-DSH,-7960-DSH]);   /* tầng trên dài thêm DSH ở đầu -x (đầu nối băng tải vấu), đầu dốc/lift giữ nguyên */const XLE=1286;
+const infSrc=OLD.children.find(c=>c.userData.gid==="inF"),cbSrc=OLD.children.find(c=>c.userData.gid==="convB");
+let rollSrc=null;cbSrc.traverse(m=>{if(m.isInstancedMesh)rollSrc=m});
+const lugSrc=f.children.find(o=>{if(!(o.isInstancedMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===30&&o.geometry.parameters.height===32&&o.geometry.parameters.depth===10))return!1;const m=new w.Matrix4;o.getMatrixAt(0,m);return m.elements[14]-ZO>0&&m.elements[14]-ZO<2000});
+f.updateMatrixWorld(!0);
+let WI;{WI=new w.Group();WI.name="L4_INPUT";WI.position.set(-496-DSH,0,40);WI.scale.set(1,1,-1);FG.add(WI);
+ const c=infSrc.clone(!0);c.visible=!0;c.matrix.copy(FG.matrixWorld).invert().multiply(infSrc.matrixWorld);c.matrix.decompose(c.position,c.quaternion,c.scale);WI.add(c);
+ if(lugSrc){const im=new w.InstancedMesh(lugSrc.geometry,lugSrc.material,lugSrc.count),mt=new w.Matrix4;for(let i=0;i<lugSrc.count;i++){lugSrc.getMatrixAt(i,mt);mt.elements[14]-=ZO;im.setMatrixAt(i,mt)}im.count=lugSrc.count;WI.add(im);lugSrc.visible=!1}}
+OLD.children.forEach(c=>{const g=c.userData.gid;if(g==="convA"||g==="convB"||g==="inF")c.visible=!1});
+const CG=new w.Group();CG.name="CONV2T";CG.position.z=40;CG.scale.z=-1;FG.add(CG);
+const bx=(m,x0,x1,h0,h1,z0,z1,par)=>{const b=new w.Mesh(new w.BoxGeometry(x1-x0,h1-h0,z1-z0),m);b.position.set((x0+x1)/2,(h0+h1)/2,(z0+z1)/2);(par||CG).add(b);return b};
+const rod=(m,a,b,r,par)=>{const d=new w.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length(),c=new w.Mesh(new w.CylinderGeometry(r,r,L,10),m);
+ c.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new w.Vector3(0,1,0),d.normalize());(par||CG).add(c);return c};
+const mAl=MS(10725549,.4,.5),mPl=MS(4869456,.5,.4),mPost=MS(7109257,.5,.4),mRed=MS(13115434,.5,.1),mGrn=MS(3123279,.5,.1),mDk=MS(3817543,.6,.3),mYel=MS(14262810,.5,.2),mCyl=MS(13949404,.35,.6);
+/* tầng băng tải con lăn kiểu convA/convB: con lăn bước 75, thanh bên cao 70 dày 12, tấm đáy dưới con lăn; guard = độ cao thanh bên phía máy (z1) */
+const tier=(x0,x1,top,guard)=>{const n=Math.floor((x1-x0)/75),im=new w.InstancedMesh(rollSrc.geometry,rollSrc.material,n),mt=new w.Matrix4;
+ for(let i=0;i<n;i++){mt.makeTranslation(x0+37.5+75*i,top-32,(CV.z0+CV.z1)/2);im.setMatrixAt(i,mt)}CG.add(im);
+ bx(mPl,x0,x1,top-75,top-65,CV.z0,CV.z1);bx(mAl,x0,x1,top-70,top,CV.z0,CV.z0+12);bx(mAl,x0,x1,top-70,guard||top,CV.z1-12,CV.z1)};
+tier(CV.x0,CV.x1,CV.hUp);tier(CV.xL0,XLE,CV.hLo,CV.hLoR);
+/* khung: cột 40x20 hai mép ngoài (như chân convA/convB, màu 6c7a89), thanh ngang dưới mỗi tầng */
+for(const x of CV.posts){for(const zp of[CV.zp0,CV.zp1])bx(mPost,x-20,x+20,0,CV.hUp-1,zp[0],zp[1]);bx(mPost,x-20,x+20,500,530,CV.zp0[0],CV.zp1[1]);bx(mPost,x-20,x+20,800,830,CV.zp0[0],CV.zp1[1]);bx(mDk,x-35,x+35,0,8,CV.zp0[0]-12,CV.zp1[1]+12)}
+for(const x of[740,1160,XLE-60]){for(const zp of[CV.zp0,CV.zp1])bx(mPost,x-20,x+20,0,CV.hLo-1,zp[0],zp[1]);bx(mPost,x-20,x+20,500,530,CV.zp0[0],CV.zp1[1]);bx(mDk,x-35,x+35,0,8,CV.zp0[0]-12,CV.zp1[1]+12)}
+for(const zp of[CV.zp0,CV.zp1])bx(mPost,CV.x0,CV.x1,120,150,zp[0],zp[1]);
+/* 3 máng nghiêng: đáy đỏ dốc từ miệng (z CU.zm, cao 700) xuống mép tầng dưới (z CU.ze, cao 620); 2 vách + gờ miệng xanh; 2 thanh chống */
+const XCs=[0,1,2].map(k=>CV.CXC+k*CV.PITCH),SLP=Math.atan2(CU.hm-CU.he,CU.ze-CU.zm),PL=Math.hypot(CU.hm-CU.he,CU.ze-CU.zm);
+XCs.forEach(xc=>{const g=new w.Group();g.name="CHUTE";g.position.set(xc,(CU.hm+CU.he)/2,(CU.zm+CU.ze)/2);g.rotation.x=SLP;CG.add(g);
+ bx(mRed,-CU.w/2,CU.w/2,-5,0,-PL/2,PL/2,g);
+ for(const s of[-1,1])bx(mGrn,s*CU.w/2-(s>0?0:6),s*CU.w/2+(s>0?6:0),-5,CU.wall,-PL/2,PL/2,g);
+ bx(mGrn,-CU.w/2,CU.w/2,-5,12,-PL/2-6,-PL/2,g);
+ for(const s of[-1,1])rod(mDk,[xc+s*(CU.w/2-30),CU.hm-12,CU.zm+12],[xc+s*(CU.w/2-30),CV.hLoB+5,CV.zp0[0]+10],7)});
+/* ---- hạ cơ cấu xylanh nâng CŨ của chuỗi (nhóm 'lift' + băng con lăn trước lift + thanh đẩy + băng tải nghiêng trắng) xuống để nhận SP từ đầu tầng dưới (mặt 600) ----
+   Bệ con lăn cũ (mặt 906) hạ 306 mm -> mặt 600, liền khít với đầu tầng dưới (x 1286). Băng tải nghiêng (điểm thấp mặt 916) hạ 316 mm tại đầu thấp -> 600, giảm dần về 0 tại z=600 (đầu cao giữ nguyên chỗ nối vào chuỗi cũ). ---- */
+{const DZL=306,DZI=316,bb=o=>{const b=new w.Box3().setFromObject(o),a=[new w.Vector3(b.min.x,b.min.y,b.min.z),new w.Vector3(b.max.x,b.max.y,b.max.z)].map(v=>FG.worldToLocal(v));return[a[0].x,a[0].y,a[0].z,a[1].x,a[1].y,a[1].z]};
+ f.updateMatrixWorld(!0);
+ OLD.children.forEach(c=>{if(c.userData.gid==="lift")c.position.y-=DZL});
+ const L4G=OLD.parent;
+ L4G.parent&&f.children.concat(L4G.children).forEach(o=>{if(!o.isGroup||o===OLD||o.name==="CONV2T"||o.name==="L4_INPUT"||o.name.startsWith("LINEFG"))return;const b=bb(o);
+  if(o.children.length===14&&Math.abs(b[0]-1286)<8&&b[2]>-470&&b[5]<-290)o.position.y-=DZL;                      /* băng con lăn trước lift (rails, 7 con lăn, chân) */
+  else if(o.children.length===2&&Math.abs(b[0]-1454)<8&&b[2]>-470&&b[5]<-290)o.position.y-=DZL;                  /* thanh đẩy lift */
+  else if(o.children.length===10&&Math.abs(b[0]-1046)<8&&b[1]<5&&b[4]>1300)o.children.forEach(m=>editGeo(m,v=>{if(v.y<=180)return!1;const d=DZI*Math.max(0,Math.min(1,(600-v.z)/850));if(d<=0)return!1;v.y-=d;return!0}))})}
+/* ---- (C) 3 camera AI treo trên cao: tâm camera ở độ cao 2500 mm, trên trục đứng qua tâm bệ cobot, hướng thẳng xuống; nón tầm nhìn phủ vùng tròn R1500 ---- */
+const CAMH=2500,ZR=1500,CAMZ=B[2];
+const mCam=MS(0x2b2f36,.45,.5),mCamL=MS(0xc9ced4,.4,.6),mLens=MS(0x0d1014,.25,.7),mGlass=new w.MeshStandardMaterial({color:0x16245a,roughness:.05,metalness:.9,emissive:0x0a1a55}),mLed=new w.MeshBasicMaterial({color:0x3cf078,toneMapped:!1});
+const mCone=new w.MeshBasicMaterial({color:0x4cc2ff,transparent:!0,opacity:.09,side:w.DoubleSide,depthWrite:!1,toneMapped:!1}),mConeL=new w.LineBasicMaterial({color:0x1d8fe0,transparent:!0,opacity:.55,toneMapped:!1});
+const mZone=new w.MeshBasicMaterial({color:0xff6a00,transparent:!0,opacity:.6,depthWrite:!1,toneMapped:!1,polygonOffset:!0,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+const mRing=new w.MeshBasicMaterial({color:0xc42800,toneMapped:!1,polygonOffset:!0,polygonOffsetFactor:-8,polygonOffsetUnits:-8});
+const LENSF=95,APEXH=CAMH-LENSF;
+for(let k=0;k<0;k++){const cx=B[0]+PITCH_M*k;
+ const g=new w.Group;g.name="CAM_AI";g.position.set(cx,CAMH,CAMZ);FG.add(g);
+ const bxm=(m,sx,sy,sz,x,y,z)=>{const o=new w.Mesh(new w.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);g.add(o);return o};
+ const cyl=(m,r,h,x,y,z)=>{const o=new w.Mesh(new w.CylinderGeometry(r,r,h,40),m);o.position.set(x,y,z);g.add(o);return o};
+ bxm(mCam,190,90,130,0,0,0);bxm(mCamL,194,14,134,0,45,0);                   /* thân hộp + nắp trên */
+ cyl(mLens,34,50,0,-70,0);cyl(mCamL,38,10,0,-47,0);cyl(mGlass,28,3,0,-LENSF+1.5,0);   /* ống kính hướng xuống, mặt kính ở độ cao APEXH */
+ {const o=new w.Mesh(new w.SphereGeometry(5,12,8),mLed);o.position.set(70,-30,66);g.add(o)}
+ cyl(mCamL,16,900,0,495,0);cyl(mCam,70,12,0,945,0);{const o=bxm(mCam,300,14,300,0,958,0)}   /* thanh treo D32 từ trên cao xuống thân camera + tấm bắt trần */
+ for(const s of[-1,1]){const o=new w.Mesh(new w.CylinderGeometry(6,6,320,10),mCamL);o.position.set(s*60,150,0);o.rotation.z=s*0.42;g.add(o)}
+ /* nón tầm nhìn bán trong suốt: đỉnh ở mặt kính (cao APEXH), đáy chạm sàn (cao 3) bán kính ZR */
+ const CH2=APEXH-3,cone=new w.Mesh(new w.ConeGeometry(ZR,CH2,96,1,!0),mCone);cone.position.set(cx,3+CH2/2,CAMZ);cone.renderOrder=4;cone.name="CAM_CONE";FG.add(cone);
+ /* vùng làm việc cobot: vòng tròn R1500 trên sàn, tâm = tâm bệ đỡ (cx, z=20); cobot dừng khi có người bước vào (chỉ dựng hình) */
+ const zn=new w.Mesh(new w.CircleGeometry(ZR,128),mZone);zn.rotation.x=-Math.PI/2;zn.position.set(cx,3,CAMZ);zn.renderOrder=2;zn.name="ZONE_R1500";zn.raycast=()=>{};FG.add(zn);
+ const rg=new w.Mesh(new w.RingGeometry(ZR-35,ZR,128),mRing);rg.rotation.x=-Math.PI/2;rg.position.set(cx,4,CAMZ);rg.renderOrder=3;rg.raycast=()=>{};FG.add(rg)}
+
+/* ================= (D) Line 3: băng tải vấu + 2 tầng + lift + dốc + 3 máy mài + máy rửa chuyển sang dãy M1 (đối xứng qua z = z cobot) ================= */
+if(IDX===1){
+ f.updateMatrixWorld(!0);
+ const Mm=new w.Matrix4().makeScale(1,1,-1);Mm.premultiply(new w.Matrix4().makeTranslation(0,0,2*B[2]));
+ const Wm=FG.matrixWorld.clone().multiply(Mm).multiply(FG.matrixWorld.clone().invert());
+ const mirObj=o=>{o.updateWorldMatrix(!0,!1);const pw=o.parent?o.parent.matrixWorld:new w.Matrix4;const nl=pw.clone().invert().multiply(Wm).multiply(o.matrixWorld);nl.decompose(o.position,o.quaternion,o.scale);o.updateMatrix()};
+ const G3=OLD.parent,MIR=[CG,WI],TRL=[],DZT0=40-2*MP(0,AX).z;
+ const lft=OLD.children.find(c=>c.userData.gid==="lift");if(lft)MIR.push(lft);
+ const bbl=o=>{const b=new w.Box3().setFromObject(o);if(b.isEmpty())return null;const a=[new w.Vector3(b.min.x,b.min.y,b.min.z),new w.Vector3(b.max.x,b.max.y,b.max.z)].map(v=>FG.worldToLocal(v));
+  return{x0:Math.min(a[0].x,a[1].x),x1:Math.max(a[0].x,a[1].x),y1:Math.max(a[0].y,a[1].y),z0:Math.min(a[0].z,a[1].z),z1:Math.max(a[0].z,a[1].z)}};
+ for(const o of G3.children){if(o===OLD||o===FG||!(o.isGroup||o.isMesh))continue;const a=bbl(o);if(!a||a.y1<10)continue;
+  if(a.x0>-100&&a.x1>700)(a.x0>2000&&a.z0+DZT0>-3500?TRL:MIR).push(o)}   /* khối nào tịnh tiến xong lấn sang dải Line 2 (z < -3500, chỉ có 1 khối phụ cạnh máy mài G1) thì vẫn lật như cũ */
+ /* vật của Line 3 nằm thẳng trong f (host dựng theo dz): bệ con lăn trước lift + thanh đẩy lift -> lật; cụm bàn/giá sau máy rửa -> tịnh tiến.
+    (vô lăng chỉnh đá + giá thước đo máy mài do host dựng trong GOP: build12 dời theo dz của người đo L3) */
+ for(const o of f.children){if(!o.isGroup||o.name==="FEEDER"||o.name.startsWith("LINEFG")||o.children.length>300||LN.some(l=>l.G===o))continue;
+  const a=bbl(o);if(!a||a.y1<10||a.z0<-2900||a.z1>2900||a.x0<=-100)continue;
+  if(a.x1<2000)MIR.push(o);else if(a.x0>9000&&a.x1<12000)TRL.push(o)}
+ MIR.forEach(mirObj);f.updateMatrixWorld(!0);
+ /* tịnh tiến cứng cả cụm (máy mài + máy rửa + bàn sau máy rửa) một đoạn DZT để đường trục SP (AX) trùng đường trục đã lật của băng nối/dốc */
+ {const DZT=40-2*MP(0,AX).z,d0=FG.localToWorld(new w.Vector3(0,0,0)),d1=FG.localToWorld(new w.Vector3(0,0,DZT)).sub(d0);
+  TRL.forEach(o=>{o.updateWorldMatrix(!0,!1);const p=o.getWorldPosition(new w.Vector3),pa=o.parent;const a=pa.worldToLocal(p.clone()),b=pa.worldToLocal(p.clone().add(d1));o.position.add(b.sub(a));o.updateMatrix()});
+  f.updateMatrixWorld(!0)}
+ }
+ /* biên z của băng tải vấu (đã lật cho Line 3) tính theo toạ độ f-mm, dùng để đặt xe cách >=135 mm */
+ {f.updateMatrixWorld(!0);const b=new w.Box3().setFromObject(WI),a=[new w.Vector3(b.min.x,b.min.y,b.min.z),new w.Vector3(b.max.x,b.max.y,b.max.z)].map(v=>f.worldToLocal(v));WIS[IDX]=[Math.min(a[0].z,a[1].z),Math.max(a[0].z,a[1].z),Math.min(a[0].x,a[1].x),Math.max(a[0].x,a[1].x)]}
+ const FEEDER_BUILD=(C)=>{
+ /* ================= (E) hệ cấp phôi tích hợp Line 3 + Line 4 =================
+    Khung cổng thấp (đáy xà 2030 mm), trục X servo chạy theo z (Line 4 -> Line 3), trục Z servo (hành trình 450 mm), cobot CS66 gắn vào MẶT TRƯỚC (-x) cột Z, tay gắp chân không 3 phôi (9 giác hút).
+    Khi qua đường đi giữa 2 line trục Z nâng lên: mọi chi tiết di động cách sàn >= 2000 mm. x = x_DXF - 55553 - DSH (xe lấy phôi thẳng trục băng tải vấu x=-7900-DSH). Bản 13: cụm servo X/Z theo ảnh mẫu, khung cổng 2 chân hai bên băng tải vấu. */
+ const G=new w.Group;G.name=C.name;f.add(G);
+ const mBlue=MS(0x2f7fd0,.6,.25),mBlueD=MS(0x1f5f9f,.6,.25),mBl=MS(0x9ba2a8,.3,.8),mGan=MS(0x1d6a8e,.55,.35),mGanD=MS(0x174f69,.55,.35),mMot=MS(0x2d3136,.5,.5),mAlu=MS(0xc7ccd1,.35,.65),mWh=MS(0x20242a,.8,.1),mCup=MS(0x15171a,.7,.1),mFill=MS(0x6e757b,.5,.5);
+ const bxG=(m,sx,sy,sz,x,y,z,par)=>{const o=new w.Mesh(new w.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);(par||G).add(o);return o};
+ const cyG=(m,r,h,x,y,z,par,rx,rz)=>{const o=new w.Mesh(new w.CylinderGeometry(r,r,h,28),m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;(par||G).add(o);return o};
+ const BLG=new w.CylinderGeometry(13,13,300,14);BLG.rotateZ(Math.PI/2);
+ const ROWS=15,RP=40,R0=-330,BTOP=535,CL=135,CHALF=415,NL=C.crate?1:16,LP=26;   /* NL tầng phôi, bước tầng LP */
+ const carts={};
+ const mkCart=(name,x,z,missing,handleSign)=>{const c=new w.Group;c.name=name;c.position.set(x,0,z);G.add(c);
+  /* XE CHỞ PHÔI theo XE CHỞ PHÔI.dxf: KHUNG DƯỚI (4 bánh xe + 2 vòng ống 30x30 + tấm đáy) + 4 TRỤ cao 830 + THÙNG TRÊN (sàn, 2 dải rãnh xếp phôi, 2 khung đầu xe; 2 bên dài để hở; 1 đầu có tay nắm) */
+  const T=30,YF=130,YD=445,YT=930,PX=220,PZ=400;                     /* ống 30x30: vòng dưới y 130, vòng sàn y 445, thanh đỉnh y 930; đáy khung 115, đỉnh trụ 945; tâm trụ x ±220, z ±400 */
+  for(const sx of[-195,195])for(const sz of[-365,365]){cyG(mWh,50,34,sx,50,sz,c,0,Math.PI/2);
+   for(const e of[-1,1])bxG(mAlu,6,90,64,sx+e*21,95,sz,c);bxG(mAlu,84,6,84,sx,111,sz,c);cyG(mAlu,8,50,sx,50,sz,c,0,Math.PI/2)}   /* bánh xoay: 2 má càng + đế */
+  for(const yy of[YF,YD]){for(const sx of[-PX,PX])bxG(mBlue,T,T,2*PZ+T,sx,yy,0,c);for(const sz of[-PZ,PZ,-130,130])bxG(mBlue,2*PX-T,T,T,0,yy,sz,c)}
+  bxG(mBlueD,380,4,640,0,YF+17,0,c);                                  /* tấm đáy khung dưới */
+  for(const sx of[-PX,PX])for(const sz of[-PZ,PZ])bxG(mBlue,T,830,T,sx,YF-15+415,sz,c);   /* 4 trụ 830 */
+  for(const sz of[-PZ,PZ])bxG(mBlue,2*PX-T,T,T,0,YT,sz,c);            /* thanh đỉnh 2 khung đầu */
+  const hs=handleSign;
+  for(const sz of[-PZ,PZ])for(const sx of[-140,140])bxG(mBlue,20,YT-YD-T,20,sx,(YT+YD)/2,sz,c);   /* 2 khung đầu xe: mỗi khung 2 thanh đứng 440 chia 3 ô (hở để camera/tay gắp ló qua) */
+  for(const sx of[-140,140])bxG(mAlu,10,10,48,sx,YT-90,hs*(PZ+T/2+24),c);cyG(mAlu,12,300,0,YT-90,hs*(PZ+T/2+48),c,0,Math.PI/2);   /* tay nắm tròn + 2 giá */
+  bxG(mBlueD,2*PX-T-2,4,2*PZ-T-2,0,YD+T/2+2,0,c);                     /* sàn thùng */
+  for(const sx of[-105,105]){bxG(mCup,50,17,2*PZ-60,sx,YD+T/2+4+8.5,0,c);                /* dải rãnh xếp phôi (đế) + răng giữa các rãnh */
+   for(let m=-1;m<=16;m++)bxG(mCup,50,BTOP-13-(YD+T/2+4+17),6,sx,(BTOP-13+YD+T/2+4+17)/2,R0+RP/2+m*RP,c)}
+  const im=new w.InstancedMesh(BLG,mBl,ROWS*NL),mt=new w.Matrix4;for(let l=0;l<NL;l++)for(let i=0;i<ROWS;i++){mt.makeTranslation(0,BTOP-13+LP*l,R0+i*RP);im.setMatrixAt(l*ROWS+i,mt)}im.name="ROWS";c.add(im);
+  const gone=new w.Matrix4().makeScale(0,0,0);(missing||[]).forEach(i=>im.setMatrixAt((NL-1)*ROWS+i,gone));im.instanceMatrix.needsUpdate=!0;
+  c.userData.rows=im;carts[name]=c;return c};
+ const XP=C.XP;
+ if(!C.crate)XP.forEach((x,i)=>{mkCart("PARK_L4_"+i,x,C.park[0],null,1);mkCart("PARK_L3_"+i,x,C.park[1],null,-1)});
+ const W4=C.W4,W3=C.W3;
+ const Z4=W4[0]-(C.CL4!=null?C.CL4:CL)-CHALF,Z3=W3[1]+CL+CHALF;     /* tâm xe lấy phôi: Line 4 nằm phía -z của băng tải vấu, Line 3 phía +z */
+ const XA=C.XA;                             /* trục băng tải vấu = trục xe lấy phôi = x điểm gắp/thả (bản 12: -7900) */
+ mkCart("PICK_L4",XA,Z4,[12,13,14],-1);mkCart("PICK_L3",XA,Z3,null,1);
+ if(C.crate)for(const nm of["PICK_L4","PICK_L3"]){const c=carts[nm];c.children.forEach(ch=>{if(ch.name!=="ROWS")ch.visible=!1});const mW=MS(0xb98a4e,.85,.05),mWd=MS(0x8a6234,.9,.05);bxG(mWd,470,60,830,0,30,0,c);for(const sx of[-1,1])bxG(mW,24,500,830,sx*223,310,0,c);for(const sz of[-1,1])bxG(mW,470,500,24,0,310,sz*403,c);for(const sz of[-1,1])bxG(mWd,470,24,830,0,500,0,c).visible=!1;bxG(mWd,440,20,790,0,70,0,c)}
+ const ZP4=Z4+R0+13*RP,ZP3=Z3+R0+1*RP;          /* z tâm 3 phôi gắp: Line 4 = hàng 17-19, Line 3 = hàng 0-2 */
+ /* ======== khung cổng (bản 13): mỗi đầu (Line 4: z=ZA, Line 3: z=ZB) 2 chân 100x100 HAI BÊN băng tải vấu theo x + xà ngang nối 2 chân;
+    chân -x: cách mép băng tải vấu 100 mm; chân +x: chính giữa khe băng tải vấu (x -7950) .. vỏ máy M2 Line 4 (x -7547).
+    Xà dọc (trục X servo, chạy theo z) hộp 200x220 đặt TRÊN 2 xà ngang, nằm ngay trên chân +x; cột Z + cobot nằm giữa 2 chân. ======== */
+ const XM2=C.XM2;                                /* mặt -x vỏ máy M2 Line 4 (đo trên mô hình, z -1968..-476) */
+ const ZA=Z4+CHALF+150+250,ZB=Z3-CHALF-150-250,BYB=2030,YCT=BYB+100,YBT=YCT+220,ZM=(ZA+ZB)/2,LB=ZA-ZB;
+ const XL=Math.round(W4[2])-150,XR=Math.round((W4[3]+XM2)/2);
+ const CX=XA+200,XB=CX+300,XF=XB-100,XRL=XF-22;   /* CX tâm cột Z; XB tâm xà dọc; XF mặt -x xà dọc (mặt lắp ray X); XRL mặt ngoài ray X */
+ const mTeal=MS(0x5fa8be,.5,.3),mTealD=MS(0x3f8197,.55,.3),mBrz=MS(0xc69a5c,.45,.45),mBrzD=MS(0xa87c42,.5,.4),mNavy=MS(0x1d2440,.42,.4),mNavyL=MS(0x2d3860,.42,.4),
+  mGear=MS(0x8b9097,.4,.6),mRack=MS(0x585d64,.4,.6),mChn=MS(0x16181b,.6,.2),mBolt=MS(0xd2ad48,.35,.7),mRedR=MS(0xc0392b,.5,.2),mDot=MS(0x30353b,.6,.3);
+ /* tam giác (gân) đùn dày t: plane "xy" (u=x,v=y) tại z=c; "zy" (u=z,v=y) tại x=c; "xz" (u=x,v=z) tại y=c */
+ const triG=(m,pts,t,plane,c,par)=>{const sh=new w.Shape;pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));sh.closePath();
+  const g=new w.ExtrudeGeometry(sh,{depth:t,bevelEnabled:!1});g.translate(0,0,-t/2);const o=new w.Mesh(g,m);
+  if(plane==="xy")o.position.z=c;else if(plane==="zy"){o.rotation.y=-Math.PI/2;o.position.x=c}else{o.rotation.x=Math.PI/2;o.position.y=c}(par||G).add(o);return o};
+ const instB=(geo,m,P,par)=>{const im=new w.InstancedMesh(geo,m,P.length),mt=new w.Matrix4;P.forEach((p,i)=>{mt.makeTranslation(p[0],p[1],p[2]);im.setMatrixAt(i,mt)});im.frustumCulled=!1;(par||G).add(im);return im};
+ for(const pz of[ZA,ZB]){
+  for(const px of[XL,XR]){bxG(mTeal,100,YCT,100,px,YCT/2,pz);                    /* chân 100x100 tới đỉnh xà ngang */
+   {const fx=px===XL?px-30:px-10;bxG(mTealD,240,16,260,fx,8,pz);                    /* tấm đế 240x260x16 */
+    for(const sx of[-90,90])for(const sz of[-100,100]){cyG(mBolt,17,6,fx+sx,19,pz+sz);cyG(mBolt,11,12,fx+sx,28,pz+sz)}   /* 4 bulông: long đen + đầu */
+    for(const sg of[-1,1])triG(mTealD,[[pz+sg*50,16],[pz+sg*120,16],[pz+sg*50,230]],12,"zy",px);   /* 2 gân hai bên theo z */
+    for(const sg of[-1,1]){const L=(px===XL&&sg>0)?40:70;triG(mTealD,[[px+sg*50,16],[px+sg*(50+L),16],[px+sg*50,200]],12,"xy",pz)}}}   /* 2 gân theo x */
+  bxG(mTeal,XB+100-(XL-50),100,100,(XB+100+XL-50)/2,BYB+50,pz);                   /* xà ngang nối 2 chân (tới mặt +x xà dọc) */
+  triG(mTealD,[[XL+50,BYB],[XL+200,BYB],[XL+50,BYB-150]],10,"xy",pz);triG(mTealD,[[XR-50,BYB],[XR-200,BYB],[XR-50,BYB-150]],10,"xy",pz);   /* gân góc */
+  for(const sz of[-30,30])cyG(mBolt,7,8,XB-115,YCT+4,pz+sz)}
+ /* xà dọc + 2 tấm bịt đầu + gân đỡ mặt +x ở 2 đầu (như chân đế ảnh mẫu) */
+ bxG(mTeal,200,YBT-YCT,LB+120,XB,(YCT+YBT)/2,ZM);
+ for(const pz of[ZA+66,ZB-66]){bxG(mTealD,214,236,12,XB,(YCT+YBT)/2+4,pz);for(const sx of[-70,70])for(const sy of[-70,70])cyG(mBolt,6,6,XB+sx,(YCT+YBT)/2+sy,pz+(pz>ZM?7:-7),G,Math.PI/2)}
+ triG(mTealD,[[ZA+60,YCT],[ZA-200,YCT],[ZA+60,YCT+200]],10,"zy",XB+105);triG(mTealD,[[ZB-60,YCT],[ZB+200,YCT],[ZB-60,YCT+200]],10,"zy",XB+105);
+ /* ======== nhóm di chuyển trục X (theo z) -> trục Z (theo y) -> cobot ======== */
+ const XG=new w.Group;XG.name="FEED_X";G.add(XG);
+ const ZG=new w.Group;ZG.name="FEED_Z";XG.add(ZG);
+ const BY0=1750,BYR=2200,LC=900,YC0=BY0-170;
+ let upd=()=>{};   /* chi tiết động của cụm servo (xích cáp): upd(ZG.y, XG.z) */
+ /*SERVO14 servo14x.js+servo14z.js*/
+{
+/* ===== servo17x.js (từ servo16x.js; hộp giảm tốc GÓC VUÔNG chữ L: thân ngang + motor đứng + trục ra ngang Ø52 + bích tròn Ø96; cả cụm dưới tấm đỡ đỉnh, tấm đỡ hở phía +z; xích X đốt dẹt): CỤM SERVO TRỤC X của hệ cấp phôi (theo ảnh mẫu robot Cartesian images/25.png) =====
+   const SX=buildServoX(G,XG,P,H)
+     G  : nhóm FEEDER (toạ độ f-mm: x, y = cao, z; xà dọc chạy theo z)
+     XG : nhóm FEED_X (chỉ dịch z): con của XG dùng x,y tuyệt đối, z TƯƠNG ĐỐI tâm con trượt
+     P  : {CX,XB,XF,YCT,YBT,LB,ZA,ZB,ZM, beamBox:false, zBlocks:true}  (params13.json; XF = XB-100 nếu thiếu, YBT = YCT+220 nếu thiếu)
+          beamBox=true: dựng thêm hộp xà dọc 200x(YBT-YCT) + 2 nắp đầu (để false khi static13 đã dựng khung/hộp xà)
+          zBlocks=true: 4 khối trượt Z trên tấm con trượt (ôm 2 ray Z rộng 15 tại z ±90 trên mặt +x cột Z)
+     H  : {w,MS,bxG,cyG,triG,instB}  (hàm có sẵn trong khối (E) static13)
+   Trả về {upd(zg,xz): cập nhật xích cáp X theo XG.position.z = xz, dims:{..toạ độ để cụm Z bám vào..}, servo, rbox, mats}.
+   Dựng: (G) 2 ray X + vạch/lỗ bulông, thanh răng (răng quay lên), 2 chặn hành trình, máng xích + gờ mép +x, giá cố định xích ở z = ZM, xích cáp X (CHAIN_X);
+         (XG) tấm con trượt đồng, 4 khối trượt X (XBLOCK), 2 tấm hông ôm cột Z, 2 gân, hộp giảm tốc góc vuông + bích nhôm, trục + bánh răng (PINION),
+         motor servo X thân xanh đen trục đứng (đầu cắm cáp, nhãn), tấm đỡ chữ nhật xanh lơ (khung 4 mảnh quanh lỗ cột Z), giá đầu di động xích X.
+   Vùng cobot: không chi tiết nào ở x < CX-108 dưới y 2420; dưới y 2420 mọi chi tiết của XG có |z| <= 250. Đáy thấp nhất của XG = YCT-20 (>= 2000). */
+const buildServoX=(G,XG,P,H)=>{
+ const {w,MS,bxG,cyG,triG,instB}=H,PI=Math.PI;
+ const CX=P.CX,XB=P.XB,XF=P.XF!=null?P.XF:P.XB-100,YCT=P.YCT,YBT=P.YBT!=null?P.YBT:P.YCT+220,LB=P.LB,ZA=P.ZA,ZB=P.ZB,ZM=P.ZM!=null?P.ZM:(P.ZA+P.ZB)/2;
+ const M={tl:MS(0x5fa8be,.5,.3),tlD:MS(0x3f8197,.55,.3),bz:MS(0xc9a063,.42,.45),bzD:MS(0xa8803f,.5,.4),
+  nv:MS(0x2e3a78,.34,.45),nvL:MS(0x4a589e,.34,.45),nvD:MS(0x1f2650,.42,.4),gr:MS(0x8e939a,.4,.6),grD:MS(0x5c6269,.45,.55),
+  rl:MS(0xd5d9dd,.28,.78),rlD:MS(0xa3a9af,.35,.7),ch:MS(0x1b1d20,.65,.2),bo:MS(0xd8b24a,.35,.7),red:MS(0xc0392b,.5,.2),dot:MS(0x3a3f45,.6,.3),pl:MS(0xe6e8ea,.3,.6)};
+ const B=(m,sx,sy,sz,x,y,z,par,nm)=>{const o=bxG(m,sx,sy,sz,x,y,z,par||G);if(nm)o.name=nm;return o};
+ const C=(m,r,h,a,x,y,z,par,nm)=>{const o=cyG(m,r,h,x,y,z,par||G,a==="z"?PI/2:0,a==="x"?PI/2:0);if(nm)o.name=nm;return o};   /* trụ theo trục a */
+ const RBc={},RBg=(sx,sy,sz,r)=>{const k=sx+","+sy+","+sz+","+r;if(RBc[k])return RBc[k];const s=new w.Shape,a=sx/2,b=sz/2;   /* hộp bo 4 cạnh // trục y */
+  s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+  const g=new w.ExtrudeGeometry(s,{depth:sy,bevelEnabled:!1,curveSegments:5});g.rotateX(-PI/2);g.translate(0,-sy/2,0);return RBc[k]=g};
+ const RB=(m,sx,sy,sz,r,x,y,z,par)=>{const o=new w.Mesh(RBg(sx,sy,sz,r),m);o.position.set(x,y,z);(par||G).add(o);return o};
+ const BG={x:new w.CylinderGeometry(5,5,5,8).rotateZ(PI/2),y:new w.CylinderGeometry(5,5,5,8),z:new w.CylinderGeometry(5,5,5,8).rotateX(PI/2)};
+ const bolts=(a,Pts,par)=>instB(BG[a],M.bo,Pts,par||G);
+ /* motor servo thân xanh đen trục đứng: đáy bích tại y0, tâm (x,z), bích vuông s, dài L; đầu cắm cáp hướng (cx,cz); trả về y đỉnh */
+ const servo=(par,x,y0,z,s,L,cx,cz)=>{let y=y0;
+  RB(M.nvL,s+8,12,s+8,7,x,y+6,z,par);
+  bolts("y",[[x-s/2+3,y+13,z-s/2+3],[x+s/2-3,y+13,z-s/2+3],[x-s/2+3,y+13,z+s/2-3],[x+s/2-3,y+13,z+s/2-3]],par);y+=12;
+  const L1=Math.round(L*.6),L2=Math.round(L*.3);
+  RB(M.nv,s,L1,s,s*.16,x,y+L1/2,z,par);y+=L1;
+  RB(M.nvL,s+2,6,s+2,s*.17,x,y+3,z,par);y+=6;                     /* đai nối thân - phần encoder */
+  RB(M.nv,s-4,L2,s-4,s*.2,x,y+L2/2,z,par);
+  const yC=y+L2*.5;y+=L2;RB(M.nvD,s-14,8,s-14,s*.22,x,y+4,z,par);y+=8;
+  /* nhãn bạc trên mặt đối diện đầu cắm; 2 đầu cắm cáp (hộp + ống ren bạc) */
+  const ex=s/2+.6;B(M.pl,cx?1.2:s*.5,L1*.34,cx?s*.5:1.2,x-cx*ex,y0+12+L1*.5,z-cz*ex,par);
+  for(const[k,py]of[[0,yC],[1,y0+12+L1*.7]]){const d=k?16:22,o=s/2-4+d/2+4,px=x+cx*o,pz=z+cz*o;
+   B(M.nvD,cx?d+8:26,26,cz?d+8:26,px,py,pz,par);C(M.rlD,9,12,cx?"x":"z",px+cx*(d/2+10),py,pz+cz*(d/2+10),par)}
+  return y};
+
+ /* ---------- hộp xà dọc + 2 nắp đầu (tuỳ chọn) ---------- */
+ if(P.beamBox){B(M.tl,200,YBT-YCT,LB+120,XB,(YCT+YBT)/2,ZM);
+  for(const pz of[ZA+66,ZB-66]){B(M.tlD,214,YBT-YCT+16,12,XB,(YCT+YBT)/2,pz);const sg=pz>ZM?1:-1,P4=[];for(const sx of[-70,70])for(const sy of[-70,70])P4.push([XB+sx,(YCT+YBT)/2+sy,pz+sg*7]);bolts("z",P4)}}
+
+ /* ---------- (G) mặt -x xà dọc: 2 ray, thanh răng, chặn hành trình; đỉnh xà: máng xích, gờ mép, giá cố định xích ---------- */
+ const g0=XF-(CX+108);                                         /* khe mặt +x cột Z .. mặt -x xà dọc (92 mm với params13) */
+ const rX=Math.min(18,g0*.2),bX=Math.min(18,g0*.2),tP=Math.min(20,g0*.22),rZ=Math.min(15,g0*.17),bZ=g0-rX-bX-tP-rZ;
+ const xRo=XF-rX,xBo=xRo-bX,xPo=xBo-tP,xZr=CX+108+rZ;          /* mặt ngoài ray X, mặt ngoài khối X, mặt -x tấm con trượt, mặt ngoài ray Z */
+ const YR1=YBT-25,YR2=YCT+30,YK1=YCT+115,YK0=YK1-30;           /* tâm ray trên, ray dưới; thanh răng YK0..YK1 (đỉnh răng YK1+6) */
+ const zr0=ZB+20,zr1=ZA-20,zrc=(zr0+zr1)/2,zrl=zr1-zr0;
+ for(const yr of[YR1,YR2]){B(M.rl,rX,22,zrl,XF-rX/2,yr,zrc);
+  for(const dy of[-7,7])B(M.rlD,1,2.5,zrl,xRo-.4,yr+dy,zrc);
+  const Q=[];for(let z=zr0+30;z<zr1;z+=60)Q.push([xRo-.4,yr,z]);instB(new w.BoxGeometry(1.2,6,6),M.dot,Q)}
+ B(M.grD,rX,YK1-YK0,zrl,XF-rX/2,(YK0+YK1)/2,zrc);
+ {const Q=[];for(let z=zr0+5;z<zr1-3;z+=10)Q.push([XF-rX/2,YK1+3,z]);instB(new w.BoxGeometry(rX,6,5),M.grD,Q);
+  const Hh=[];for(let z=zr0+50;z<zr1;z+=100)Hh.push([xRo-.4,(YK0+YK1)/2,z]);instB(new w.BoxGeometry(1.2,8,8),M.dot,Hh)}
+ for(const[pz,sg]of[[ZA-45,1],[ZB+45,-1]]){const yc=(YK1+YR1)/2+2;B(M.grD,40,58,50,XF-20,yc,pz);B(M.ch,6,40,6,XF-43,yc,pz-sg*22);   /* chặn hành trình + đệm cao su */
+  bolts("x",[[XF-41,yc+18,pz+sg*10],[XF-41,yc-18,pz+sg*10]])}
+ const XC=XB+10;                                               /* tâm máng / xích cáp X theo x */
+ B(M.tlD,100,4,LB,XC,YBT+2,ZM);for(const sx of[-50,50])B(M.tlD,4,24,LB,XC+sx,YBT+12,ZM);
+ B(M.tl,6,44,LB+120,XB+97,YBT+22,ZM);
+ B(M.grD,70,14,70,XC,YBT+11,ZM);bolts("y",[[XC-25,YBT+19,ZM-25],[XC+25,YBT+19,ZM-25],[XC-25,YBT+19,ZM+25],[XC+25,YBT+19,ZM+25]]);
+
+ /* ---------- (XG) con trượt X ---------- */
+ const zP0=-190,zP1=250,yP0=YCT-20,YP0=2500,YP1=2525;          /* tấm con trượt z zP0..zP1, y yP0..YP0; tấm đỡ đỉnh y YP0..YP1 */
+ B(M.bz,tP,YP0-yP0,zP1-zP0,xPo+tP/2,(yP0+YP0)/2,(zP0+zP1)/2,XG);
+ {const Q=[];for(const y of[yP0+25,(yP0+YP0)/2,YP0-25])Q.push([xPo-2.5,y,-176]);bolts("x",Q,XG)}
+ for(const yr of[YR1,YR2])for(const sz of[-150,150]){B(M.gr,bX,34,72,(xBo+xRo)/2,yr,sz,XG,"XBLOCK");for(const e of[-1,1])B(M.red,bX-2,26,3,(xBo+xRo)/2,yr,sz+e*37.5,XG,"XBLOCK")}
+ if(P.zBlocks!==!1)for(const yb of[2190,2440])for(const sz of[-90,90]){B(M.gr,bZ,64,48,(xZr+xPo)/2,yb,sz,XG);for(const e of[-1,1])B(M.red,bZ-2,3,40,(xZr+xPo)/2,yb+e*33.5,sz,XG)}
+ const xK0=CX-100;                                             /* 2 tấm hông đồng ôm cột Z (z ±155.5..167.5), mép trước x CX-100 */
+ const yPn=YK1+27,zO=202,rF=48,xFc=CX+124,xFl=CX+130;   /* xFc: mép khoét tấm hông; xFl: mặt -x bích */                     /* trục ra hộp giảm tốc: y yPn, z zO; bích tròn Ø96 (z 154..250) trên mặt -x tấm con trượt */
+ for(const sg of[-1,1]){const hy1=sg>0?2415:2490;
+  if(sg>0){B(M.bz,xFc-xK0,hy1-2140,12,(xFc+xK0)/2,(2140+hy1)/2,sg*161.5,XG);   /* tấm hông +z khoét chỗ bích tròn (x > xFc, y yPn±52) */
+   for(const[y0,y1]of[[2140,yPn-rF-4],[yPn+rF+4,hy1]])B(M.bz,xPo-xFc,y1-y0,12,(xPo+xFc)/2,(y0+y1)/2,161.5,XG)}
+  else B(M.bz,xPo-xK0,hy1-2140,12,(xPo+xK0)/2,(2140+hy1)/2,sg*161.5,XG);
+  bolts("z",[[xK0+30,2170,sg*168],[xK0+30,sg>0?2395:2460,sg*168],[xK0+120,2170,sg*168],[xK0+120,sg>0?2395:2460,sg*168]],XG)}
+ for(const yr of[2146,2174,2202])triG(M.bzD,[[xPo,171],[xPo,249],[CX-40,171]],12,"xz",yr,XG);   /* 3 gân (kệ) dưới hộp giảm tốc */
+ /* hộp giảm tốc góc vuông + bích nhôm + trục ra + bánh răng ăn khớp mặt trên thanh răng */
+ /* ===== HỘP GIẢM TỐC GÓC VUÔNG (hình chữ L): thân hộp NẰM NGANG dọc x (x CX-100..CX+50, y 2222..2327, z 171..245) cạnh cột Z phía +z,
+    motor servo X đứng trên đầu -x của thân (trục motor // y), trục ra NẰM NGANG +x (Ø52, lộ 64 mm) -> bích tròn Ø96 bắt mặt -x tấm con trượt -> bánh răng.
+    Toàn cụm dưới tấm đỡ đỉnh (đỉnh motor y < 2480 < YP0 2500), tấm đỡ khoét hở phía +z nên nhìn từ trên thấy rõ cả cụm. ===== */
+ const gx0=CX-100,gx1=CX+50,gy0=2222,gy1=2327,gz0=172,gz1=245,gzc=(gz0+gz1)/2,xGc=(gx0+gx1)/2,zPn=210;
+ RB(M.gr,gx1-gx0,gy1-gy0,gz1-gz0,10,xGc,(gy0+gy1)/2,gzc,XG);                                  /* thân hộp ngang 150x105x74 */
+ B(M.grD,gx1-gx0+2,5,gz1-gz0+1,xGc,yPn+14,gzc,XG);                                             /* vạch ghép vỏ ngang */
+ for(const x of[CX-8,CX+12,CX+32])B(M.grD,6,12,gz1-gz0-6,x,gy1+6,gzc,XG);                       /* 3 gân tản nhiệt trên nắp hộp (phần không có motor) */
+ for(const x of[CX-60,CX-20,CX+20])B(M.grD,8,gy1-gy0-16,2,x,(gy0+gy1)/2,gz1+1,XG);              /* gân dọc mặt +z (nổi 2 mm) */
+ bolts("z",[[gx0+14,gy1-12,gz1+2],[gx1-14,gy1-12,gz1+2],[gx0+14,gy0+12,gz1+2],[gx1-14,gy0+12,gz1+2],[xGc,yPn+14,gz1+2]],XG);   /* đầu bulông vỏ mặt +z */
+ B(M.grD,4,80,62,gx0-2,(gy0+gy1)/2,gzc,XG);bolts("x",[[gx0-5,(gy0+gy1)/2+30,gzc-22],[gx0-5,(gy0+gy1)/2+30,gzc+22],[gx0-5,(gy0+gy1)/2-30,gzc-22],[gx0-5,(gy0+gy1)/2-30,gzc+22]],XG);   /* nắp đầu -x + 4 bulông (x >= CX-108) */
+ C(M.gr,31,16,"x",gx1+8,yPn,zO,XG);C(M.grD,31.5,3,"x",gx1+1.5,yPn,zO,XG);                        /* ổ đỡ trục ra (bầu tròn đầu +x) */
+ C(M.rl,26,xFl-(gx1+16),"x",(gx1+16+xFl)/2,yPn,zO,XG);                                     /* TRỤC RA ngang Ø52, lộ ~64 mm */
+ B(M.grD,xFl-(gx1+16)-16,4,10,(gx1+16+xFl)/2,yPn+26,zO,XG);                                    /* then trên trục */
+ C(M.rl,rF,14,"x",xPo-7,yPn,zO,XG);C(M.grD,30,4,"x",xFl-2,yPn,zO,XG);                          /* BÍCH TRÒN Ø96 bắt mặt -x tấm con trượt + vòng chặn */
+ {const Q=[];for(let i=0;i<6;i++){const a=i*PI/3+PI/6;Q.push([xFl-2.5,yPn+40*Math.cos(a),zO+40*Math.sin(a)])}bolts("x",Q,XG)}
+ B(M.rl,80,10,74,CX-55,gy1+5,zPn,XG);bolts("y",[[CX-87,gy1+12.5,zPn-29],[CX-23,gy1+12.5,zPn-29],[CX-87,gy1+12.5,zPn+29],[CX-23,gy1+12.5,zPn+29]],XG);   /* bích vào (lắp motor) trên đầu -x */
+ C(M.rl,9,xRo-xPo+2,"x",(xRo+xPo)/2,yPn,zO,XG);
+ {const o=C(M.grD,26,rX-2,"x",XF-rX/2,yPn,zO,XG,"PINION");o.geometry=new w.CylinderGeometry(26,26,rX-2,20)}
+ const yMX=servo(XG,CX-55,gy1+10,zPn,70,125,1,0);              /* motor X 70x70 trục ĐỨNG (bích z 171..249), đỉnh y ~2476 dưới tấm đỡ; đầu cắm cáp hướng +x */
+ /* tấm đỡ đỉnh xanh lơ: ôm 3 phía cột Z (lỗ x hx0..hx1, z ±hz), HỞ phía +z ở x < hx1 (không mảnh nào đi qua motor/hộp), phủ qua đỉnh xà tới máng xích */
+ const hx0=CX-128,hx1=xZr+20,hz=167,pzA=-188,pzB=300,px0=CX-160,px1=XB+40,yPc=(YP0+YP1)/2;
+ const pL=(x0,x1,z0,z1)=>B(M.tl,x1-x0,25,z1-z0,(x0+x1)/2,yPc,(z0+z1)/2,XG);
+ pL(hx1,px1,pzA,pzB);pL(px0,hx0,pzA,hz);pL(hx0,hx1,pzA,-hz);
+ pL(CX+128,hx1,-50,50);   /* lưỡi đỡ giá đai ốc vít me Z (x CX+130..210) nhô vào lỗ, cách mặt cột >= 20, ngoài vùng ray Z (|z|>=79) */
+ B(M.tlD,px1-hx1,6,4,(hx1+px1)/2,YP0+3,pzB+2,XG);B(M.tlD,px1-px0,6,4,(px0+px1)/2,YP0+3,pzA-2,XG);B(M.tlD,4,6,pzB-hz,hx1-2,YP0+3,(pzB+hz)/2,XG);
+ {const Q=[];for(const x of[hx1+20,(hx1+px1)/2,px1-15])for(const z of[pzA+12,pzB-12])Q.push([x,YP1+2.5,z]);Q.push([px0+9,YP1+2.5,pzA+12],[px0+9,YP1+2.5,hz-12]);bolts("y",Q,XG)}
+ B(M.grD,70,12,50,XC,YP0-6,0,XG);                              /* giá đầu di động xích cáp X (dưới tấm đỡ) */
+
+ /* ---------- xích cáp X: nằm trên máng đỉnh xà, đầu cố định z = ZM, uốn 180° lên giá dưới tấm đỡ (G, z tuyệt đối) ---------- */
+ const YL=YBT+4+17,YU=YP0-12-17,RX=(YU-YL)/2,LX=2000,NX=Math.ceil((LX+PI*RX)/25);
+ const mChL=MS(0x34383d,.55,.3),cG=[[new w.BoxGeometry(5,26,33).translate(-28,0,0),M.ch],[new w.BoxGeometry(5,26,33).translate(28,0,0),M.ch],[new w.BoxGeometry(51,3,12).translate(0,11,0),mChL],[new w.BoxGeometry(51,3,12).translate(0,-11,0),mChL]];
+ const chA=cG.map(([g,m],i)=>{const im=new w.InstancedMesh(g,m,NX);im.name=i?"CHAIN_XP":"CHAIN_X";im.frustumCulled=!1;G.add(im);return im}),chX=chA[0];   /* xích cáp X: đốt dẹt = 2 má bên liền nhau + thanh ngang trong/ngoài (không còn hình răng) */
+ const dm=new w.Object3D;
+ const upd=(zg,xz)=>{const zf=ZM,zb=(zf+xz+LX)/2,L1=zb-zf,LT=LX+PI*RX;
+  for(let i=0;i<NX;i++){const s=Math.min(LT,i*25+12.5);let y,z,a=0;
+   if(s<=L1){y=YL;z=zf+s}else if(s<=L1+PI*RX){a=(s-L1)/RX;y=(YL+YU)/2-RX*Math.cos(a);z=zb+RX*Math.sin(a)}else{y=YU;z=zb-(s-L1-PI*RX);a=PI}
+   dm.position.set(XC,y,z);dm.rotation.set(-a,0,0);dm.updateMatrix();for(const im of chA)im.setMatrixAt(i,dm.matrix)}
+  for(const im of chA)im.instanceMatrix.needsUpdate=!0};
+ upd(0,ZM);
+ return{upd,servo,rbox:RB,mats:M,
+  dims:{g0,rX,bX,tP,rZ,bZ,xRo,xBo,xPo,xZr,YR1,YR2,YK0,YK1,yPn,zPn,xGc,yMX,YP0,YP1,hx0,hx1,hz,pzA,pzB,px0,px1,xK0,XC,YL,YU,zP0,zP1,yP0}}};
+/* ===== servo20z.js (bản 20): TRỤC Z = CỤM SLIDE TỪ FILE STEP của người dùng (TPA-KNR-10020C-1380A1, module vít bi KK100, thân 1490 mm, hành trình 1380 mm) + MOTOR SERVO ghép thêm =====
+   const buildServoZ=(G,XG,ZG,P,helpers)=>{..} trả về {upd(zg), ...}  (giao diện như servo18z.js: static19 gọi SZ.upd(ZG.position.y))
+   Toạ độ f-mm (x, y = cao, z). Hệ STEP (l): lx = dọc thân, ly = cao mặt cắt (con trượt ở ly +59), lz = bề rộng; trục vít ở (ly 10,8; lz 13,9).
+   Đặt: thân slide ĐỨNG (lx -> y), THÂN ĐỨNG YÊN trên XG (đáy 2030 >= 2000 để qua đường đi), mặt con trượt quay về -x (phía cobot), đầu bích motor LÊN TRÊN.
+     world = [ -ly + X0 ; lx + YOFF ; lz - 13,9 ]  (xoay +90 độ quanh z, không lật gương)
+   ZG (đi lên xuống, hành trình thiết kế -600..+450 mm, mô phỏng hiện dùng 0..450): CON TRƯỢT (AS1) + TẤM TREO COBOT dạng giàn (x CX-108..CX-88, cao từ 1600 tới đỉnh con trượt, rộng 300 chỗ lắp cobot)
+       + giá móc xích cáp Z. Tấm 300x300 lắp cobot (static) nằm sát mặt trước tấm treo (x CX-128..CX-108).
+   XG (đứng yên): thân slide + cảm biến + khớp nối, motor servo Z có phanh trên đỉnh, tấm lưng + 2 gân tựa vào tấm con trượt trục X (x CX+144), trụ + xích cáp Z (đầu cố định ở y 3300).
+   Mọi chi tiết đi qua đường đi: thân slide đáy 2030, tấm treo khi nâng 450 có đáy 2050, xích cáp đáy >= 2200. */

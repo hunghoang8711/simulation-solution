@@ -1,0 +1,263 @@
+  const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
+  const MS=(c,r,m)=>new w.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+  const NAMES=["CS66-Base","CS66-J1","CS66-J2_Link1_J3","CS66-Link2A_Link2B_J4","CS66-J5","CS66-J6","CS66-Flange"],MCOL=[3949374,15264495,15264495,15264495,15264495,15264495,2105376];
+  const LGEO=NAMES.map(n=>{const m=MD.m[n],P16=new Int16Array(b64(m.p)),N8=new Int8Array(b64(m.nr));const pos=new Float32Array(P16.length),nor=new Float32Array(N8.length);
+   for(let k=0;k<P16.length;k++)pos[k]=P16[k]*MD.step;for(let k=0;k<N8.length;k++)nor[k]=N8[k]/127;const g=new w.BufferGeometry;g.setAttribute("position",new w.BufferAttribute(pos,3));g.setAttribute("normal",new w.BufferAttribute(nor,3));return g});
+  const decG=m=>{const P16=new Int16Array(b64(m.p)),N8=new Int8Array(b64(m.nr));const pos=new Float32Array(P16.length),nor=new Float32Array(N8.length);
+   for(let k=0;k<P16.length;k++)pos[k]=P16[k]*MZ.step;for(let k=0;k<N8.length;k++)nor[k]=N8[k]/127;const g=new w.BufferGeometry;g.setAttribute("position",new w.BufferAttribute(pos,3));g.setAttribute("normal",new w.BufferAttribute(nor,3));return g};
+  const GBODY=decG(MZ.m.body),GFA=decG(MZ.m.fa),GFB=decG(MZ.m.fb);
+  const LMAT=MCOL.map(c=>MS(c,.42,.25)),alu=MS(13158600,.38,.6),dk=MS(2763306,.5,.4),sl=MS(12632256,.3,.75),matBody=MS(14080478,.38,.55),matFing=MS(12171706,.3,.8),blueM=MS(2052056,.55,.05),jawSt=MS(11447982,.3,.8);
+  const ZC=128,JAWW=30,PADZ=ZC,VD=8.7,M0=9.65,M1=24.0;
+  const mkRobot=B=>{const root=new w.Group;root.matrixAutoUpdate=!1;root.matrix.set(...K.baseM(B));R.add(root);
+   const LG=LGEO.map((g,i)=>{const gr=new w.Group;gr.matrixAutoUpdate=!1;gr.add(new w.Mesh(g,LMAT[i]));root.add(gr);return gr});
+   const tool=new w.Group;tool.matrixAutoUpdate=!1;tool.matrix.set(...K.TM);LG[6].add(tool);
+   const ad=(g,m,x,y,z,par)=>{const o=new w.Mesh(g,m);o.position.set(x,y,z);(par||tool).add(o);return o};
+   {const o=ad(new w.CylinderGeometry(40,40,15,32),dk,0,0,7.5);o.rotation.x=PI/2}
+   {const sh=new w.Shape;sh.moveTo(-84.85,30);sh.lineTo(0,114.85);sh.lineTo(84.85,30);sh.lineTo(69.85,15);sh.lineTo(-69.85,15);sh.closePath();
+    const g=new w.ExtrudeGeometry(sh,{depth:50,bevelEnabled:!1});g.translate(0,0,-25);const m=new w.Mesh(g,alu);m.matrixAutoUpdate=!1;m.matrix.set(0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1);tool.add(m)}
+   const mapM=m=>{m.matrixAutoUpdate=!1;m.matrix.set(0,1,0,0, -1,0,0,0, 0,0,1,-ZC, 0,0,0,1);return m};
+   const mkPad=sg=>{const sh=new w.Shape,P=[[-15,M0],[-VD,M0],[0,M0+VD],[VD,M0],[15,M0],[15,M1],[-15,M1]];P.forEach((p,i)=>i?sh.lineTo(p[0],sg*p[1]):sh.moveTo(p[0],sg*p[1]));sh.closePath();
+    const g=new w.ExtrudeGeometry(sh,{depth:JAWW,bevelEnabled:!1});g.translate(0,0,-JAWW/2);const m=new w.Mesh(g,blueM);m.matrixAutoUpdate=!1;m.matrix.set(0,0,-1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1);return m};
+   const FIN=[[],[]];
+   [1,-1].forEach((s,gi)=>{const G=new w.Group;G.position.set(0,GY*s,GZ);G.rotation.x=s>0?-PI/4:PI/4;tool.add(G);G.add(mapM(new w.Mesh(GBODY,matBody)));
+    [[GFA,-1],[GFB,1]].forEach(([gg,out])=>{const fg=new w.Group;G.add(fg);fg.add(mapM(new w.Mesh(gg,matFing)));
+     ad(new w.BoxGeometry(JAWW,8,PADZ+15-77.7),jawSt,0,out*(M1+4),(77.7+PADZ+15)/2-ZC,fg);ad(new w.BoxGeometry(JAWW,M1-M0,113-102.7),jawSt,0,out*(M0+M1)/2,(102.7+113)/2-ZC,fg);
+     fg.add(mkPad(out));FIN[gi].push([fg,out])})});
+   const q=[0,0,0,0,0,0];
+   const setQ=qq=>{for(let i=0;i<6;i++)q[i]=qq[i];const Lk=K.links(q);LG.forEach((g,i)=>{const M=Lk[i];g.matrix.set(M[0],M[1],M[2],M[3],M[4],M[5],M[6],M[7],M[8],M[9],M[10],M[11],0,0,0,1);g.matrixWorldNeedsUpdate=!0})};
+   const setGrip=(gi,cl)=>{FIN[gi].forEach(([fg,sg])=>{fg.position.y=sg*(1-cl)*7})};
+   setGrip(0,0);setGrip(1,0);
+   return{root,tool,setQ,q,setGrip}};
+  /* ================= máy tiện ================= */
+  const PX=[-846,2104,5054],BY=2466,BZ=-157;
+  const MACH=TGL.L.map(o=>{const cb=nodeBB(o.col),rb=nodeBB(o.r);const rowA=rb.c[1]<BY;const out=rowA?[-1,0,0]:[1,0,0];
+   const F=[rowA?cb.mn[0]:cb.mx[0],cb.c[1],cb.c[2]];
+   let jm=[1e9,1e9,1e9],jx=[-1e9,-1e9,-1e9];o.jaws.forEach(i=>{const b=nodeBB(i);for(let k=0;k<3;k++){jm[k]=Math.min(jm[k],b.mn[k]);jx[k]=Math.max(jx[k],b.mx[k])}});
+   const J0=[0,1,2].map(k=>(jm[k]+jx[k])/2);const cell=PX.reduce((bi,x,i)=>Math.abs(x-rb.c[0])<Math.abs(PX[bi]-rb.c[0])?i:bi,0);
+   const back=rowA?[0,-1,0]:[0,1,0],n=rowA?[0,-1,0]:[0,1,0];
+   const m={o,rowA,out,F,J0,cell,back,n,dao:A.node[o.dao],bp:A.node[o.bp],door:A.node[o.door],sen:A.node[o.sen],rev:o.rev!=null?A.node[o.rev]:null,bdy1:o.bdy1!=null?A.node[o.bdy1]:null,revC:o.rev!=null?nodeBB(o.rev).c:null,ra:0,
+    part:null,prot:0,side:0,st:"Chờ phôi",ready:!1,grip:!1,clear:!1,loaded:!1,cnt:0,q:mkQ(),spin:!1};
+   m.dC=[rowA?-450:450,0,0];
+   m.sen.position.set(0,0,400);m.door.position.set(0,0,0);
+   /* cửa máy tiện (cánh trượt + Bdy1) trong mờ để nhìn được vào trong */
+   [m.door,m.bdy1].forEach(g=>g&&g.traverse(o=>{if(!o.isMesh)return;o.material=o.material.clone();o.material.transparent=!0;o.material.opacity=.32;o.material.depthWrite=!1;o.renderOrder=2}));
+   const RET=add(add(F,out,120),back,170);m.RETd=add(RET,J0,-1);
+   const TP=p=>{const d=add(p,J0,-1);return[d[0],d[1],d[2]]};
+   m.tur=(p,d)=>{const o1=tw(m.dao,p,d),o2=tw(m.bp,p,d);return{dur:d,init(){o1.init();o2.init()},upd(u){o1.upd(u);o2.upd(u)}}};
+   m.jawAt=(prot,extra)=>TP(add(F,out,prot+(extra||0)));
+   m.dao.position.set(...m.RETd);m.bp.position.set(...m.RETd);
+   /* đầu kẹp (bar puller) bắt cố định trên mâm dao: gắn vào nhóm REVOLVER -> đi theo đài dao và xoay theo mâm khi chọn dao.
+      Các lệnh đặt vị trí m.bp cũ (luôn trùng m.dao) chuyển sang một đối tượng rỗng. */
+   if(m.rev){m.dao.updateWorldMatrix(!0,!0);m.bp.updateWorldMatrix(!0,!0);m.rev.attach(m.bp);m.bpReal=m.bp;m.bp=new w.Object3D}
+   /* dao trên mâm (theo ảnh thực tế): trạm 0 = đầu kẹp kéo phôi ; ST.od = dao tiện ngoài (cán vuông + mảnh hợp kim) ; ST.id = dao tiện trong (cán tròn trên đế kẹp) ;
+      ST.pu = đầu đẩy phôi vào collet. Mỗi dao dựng ở vị trí làm việc (hệ thiết kế, J0 = tâm hàm kẹp) rồi xoay ngược góc trạm quanh trục mâm -> khi mâm xoay tới góc trạm, dao về đúng chỗ. */
+   if(m.rev){const J=m.J0,bk=m.back,ou=m.out,P=(a,b,c)=>[0,1,2].map(i=>J[i]+bk[i]*a+ou[i]*b+(i===2?c:0));
+    const sMt=MS(0x9aa0a6,.35,.75),dMt=MS(0x3a3d41,.5,.5),iMt=MS(0xc9a227,.35,.6);
+    const box=(g,sz,c,mt)=>{/* sz = (theo back = y, theo out = x, z) */const me=new w.Mesh(new w.BoxGeometry(sz[1],sz[0],sz[2]),mt);me.position.set(...c);g.add(me);return me};
+    const cyl=(g,r,L,c,mt)=>{const me=new w.Mesh(new w.CylinderGeometry(r,r,L,20),mt);me.rotation.z=PI/2;me.position.set(...c);g.add(me);return me};
+    const st=a=>{const g=new w.Group,c=m.revC,co=Math.cos(-a),si=Math.sin(-a);g.rotation.x=-a;g.position.set(0,c[1]-(c[1]*co-c[2]*si),c[2]-(c[1]*si+c[2]*co));m.rev.add(g);return g};
+    m.ST={od:PI/2,id:PI,pu:3*PI/2};
+    /* tiện ngoài: mũi dao cách trục phôi 14 (bán kính 13) khi đài dao ở vị trí cắt (J0 lùi 70 theo back) */
+    {const g=st(m.ST.od);box(g,[110,25,25],P(-56+55+6,8,0),sMt);box(g,[14,12,5],P(-56+7,1,0),iMt);box(g,[60,60,40],P(40,25,0),dMt)}
+    /* tiện trong: cán tròn Ø16 dọc trục phôi, mũi ở mặt đầu phôi, đế kẹp trên mâm */
+    /* khối gá: nối holder (trên trục dao) vào vành mâm (bán kính ~195 quanh tâm mâm), dày theo trục out b0..b1 */
+    const mnt=(g,a,c,b0,b1)=>{const p=P(a,(b0+b1)/2,c),dy=m.revC[1]-p[1],dz=m.revC[2]-p[2],L=Math.hypot(dy,dz),len=L-185;if(len<5)return;
+     const me=new w.Mesh(new w.BoxGeometry(b1-b0,len,50),dMt);me.rotation.x=Math.atan2(dz,dy);me.position.set(p[0],p[1]+dy/L*len/2,p[2]+dz/L*len/2);g.add(me)};
+    /* mặt mâm dao (phía collet) ở out = +8 so với tâm hàm kẹp J0; holder lắp trong rãnh mâm: out 38..140 */
+    /* tiện trong: cán tròn Ø16, mũi ở out 12, thò khỏi holder 50 mm (holder từ out 62) */
+    {const g=st(m.ST.id);cyl(g,8,108,P(-70,66,0),sMt);box(g,[10,8,4],P(-70+5,12+2,0),iMt);box(g,[60,78,60],P(-70,101,0),dMt);mnt(g,-70,0,62,140)}
+    /* đầu đẩy (theo ảnh): đĩa Ø50 dày 10 (mặt đẩy thò 50 mm khỏi mặt mâm: out -42), trục Ø20 cắm vào holder vuông 60x60 lắp rãnh mâm */
+    {const g=st(m.ST.pu);cyl(g,25,10,P(0,-37,0),sMt);cyl(g,10,92,P(0,14,0),sMt);box(g,[60,102,60],P(0,89,0),dMt);mnt(g,0,0,38,140)}}
+   return m});
+  const MT={side:[9.5,9.5]};   /* thời gian gia công đầu 1 / đầu 2 (giây): chỉnh để mỗi máy ra 1 SP / 50 s */
+  /* mâm dao revolver quay quanh trục // x qua tâm mâm */
+  const rotRev=(m,a)=>{if(!m.rev)return;m.ra=a;const c=m.revC,co=Math.cos(a),si=Math.sin(a);m.rev.rotation.x=a;m.rev.position.set(0,c[1]-(c[1]*co-c[2]*si),c[2]-(c[1]*si+c[2]*co))};
+  const index=(m,d)=>({dur:d,init(){this.a=m.ra},upd(u){rotRev(m,this.a+PI/6*ss(u))}});
+  /* mâm dao xoay về vị trí đầu kẹp (góc 2πk gần nhất) trước khi kéo / đẩy phôi */
+  const indexHome=(m,d)=>({dur:d,init(){this.a=m.ra;this.b=2*PI*Math.round(m.ra/(2*PI))},upd(u){rotRev(m,this.a+(this.b-this.a)*ss(u))}});
+  /* mâm dao xoay tới trạm góc g (đường ngắn nhất) */
+  const indexTo=(m,g,d)=>({dur:d,init(){this.a=m.ra;this.b=g+2*PI*Math.round((m.ra-g)/(2*PI))},upd(u){if(m.rev)rotRev(m,this.a+(this.b-this.a)*ss(u))}});
+  /* chu trình máy sau khi cobot đút phôi + lùi ra (m.loaded) */
+  const PUF=42;   /* mặt đĩa đẩy cách tâm hàm kẹp J0 (mm) */
+  const machRun=m=>{const Q=m.q,F=m.F,out=m.out;
+   const partAt=()=>{if(m.part)place(m.part,add(F,out,m.prot-PH),m.part.rotation.x)};
+   const push=()=>{const p0=m.prot;Q.push(call(()=>m.st="Mâm dao xoay chọn đầu đẩy"),indexTo(m,m.ST?m.ST.pu:0,.5),call(()=>m.st="Đầu đẩy đẩy phôi vào collet"),m.tur(add(m.jawAt(p0,PUF),m.back,60),.5),m.tur(m.jawAt(p0,PUF),.3),
+     {dur:.8,upd(u){m.prot=p0+(30-p0)*ss(u);const d=m.jawAt(m.prot,PUF);m.dao.position.set(...d);m.bp.position.set(...d);partAt()}},
+     m.tur(add(m.jawAt(30,PUF),m.back,60),.3),m.tur(m.RETd,.5))};
+   /* cánh cửa (tấm Bdy1, vẽ ở vị trí mở) trượt 400 mm che ô mở cùng xylanh cửa */
+   const dr=(a,b)=>{const o1=tw(m.door,a,.9),o2=m.bdy1?tw(m.bdy1,b,.9):null;return{dur:.9,init(){o1.init();o2&&o2.init()},upd(u){o1.upd(u);o2&&o2.upd(u)}}};
+   const close=()=>Q.push(call(()=>m.st="Đóng cửa"),dr(m.dC,[m.rowA?-400:400,0,0]));
+   const open=()=>Q.push(call(()=>m.st="Mở cửa"),dr([0,0,0],[0,0,0]));
+   /* gia công: mâm dao xoay chọn dao -> đài dao tiến vào đầu phôi -> chạy dao dọc trục (thô) -> xoay dao tinh -> chạy dao tinh -> lùi */
+   const cut=k=>{const D=MT.side[k-1],cp=()=>add(m.jawAt(m.prot-12),m.back,70),fd=(d,a0,a1)=>({dur:d,upd(u){const p=add(cp(),m.out,a0+(a1-a0)*u+3*Math.sin(u*PI*8));m.dao.position.set(...p);m.bp.position.set(...p)}});
+    Q.push(call(()=>{m.st="Gia công đầu "+k+": chọn dao tiện ngoài";m.spin=!0}),indexTo(m,m.ST?m.ST.od:0,.5),{dur:.6,init(){this.tw=m.tur(cp(),.6);this.tw.init()},upd(u){this.tw.upd(u)}},
+     call(()=>m.st="Gia công đầu "+k+": tiện ngoài"),fd((D-2.6)*.6,0,-30),{dur:.4,init(){this.tw=m.tur(add(cp(),m.back,40),.4);this.tw.init()},upd(u){this.tw.upd(u)}},indexTo(m,m.ST?m.ST.id:0,.5),
+     call(()=>m.st="Gia công đầu "+k+": tiện trong"),fd((D-2.6)*.4,0,-30),m.tur(m.RETd,.6),call(()=>{m.spin=!1;if(m.part){m.part.rotation.x=0;setKind(m.part,k===1?1:2);if(k===1)face1(m.part,m.out[0])}}))};
+   const pull=()=>Q.push(call(()=>m.st="Mâm dao xoay về đầu kẹp"),indexHome(m,.6),call(()=>m.st="Đầu kẹp đài dao kéo phôi ra"),m.tur(add(m.jawAt(15),m.back,60),.5),m.tur(m.jawAt(15),.3),pause(.2),
+     {dur:1,upd(u){m.prot=30+(m.cell===0?(m.side===1?331:185):200)*ss(u);const d=m.jawAt(m.prot-15);m.dao.position.set(...d);m.bp.position.set(...d);partAt()}},
+     call(()=>m.st="Xylanh sensor xuống kiểm tra"),tw(m.sen,[0,0,0],.5),pause(.4),tw(m.sen,[0,0,400],.5));
+   Q.push(wait(()=>m.loaded),call(()=>{m.loaded=!1;m.ready=!1;m.clear=!1;m.grip=!1}));
+   /* đủ SP -> dừng chờ người vận hành thay tip (L4OPS) */
+   Q.push(call(()=>{if(m.tipReq)m.st="Dừng: chờ người vận hành thay tip"}),wait(()=>!m.tipReq));
+   close();push();cut(m.side);pull();open();
+   Q.push(call(()=>{m.ready=!0;m.st=m.side===1?"Chờ cobot lật phôi":"Chờ cobot lấy SP";if(m.side!==1){m.tipCnt=(m.tipCnt||0)+1;if(m.tipCnt>=S.TIPN)m.tipReq=1}}),wait(()=>m.grip),pause(.1),
+    /* đích tính lúc chạy (m.prot thật: 215 khi dỡ, 361 khi lật) -> đầu kẹp lùi ngang, không trượt dọc phôi */{dur:.3,init(){this.tw=m.tur(add(m.jawAt(m.prot-15),m.back,60),.3);this.tw.init&&this.tw.init()},upd(u){this.tw.upd(u)}},call(()=>{m.clear=!0}),m.tur(m.RETd,.6),call(()=>{m.clear=!0;m.st="Đài dao lùi, cobot rút phôi"}))};
+  /* ================= cụm vệ sinh + đo (thanh răng 015) ================= */
+  const CL=TGL.C.map(o=>{const bb=nodeBB(o.r);const cx=nodeBB(o.choi).c[0];/* tâm SP theo x = tâm khối V (JIG-GA) */
+   const xc=bb.mn[0]+(-1476+2279);const cell=PX.reduce((bi,x,i)=>Math.abs(x-xc)<Math.abs(PX[bi]-xc)?i:bi,0);
+   /* 4 trạm dưỡng theo y: trạm 3 Go đầu 1, trạm 4 NoGo đầu 1, trạm 5 Go đầu 2, trạm 6 NoGo đầu 2 (chốt dưỡng + cần xylanh MGPM16 đi cùng) */
+   const thinX=l=>l.filter(j=>{const b=nodeBB(j);return b.mx[0]-b.mn[0]<=20}).map(j=>A.node[j]);
+   const gau=o.jig.map((i,n)=>{const b=nodeBB(i),y=b.c[1],k=Math.round((y-2414)/50),r=o.r16.reduce((bi,j)=>Math.abs(nodeBB(j).c[1]-y)<Math.abs(nodeBB(bi).c[1]-y)?j:bi,o.r16[0]);
+    return{k,go:k===3||k===5,dir:b.c[0]>xc?-1:1,parts:[A.node[i],A.node[r],...thinX(o.jigP[n])]}});
+   return{xc,cell,beam:A.node[o.beam],choi:A.node[o.choi],gau,ep:o.ep!=null?A.node[o.ep]:null,stp:o.stp.map((i,n)=>{const b=nodeBB(i);return{g:A.node[i],pl:thinX(o.stpP[n]),dir:b.c[0]>xc?-1:1,ks:Math.round((b.c[1]-2414)/50)<5?[3,4]:[5,6]}}),st:new Array(8).fill(null),chute:[],q:mkQ(),busy:!1}});
+  /* mặt trên tấm máng p1 (đo từ CAD): (y 2280, z -180) -> (2363, -229) -> (2412, -242), gờ chặn ở y 2412. Tâm SP R13 = mặt + 13/cosα */
+  const CSZ=y=>y<=2363?-180-(y-2280)*.59+15:-229-(Math.min(y,2412)-2363)*.265+13.5;
+  const STY=k=>k?2414+50*k:2399,STZ=k=>k>0?-215:CSZ(2399),YB=k=>2414+50*k;   /* ô 0: SP tựa gờ chặn ; YB: vị trí theo thanh răng */
+  const EPU=70;   /* hành trình mở cụm ép (01.DI-CHUYEN) lên trên */
+  const lower=[];   /* SP trên băng tải tầng dưới {m,x} */
+  const clStep=(c,dt)=>{c.q.step(dt);
+   /* SP trên máng lăn xuống ô 0 */
+   c.chute.forEach(p=>{p.t+=dt;const x0=p.x0==null?c.xc:p.x0,y0=p.y0==null?2310:p.y0,z0=p.z0==null?CSZ(y0)+20:p.z0;
+    /* rơi xuống mặt máng (0.2 s) rồi lăn bám mặt máng tới gờ chặn (nhanh dần), quay quanh trục SP theo quãng đường lăn */
+    if(p.t<.2){const e=(p.t/.2)**2;p.m.position.set(x0,y0,z0+(CSZ(y0)-z0)*e);p.m.rotation.x=0}
+    else{const u=Math.min(1,(p.t-.2)/.7),e=u*u,y=y0+(STY(0)-y0)*e;p.m.position.set(x0+(c.xc-x0)*Math.min(1,u*2),y,CSZ(y));p.m.rotation.x=-(y-y0)/13}})
+   ;for(let i=c.chute.length-1;i>=0;i--){const p=c.chute[i];if(p.t>=.9&&!c.st[0]){c.st[0]=p.m;p.m.rotation.x=0;p.m.position.set(c.xc,STY(0),STZ(0));c.chute.splice(i,1)}}
+   if(c.q.busy()||!c.st.some(Boolean))return;
+   /* chu kỳ thanh răng: nâng 40, tiến 50, hạ; rồi các trạm làm việc */
+   const mv=c.st.slice();const ex=mv[7];
+   c.q.push({dur:.35,upd(u){if(c.ep)c.ep.position.z=EPU*ss(u)}},   /* xylanh ép mở kẹp, đi lên */
+    {dur:.6,upd(u){const e=ss(u);c.beam.position.set(0,0,45*e);mv.forEach((m,k)=>{if(m)m.position.set(c.xc,STY(k)+(YB(k)-STY(k))*e,STZ(k)+(STZ(k+1)+45-STZ(k))*e)})}},
+    {dur:.7,upd(u){const e=ss(u);c.beam.position.set(0,50*e,45);mv.forEach((m,k)=>{if(m)m.position.set(c.xc,YB(k)+50*e,STZ(k+1)+45)})}},
+    {dur:.6,upd(u){const e=ss(u);c.beam.position.set(0,50,45*(1-e));mv.forEach((m,k)=>{if(m&&k<7)m.position.set(c.xc,STY(k+1),STZ(k+1)+45*(1-e))});
+      if(ex){const e2=ss(u);ex.position.set(c.xc,YB(7)+50+(2909-YB(7)-50)*e2,-170+(-314+170)*e2);ex.rotation.x=-e2*8}}},
+    call(()=>{for(let k=7;k>0;k--)c.st[k]=c.st[k-1];c.st[0]=null;if(ex){ex.rotation.x=0;lower.push({m:ex,x:c.xc})}}),
+    {dur:.5,upd(u){c.beam.position.set(0,50*(1-ss(u)),0);if(c.ep)c.ep.position.z=EPU*(1-ss(u))}});   /* SP đã nằm khối V -> xylanh ép đi xuống kẹp */
+   /* trạm 1: chổi CM2L20 chọc sạch phoi trong lòng SP (MDB32 kẹp: đối tác chưa vẽ) ; trạm 3/5: MGPM20 chặn đầu làm chuẩn, MGPM16 đưa dưỡng vào lòng SP */
+   /* chỉ chạy bước làm việc ở trạm đang có SP; không có SP ở trạm nào thì thanh nâng chuyển tiếp ngay (không chờ SP sau) */
+   c.q.push(call(()=>{const W=[],gOn=c.gau.some(g=>c.st[g.k]);
+    if(c.st[1])W.push({dur:1.6,init(){this.on=!!c.st[1]},upd(u){if(this.on)c.choi.position.x=230*Math.sin(PI*u)}});
+    if(gOn)W.push(/* chặn MGPM20 (đầu đối diện) đẩy ra làm chuẩn -> dưỡng của trạm CÓ SP đẩy vào: Go vào hết hành trình 25, NoGo chạm mặt đầu SP (6) thì dừng -> lùi -> chặn lùi */
+    {dur:.45,init(){this.on=c.stp.map(s=>s.ks.some(k=>c.st[k]))},upd(u){c.stp.forEach((s,i)=>{if(this.on[i]){const x=s.dir*25*ss(u);s.g.position.x=x;s.pl.forEach(p=>p.position.x=x)}})}},{dur:1.6,init(){this.on=c.gau.map(g=>!!c.st[g.k]);if(this.on.some(x=>x))S.gaugeT={i:CL.indexOf(c),t:S.t}},upd(u){const e=u<.4?ss(u/.4):u<.6?1:1-ss((u-.6)/.4);c.gau.forEach((g,i)=>{if(!this.on[i])return;const d=g.dir*(g.go?25:6)*e;g.parts.forEach(p=>p.position.x=d)})}},{dur:.45,init(){this.on=c.stp.map(s=>s.ks.some(k=>c.st[k]))},upd(u){c.stp.forEach((s,i)=>{if(this.on[i]){const x=s.dir*25*(1-ss(u));s.g.position.x=x;s.pl.forEach(p=>p.position.x=x)}})}});
+    if(W.length)c.q.push(...W)}))};
+  /* băng tải tầng dưới -> lift MY1B25 -> máng -> băng vấu chéo -> băng vào máy mài */
+  const XE=7192-PH,liftG=TGL.lift!=null?A.node[TGL.lift]:null,lq=mkQ(),up=[];
+  /* bàn nâng MY1B25: đối tác vẽ ở vị trí ĐÃ NÂNG (mặt trên ngang SP z 45) -> lúc nghỉ hạ 359 */
+  /* bàn nâng MY1B25: đối tác vẽ ở vị trí HẠ (đỉnh 2 tay nâng z -329 ngay dưới SP trên băng tầng dưới z -314) -> nâng +359: tay nâng đỡ SP lên */
+  const LH=359;if(liftG)liftG.position.z=0;let senOn=0;   /* senOn: sensor đầu bàn nâng thấy SP */
+  /* tâm máy mài (đường trục SP qua máy mài) y 1665, cửa vào máy mài x 8637: băng vào máy mài dời +358 theo y và kéo dài tới cửa vào;
+     băng vấu chéo ngắn lại theo y (giữ chân dốc y 2725, giữ độ cao đỉnh) để đỉnh dốc vẫn nằm trên mép băng vào máy mài */
+  const YPD=2725,SYD=(2725-1837)/(2725-1474),DYS=358,X0S=6723,XGE=8637,SXS=(XGE-X0S)/(7916-X0S);
+  {const gD=TGL.btd!=null?A.node[TGL.btd]:null,gS=TGL.bts!=null?A.node[TGL.bts]:null;if(gD){gD.scale.y=SYD;gD.position.y=YPD*(1-SYD)}if(gS){gS.scale.x=SXS;gS.position.set(X0S*(1-SXS),DYS,0)}
+   const gP=TGL.pc!=null?A.node[TGL.pc]:null;if(gP)gP.position.set(S.DESKD[0],S.DESKD[1],0)}
+  const TD=p=>[p[0],YPD+(p[1]-YPD)*SYD,p[2]];
+  /* băng tải vấu chéo: 2 dây đai, mỗi dây 22 cánh (bước 60 mm dọc dốc ~25°). Cánh chạy lên dốc, tới đỉnh quay vòng về chân dốc */
+  const GN=TGL.gan.map(i=>({g:A.node[i],c:nodeBB(i).c})),gy=GN.map(o=>o.c[1]);
+  const GB=GN.reduce((b,o)=>o.c[1]>b.c[1]?o:b,GN[0]).c,GT=GN.reduce((b,o)=>o.c[1]<b.c[1]?o:b,GN[0]).c;      /* cánh dưới cùng / trên cùng */
+  const NG=Math.round(GN.length/2),GL0=Math.hypot(GT[1]-GB[1],GT[2]-GB[2]),GP=GL0/(NG-1),GLL=GP*NG,GD=[0,(GT[1]-GB[1])/GL0,(GT[2]-GB[2])/GL0],GNm=[0,-GD[2],GD[1]];
+  GN.forEach(o=>{o.s0=(o.c[1]-GB[1])*GD[1]+(o.c[2]-GB[2])*GD[2]});
+  const VI=100;let gph=0;              /* tốc độ băng vấu chéo mm/s, quãng đã chạy */
+  const sNow=s0=>((s0+gph)%GLL+GLL)%GLL;
+  const ganStep=dt=>{if(!(senOn||up.length))return;gph+=VI*dt;GN.forEach(o=>{const s=sNow(o.s0),d=s-o.s0;o.g.position.set(0,GD[1]*d,GD[2]*d);o.g.visible=s<GLL-GP*.6})};
+  /* tâm SP tựa lên mặt dốc của cánh (phía trên dốc): tâm cánh + 26 dọc dốc - 3 pháp tuyến */
+  const onCleat=s=>TD([XE,GB[1]+GD[1]*(s+26)-3*GNm[1],GB[2]+GD[2]*(s+26)-3*GNm[2]]);
+  const SW=GP*.3,STOP_=GP*(NG-1);      /* điểm SP chờ cánh ở chân dốc ; điểm SP rời cánh ở đỉnh dốc */
+  const YG=1307+DYS,ZG=447,XG1=XGE,VG=200;  /* băng tải vào máy mài: tâm SP y, z; cuối băng x; tốc độ */
+  const lowStep=dt=>{ganStep(dt);lower.sort((a,b)=>a.x-b.x);for(let i=lower.length-1;i>=0;i--){const p=lower[i];const lim=i===lower.length-1?XE:lower[i+1].x-GAP;if(p.x<lim)p.x=Math.min(lim,p.x+VB*dt);p.m.position.set(p.x,2909,-314)}
+   lq.step(dt);if(!lq.busy()&&lower.length&&lower[lower.length-1].x>=XE-.5&&!up.some(p=>p.ph===0)){const p=lower.pop();const m=p.m;
+    const W=onCleat(SW);
+    /* nâng SP lên ngang máng ; SP lăn từ từ theo máng nghiêng xuống chân băng vấu chéo (quay quanh trục phôi) */
+    lq.push({dur:1.4,upd(u){const e=ss(u);m.position.z=-314+LH*e;if(liftG)liftG.position.z=LH*e}},call(()=>{senOn=1}),pause(.3),
+     {dur:1.8,init(){this.y0=m.position.y;this.z0=m.position.z},upd(u){const e=u*u*(3-2*u)*.4+u*u*.6,y=this.y0+(W[1]-this.y0)*e;m.position.set(XE,y,this.z0+(W[2]-this.z0)*e);m.rotation.x=-(y-this.y0)/13}},
+     call(()=>{m.rotation.x=0;up.push({m,ph:0,j:-1,t:0});senOn=0}),{dur:1.2,upd(u){if(liftG)liftG.position.z=LH*(1-ss(u))}})}
+   for(let i=up.length-1;i>=0;i--){const p=up[i],m=p.m;
+    if(p.ph===0){/* chờ cánh kế tiếp đi qua điểm chờ rồi theo cánh lên dốc */
+     const j=GN.findIndex(o=>{const s=sNow(o.s0);return s>=SW&&s<SW+VI*dt+2});if(j>=0){p.j=j;p.ph=1}}
+    else if(p.ph===1){const s=sNow(GN[p.j].s0);if(s>=STOP_||s<SW-1){p.ph=2;p.t=0;p.a=m.position.toArray()}else m.position.set(...onCleat(s))}
+    else if(p.ph===2){/* qua đỉnh: tự lăn xuống băng tải vào máy mài */
+     p.t+=dt;const u=Math.min(1,p.t/.9),e=u*u,y=p.a[1]+(YG-p.a[1])*e;m.position.set(XE,y,p.a[2]+(ZG-p.a[2])*e+30*Math.sin(PI*u)*(1-u));m.rotation.x=-(y-p.a[1])/13;if(u>=1){p.ph=3;m.rotation.x=0}}
+    else{const x=m.position.x+VG*dt;m.position.x=x;if(x>XG1-260)m.position.z=ZG-(ZG-ZGD)*Math.min(1,(x-(XG1-260))/260);  /* hạ xuống tâm trục máy mài */
+     if(x>=XG1){m.visible=!1;R.remove(m);up.splice(i,1);S.done++;
+      /* giao SP cho luồng host Line 4 (FL[0]): chạy dọc trục qua máy mài G1 -> G2 -> G3 -> máy rửa -> người kiểm tra cuối xếp khay lên xe */
+      try{const hp={m:newProd(),x:XG1+TG4.OX-MP(0,0,0).x,st:"axis"};FL[0].axis.push(hp);setP(hp.m,hp.x,AX+FL[0].dz,hAxis(hp.x));hp.m.material=matAxis(hp.x);hp.m.visible=!0}catch(e){}}}}
+   L4F(dt)};
+  /* luồng host Line 4 sau máy mài (FL[0] vẫn off: chỉ chạy đoạn trục mài + máy rửa, không chạy cấp phôi/máy tiện cũ) */
+  const ZGD=975-664;
+  const L4F=dt=>{const fl=FL[0],dz=fl.dz;
+   for(let i=fl.axis.length-1;i>=0;i--){const p=fl.axis[i];if(p.st!=="axis")continue;const x0=p.x;p.x+=VP*1000*dt;if(x0<35122&&p.x>=35122){fl.cnt++;onCount(fl)}
+    if(p.x>=36150){fl.axis.splice(i,1);p.st="wash";p.s=0;fl.wash.push(p);continue}setP(p.m,p.x,AX+dz,hAxis(p.x));p.m.material=matAxis(p.x)}
+   {const q=fl.axis.filter(p=>p.st==="axis"&&p.x>35130).sort((a,b)=>b.x-a.x);for(let k=1;k<q.length;k++){const lim=q[k-1].x-340;if(q[k].x>lim){q[k].x=Math.max(35130,lim);if(q[k].x>lim)q[k].m.visible=!1;setP(q[k].m,q[k].x,AX+dz,hAxis(q[k].x))}}}
+   for(let i=0;i<fl.wash.length;i++){const p=fl.wash[i];const cap=i?fl.wash[i-1].s-340:WASHL;p.s=Math.max(0,Math.min(cap,p.s+VP*1000*dt));const[x,y,h]=pathAt(washPath,p.s);setP(p.m,x,y+dz,h,"x");p.m.visible=!((i>0&&p.s>WASHL-700)||p.s<250);p.m.material=matAxis(99999);p.ready=p.s>=WASHL-1}};
+  /* ================= cobot: quỹ đạo từ IK (bản 31) =================
+     Đế cobot dời về giữa 2 collet (x = trục 2 collet): máy đối diện = J1 quay 180°, cùng dáng tay.
+     Nhánh IK "khuỷu cao" (J2-J3-J4 cong đều 1 chiều như cầu vồng). Vào / ra khỏi máy: CHỈ J2-J3-J4 (giữ tổng J2+J3+J4 -> phôi không nghiêng).
+     Trong máy: đi thẳng dọc trục collet (rút / đút) và tiến lùi hướng kẹp ngắn 80 mm. */
+  const SEEDS=[];for(const a of[-3,-2,-1,0,1,2,3])for(const b of[-.5,.3,1])for(const c of[.5,1.5,2.3])for(const d of[-1.5,0,1.5])SEEDS.push([a,b,c,d,1.5,0]);
+  const wrap=(q,ref)=>q.map((v,i)=>{let d=v-ref[i];d-=Math.round(d/(2*PI))*2*PI;return ref[i]+d});
+  const IKF={n:0,f:{},lab:""};
+  const ikNear=(Tg,ref)=>{let r=K.ik(Tg,ref,150);if(r.ep<.5&&r.ea<.006)return wrap(r.q,ref);let best=null;
+   for(const sd of SEEDS){const r2=K.ik(Tg,sd,120);if(r2.ep<.5&&r2.ea<.006){const q=wrap(r2.q,ref);const d=q.reduce((s,v,i)=>s+Math.abs(v-ref[i])*(i<3?2:1),0);if(!best||d<best.d)best={q,d}}}
+   if(!best){IKF.n++;IKF.f[IKF.lab]=(IKF.f[IKF.lab]||0)+1;return wrap(r.q,ref)}return best.q};
+  const D2R=PI/180,dg=a=>a.map(v=>v*D2R);
+  const BXc=[0,1,2].map(c=>{const ms=MACH.filter(m=>m.cell===c);return ms.reduce((s,m)=>s+m.F[0]+m.out[0]*15,0)/ms.length});
+  /* chân đế cobot của đối tác dời theo */
+  TGL.ped.forEach(i=>{const x=nodeBB(i).c[0],c=PX.reduce((bi,v,k)=>Math.abs(v-x)<Math.abs(PX[bi]-x)?k:bi,0);A.node[i].position.x=BXc[c]-PX[c]});
+  const cellPlan=(c)=>{const Bb=[BXc[c],BY,BZ],BM=K.baseM(Bb);
+   const tgt=(Gc,X,n,s)=>K.flangeTarget(Bb,K.toolPose(Gc,X,n,s));
+   const lin=(P0,P1,X,n,s,ref,lb)=>{IKF.lab=c+":"+(lb||"lin");const L=Math.hypot(...add(P1,P0,-1)),N=Math.max(2,Math.ceil(L/12));const out=[];let r=ref;
+    for(let i=0;i<=N;i++){const P=add(P0,add(P1,P0,-1),i/N);r=ikNear(tgt(P,X,n,s),r);out.push(r)}return{path:out,L}};
+   const pose=(P,X,n,s,ref,lb)=>(IKF.lab=c+":"+(lb||"pose"),ikNear(tgt(P,X,n,s),ref));
+   const PL_={};
+   const st=STOP[c],yl=st.lane==="Q"?YQ:YP,bc=[st.x,yl,ZR];
+   const NPK=[0,.5,-.866];   /* tay gắp nghiêng 30° khi gắp phôi trên băng */
+   const ms=MACH.filter(m=>m.cell===c);
+   const TP=K.toolPose,last=p=>p.path[p.path.length-1],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+   const col=(T,j)=>[T[j],T[4+j],T[8+j]],mk=(X,Y,Z,O)=>[X[0],Y[0],Z[0],O[0],X[1],Y[1],Z[1],O[1],X[2],Y[2],Z[2],O[2],0,0,0,1];
+   const run=(Ts,ref,lb,L)=>{IKF.lab=c+":"+lb;const out=[];let r=ref;for(const T of Ts){r=ikNear(K.flangeTarget(Bb,T),r);out.push(r)}return{path:out,L}};
+   const cartT=(Ta,Tb,ref,lb)=>{const X=col(Ta,0),Ya=col(Ta,1),Yb=col(Tb,1),Oa=col(Ta,3),Ob=col(Tb,3),W=cr(X,Ya);
+    const ph=Math.atan2(dot(Yb,W),dot(Yb,Ya)),dO=Math.hypot(...add(Ob,Oa,-1)),N=Math.max(2,Math.ceil(dO/12),Math.ceil(Math.abs(ph)/.035)),Ts=[];
+    for(let i=0;i<=N;i++){const t=i/N,a=ph*t,Y=add(Ya.map(v=>v*Math.cos(a)),W,Math.sin(a)),Z=cr(X,Y);Ts.push(mk(X,Y,Z,add(Oa,add(Ob,Oa,-1),t)))}
+    return run(Ts,ref,lb,dO+Math.abs(ph)*220)};
+   const swapT=(Ta,ref,lb)=>{const X=col(Ta,0),Y0=col(Ta,1),Z0=col(Ta,2),O0=col(Ta,3),h=GZ-GY,C=add(O0,Z0,h),N=45,Ts=[];
+    for(let i=0;i<=N;i++){const a=-PI/2*i/N,Y=add(Y0.map(v=>v*Math.cos(a)),Z0,Math.sin(a)),Z=add(Z0.map(v=>v*Math.cos(a)),Y0,-Math.sin(a));Ts.push(mk(X,Y,Z,add(C,Z,-h)))}
+    return run(Ts,ref,lb,PI/2*200)};
+   const toolW=q=>K.mul(K.mul(BM,K.links(q)[6]),K.TM);
+   /* ---- chuyển động CHỈ J2-J3-J4: gốc tool đi trong mặt phẳng tay (vuông góc trục J2), giữ J2+J3+J4 = const ---- */
+   const planeH=q=>{const M=K.mul(BM,K.links(q)[2]),d=[M[0],M[4],M[8]],l=Math.hypot(d[0],d[1]);return[-d[1]/l,d[0]/l]};
+   const rzq=(q,h)=>{const M=toolW(q);return[(M[3]-Bb[0])*h[0]+(M[7]-Bb[1])*h[1],M[11]]};
+   const solve2=(q0,h,tg)=>{const q=q0.slice(),S3=q[1]+q[2]+q[3];let e=[0,0];
+    for(let it=0;it<40;it++){q[3]=S3-q[1]-q[2];const f=rzq(q,h);e=[tg[0]-f[0],tg[1]-f[1]];if(Math.hypot(e[0],e[1])<.05)break;
+     const J=[[0,0],[0,0]];for(let j=0;j<2;j++){const q2=q.slice();q2[1+j]+=1e-5;q2[3]=S3-q2[1]-q2[2];const f2=rzq(q2,h);J[0][j]=(f2[0]-f[0])/1e-5;J[1][j]=(f2[1]-f[1])/1e-5}
+     const det=J[0][0]*J[1][1]-J[0][1]*J[1][0];let d1=(e[0]*J[1][1]-e[1]*J[0][1])/det,d2=(J[0][0]*e[1]-J[1][0]*e[0])/det;const mx=Math.max(Math.abs(d1),Math.abs(d2));if(mx>.1){d1*=.1/mx;d2*=.1/mx}q[1]+=d1;q[2]+=d2}
+    q[3]=S3-q[1]-q[2];if(Math.hypot(e[0],e[1])>1){IKF.n++;IKF.f[IKF.lab]=(IKF.f[IKF.lab]||0)+1}return q};
+   /* lùi dR về phía trục J1 + nâng dZ (mm) */
+   const retreat=(q,dR,dZ,lb)=>{IKF.lab=c+":"+lb;const h=planeH(q),f0=rzq(q,h),sg=Math.sign(f0[0]),N=Math.max(10,Math.ceil(Math.hypot(dR,dZ)/12));const P=[q.slice()];let cq=q;
+    for(let i=1;i<=N;i++){const u=i/N;cq=solve2(cq,h,[f0[0]-sg*dR*u,f0[1]+dZ*u]);P.push(cq)}return{path:P,L:Math.hypot(dR,dZ)}};
+   const rev=p=>({path:p.path.slice().reverse(),L:p.L});
+   const RD=300,RZ=150;
+   ms.forEach(m=>{const F=m.F,out=m.out,n=m.n,ins=out.map(v=>-v),Pin=add(F,out,15),key=m.rowA?"A":"B",lb=s=>key+s;
+    const sd=a=>{const q=dg(a);if(!m.rowA)q[0]+=PI;return q};          /* máy hàng B = J1 + 180° */
+    const E=add(Pin,n,-80),P0=add(Pin,out,287),S2=add(Pin,out,260);
+    /* G1 vào kẹp phôi/SP trong collet */
+    const qE=pose(E,out,n,1,sd([28,-18,139,11,-71,111]),lb("qE"));
+    const inE=rev(retreat(qE,RD,RZ,lb("inE"))),ap1=lin(E,Pin,out,n,1,qE,lb("ap1"));
+    /* SP xong 2 đầu: G1 rút dọc trục -> quay tool quanh trục phôi (G2 vào trục) -> đút phôi mới -> lùi 80 -> ra (J2-J4) */
+    const pu=lin(Pin,P0,out,n,1,last(ap1),lb("pu")),sw=swapT(TP(P0,out,n,1),last(pu),lb("sw"));
+    const ldb=lin(P0,Pin,out,n,-1,last(sw),lb("ldb")),bk2=lin(Pin,E,out,n,-1,last(ldb),lb("bk2")),ex2=retreat(last(bk2),RD,RZ,lb("ex2"));
+    /* máy trống (phôi đầu tiên): G2 vào thẳng trước trục collet (J2-J4), đút dọc trục */
+    const qP=pose(P0,out,n,-1,sd([-19,20,73,134,-103,103]),lb("qP"));
+    const inP=rev(retreat(qP,RD,RZ,lb("inP"))),ld=lin(P0,Pin,out,n,-1,qP,lb("ld")),bk1=lin(Pin,E,out,n,-1,last(ld),lb("bk1")),ex1=retreat(last(bk1),RD,RZ,lb("ex1"));
+    /* lật: G1 rút dọc trục 260 -> CHỈ J6 quay 180° -> đưa phôi về trục (xoay quanh trục phôi) -> đút đầu đã tiện vào -> lùi 80 -> ra (J2-J4) */
+    const fp=lin(Pin,S2,out,n,1,last(ap1),lb("fp"));const qJ=last(fp).slice();qJ[5]+=qJ[5]>0?-PI:PI;
+    const rq=cartT(toolW(qJ),TP(S2,ins,n,1),qJ,lb("rq")),fl=lin(S2,Pin,ins,n,1,last(rq),lb("fl")),bk3=lin(Pin,E,ins,n,1,last(fl),lb("bk3")),ex3=retreat(last(bk3),RD,RZ,lb("ex3"));
+    /* gắp phôi thô trên băng (G2, trục tool X = out của máy đích) */
+    const g=add(bc,out,88.5),K0=add(g,NPK,-220);
+    const pk0=pose(K0,out,NPK,-1,inP.path[0],lb("pk0")),pk=lin(K0,g,out,NPK,-1,pk0,lb("pk")),pku=lin(g,K0,out,NPK,-1,last(pk),lb("pku"));
+    PL_[key]={m,inE,ap1,pu,sw,ldb,bk2,ex2,inP,ld,bk1,ex1,fp,qJ,rq,fl,bk3,ex3,pk0,pk,pku}});
+   /* máng SP của cụm (G1, trục X = +x), thả từ trên xuống */
+   const cl=CL.find(o=>o.cell===c);const pc=[cl.xc,2310,-160],gcp=add(pc,[1,0,0],-41.5),C0=add(gcp,[0,0,220]);
+   const ref=PL_.A?PL_.A.inE.path[0]:PL_.B.inE.path[0];
+   const ch0=pose(C0,[1,0,0],[0,0,-1],1,ref,"ch0"),ch1=lin(C0,gcp,[1,0,0],[0,0,-1],1,ch0,"ch1"),ch2=lin(gcp,C0,[1,0,0],[0,0,-1],1,ch1.path[ch1.path.length-1],"ch2");
+   PL_.chute={ch0,ch1,ch2,cl};PL_.qh0=PL_.B?PL_.B.inP.path[0]:PL_.A.inP.path[0];return PL_};
+  /* ================= cobot 1 (cell 0): EC66 + tay kẹp 2 xylanh MHZ2 lệch 90° (lấy từ "CỤM COBOT.html") =================
+     Quỹ đạo tính sẵn offline (ec/plan0.js, đã kiểm tra va chạm) -> chỉ phát lại theo khớp.
+     Phôi luôn nằm ngang: mọi tư thế thuộc họ "trục J5 thẳng đứng" (J4 = -J2-J3). Lật phôi = quay J5 180°. */

@@ -1,0 +1,57 @@
+<body>
+<div id="c3d"></div>
+<div id="ui">
+  <header id="hdr">
+    <div class="brand"><div id="title"></div><div id="subtitle"></div></div>
+    <div class="ctrls">
+      <div class="seg" id="langseg"></div>
+      <div class="seg" id="sizeseg"><button id="btnSmaller" title="−">A−</button><button id="btnBigger" title="+">A+</button></div>
+      <label><input type="checkbox" id="chkAuto"><span data-t="ui.autoplay"></span></label>
+      <label><input type="checkbox" id="chkRot"><span data-t="ui.autorotate"></span></label>
+      <label style="display:none"><input type="checkbox" id="chkFlows" checked><span data-t="ui.flows"></span><kbd>F</kbd></label>
+      <button id="btnReset"><span data-t="ui.reset"></span></button>
+      <button id="btnPlan"><span data-t="ui.plan"></span><kbd>T</kbd></button>
+      <button id="btnShot" title="PNG"><span data-t="ui.shot"></span><kbd>S</kbd></button>
+      <button id="btnRec"><span data-t="ui.rec"></span><kbd>V</kbd></button>
+      <div class="seg simhdr"><button id="btnRun"></button><span id="speedBtns" class="seg"></span></div>
+      <button id="btnDisp"><span data-t="ui.disp"></span></button>
+      <button id="btnTheme" title="light / dark"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+      <button id="btnHelp">?</button>
+    </div>
+  </header>
+  <div id="spec"></div>
+  <aside id="panel">
+    <div class="stepno" id="stepNo"></div>
+    <h2 id="stepTitle"></h2>
+    <ul id="stepLines"></ul>
+    <div id="stats"></div>
+    <nav><button id="btnPrev"></button><div id="dots"></div><button id="btnNext"></button></nav>
+    <div class="hint" id="hint"></div>
+  </aside>
+  <div id="legend"></div>
+  <div id="card"><button class="x" id="cardX">×</button><h3></h3><div class="body"></div></div>
+  <button id="tourchip"><i></i><span></span></button>
+  <div id="disp"><div class="row"><b data-t="disp.sharp"></b><button data-q="1" data-t="disp.q1"></button><button data-q="1.5" data-t="disp.q15"></button><button data-q="2" data-t="disp.q2"></button></div>
+    <div class="row"><b data-t="disp.bright"></b><input id="rngBright" type="range" min="30" max="200" step="5" value="100"><b id="valBright">100%</b></div></div>
+  <button id="btnPanels"></button>
+  <div id="toast"></div>
+  <aside id="sim" style="display:none">
+    <h4 data-t="sim.title"></h4>
+    <div class="ctrow"><b data-t="sim.lathe"></b><span><span class="v" id="ctLathe"></span> <span class="u" data-t="sim.unit"></span></span></div>
+    <div class="ctrow nd"><b data-t="sim.grind"></b><span class="v" data-t="sim.nodata"></span></div>
+    <div class="ctrow nd"><b data-t="sim.wash"></b><span class="v" data-t="sim.nodata"></span></div>
+    <div class="ctrow bn"><b><span data-t="sim.bneck"></span>: <span data-t="sim.lathe"></span></b><span><span class="v" id="ctBn"></span> <span class="u" data-t="sim.unit"></span></span></div>
+    <small data-t="sim.bnote"></small>
+    <div class="simrow"><button id="btnRun"></button><span data-t="sim.speed"></span><span id="speedBtns" class="simrow" style="margin:0"></span></div>
+    <div class="bar"><i id="simBar"></i></div>
+    <small><span data-t="sim.cycle"></span>: <span id="simT"></span></small>
+    <div id="simNow"></div>
+    <small data-t="sim.hint"></small>
+  </aside>
+  <div id="ctx"><h5></h5><label><span data-t="ctx.color"></span><input type="color" id="ctxColor" value="#0ba8a5"></label>
+    <div class="g"><button id="ctxHide" data-t="ctx.hide"></button><button id="ctxShow" data-t="ctx.show"></button><button id="ctxMove" data-t="ctx.move"></button><button id="ctxDone" data-t="ctx.done"></button>
+    <button id="ctxRotL" data-t="ctx.rotL"></button><button id="ctxRotR" data-t="ctx.rotR"></button><button id="ctxMirX" data-t="ctx.mirX"></button><button id="ctxMirZ" data-t="ctx.mirZ"></button></div></div>
+  <div id="rec">● REC</div>
+  <div id="help"><div class="box"><h2 data-t="ui.helpTitle"></h2><table id="helpTable"></table></div></div>
+</div>
+<div id="nowebgl">WebGL を有効にしたブラウザ（Edge / Chrome の最新版）で開いてください。<br>Vui lòng mở bằng trình duyệt hỗ trợ WebGL (Edge / Chrome mới nhất).</div>

@@ -1,2 +1,3 @@
 *.blob
+!src/line34/*.blob
 __pycache__/
