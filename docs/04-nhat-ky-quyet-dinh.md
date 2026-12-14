@@ -4,6 +4,7 @@ Ghi mọi quyết định có ảnh hưởng đến phạm vi, thông số hoặ
 
 | Ngày | Quyết định | Lý do | Người chốt |
 |---|---|---|---|
+| 14/12/2026 | (1) Bản mới nhất = file khách "Line 3,4 FP.html" (gantry + 3 cobot Line 4). (2) Phạm vi cập nhật chính = khu vực Line 4 như ảnh (gantry cấp phôi, 3 cặp tiện, 3 cobot, băng tải/cụm vệ sinh phía phải). (3) Được dùng lại toàn bộ dữ liệu/mô hình trong file khách; nguyên lý hoạt động phải kiểm kỹ và có thể thay đổi liên tục. (4) **Chu trình mô phỏng theo 55,1 s**; bảng CT cập nhật liên tục. (5) Cứ đẩy dữ liệu lên GitHub (kể cả blob); chuyển private sau khi hoàn thành dự án | Trả lời Q23–Q25, Q16, 53,1 vs 55,1 | Chủ dự án |
 | 14/12/2026 | Nhận file tham khảo khách "Line 3,4 FP.html" (phương án mới nhất, yêu cầu gửi lại giải pháp dạng chuyển động). Phân tích ở docs/06; không commit file gốc (repo public). Chưa đổi phạm vi cho đến khi trả lời Q23–Q27 | Yêu cầu của chủ dự án | Chờ chủ dự án chọn |
 | 07/12/2026 | Kiểm tra lại CT với E6/E16 (Excel) tự do: chu kỳ nhỏ nhất vẫn **55,1 s** (vòng máy 6,0 + 10,5 + 38,6); đề xuất E6 = 3,0 s, E16 = 17,9 s (tính lại bằng Excel đã kiểm chứng). Muốn 53,1 s phải cắt 2,0 s mỗi vòng máy (docs/05 mục 8) | Chủ dự án yêu cầu kiểm tra | Chờ chủ dự án chọn |
 | 07/12/2026 | Phạm vi sản phẩm: chỉ file HTML mô phỏng Line 4 theo phương án tự động mới; bỏ phần khả thi bằng phần mềm robot, chỉ kiểm tầm với/giới hạn khớp bằng script | Q6 | Chủ dự án |

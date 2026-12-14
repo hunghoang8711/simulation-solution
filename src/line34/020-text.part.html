@@ -1,0 +1,45 @@
+const B=CE.B,GY=134.35,GZ=164.35,PR=13,JW=30,PITCH_M=2570;
+const AXq=[[[0,1,0],[0,0,0]],[[1,0,0],[0,162,0]],[[1,0,0],[0,589,0]],[[1,0,0],[0,980,0]],[[0,1,0],[-147,980,0]],[[1,0,0],[0,1076,0]]];
+const mul=(a,b)=>{const o=new Array(16).fill(0);for(let r=0;r<4;r++)for(let c=0;c<4;c++){let s=0;for(let k=0;k<4;k++)s+=a[r*4+k]*b[k*4+c];o[r*4+c]=s}return o};
+const rotAbout=(ax,p,q)=>{const[x,y,z]=ax,c=Math.cos(q),s=Math.sin(q),t=1-c;const R=[t*x*x+c,t*x*y-s*z,t*x*z+s*y,t*x*y+s*z,t*y*y+c,t*y*z-s*x,t*x*z-s*y,t*y*z+s*x,t*z*z+c];
+ return[R[0],R[1],R[2],p[0]-(R[0]*p[0]+R[1]*p[1]+R[2]*p[2]),R[3],R[4],R[5],p[1]-(R[3]*p[0]+R[4]*p[1]+R[5]*p[2]),R[6],R[7],R[8],p[2]-(R[6]*p[0]+R[7]*p[1]+R[8]*p[2]),0,0,0,1]};
+const links=q=>{const out=[[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]];let M=out[0];for(let i=0;i<6;i++){M=mul(M,rotAbout(AXq[i][0],AXq[i][1],q[i]));out.push(M)}return out};
+const ss=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+const MS=(c,r,m)=>new w.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const OLD=FL[IDX].L.G.getObjectByName("OLD4"),mach=n=>OLD.children.find(c=>c.userData.gid===n);
+const editGeo=(o,fn)=>{let P=o.geometry&&o.geometry.attributes.position;if(!P)return;f.updateMatrixWorld(!0);let cl=!1;const inv=o.matrixWorld.clone().invert(),v=new w.Vector3;
+ for(let i=0;i<P.count;i++){v.set(P.getX(i),P.getY(i),P.getZ(i)).applyMatrix4(o.matrixWorld);FG.worldToLocal(v);if(!fn(v))continue;
+  if(!cl){o.geometry=o.geometry.clone();P=o.geometry.attributes.position;cl=!0}FG.localToWorld(v);v.applyMatrix4(inv);P.setXYZ(i,v.x,v.y,v.z)}
+ if(cl){P.needsUpdate=!0;o.geometry.computeBoundingBox();o.geometry.computeBoundingSphere()}};
+const dropPrims=(o,cond)=>{const g=o.geometry;if(!g||!g.attributes.position)return;f.updateMatrixWorld(!0);const n=o.isLineSegments?2:3,P=g.attributes.position,I=g.index,v=new w.Vector3,c=new w.Vector3;
+ const cnt=I?I.count:P.count;let g2=null;for(let k=0;k+n<=cnt;k+=n){c.set(0,0,0);for(let j=0;j<n;j++){const id=I?I.getX(k+j):k+j;v.set(P.getX(id),P.getY(id),P.getZ(id)).applyMatrix4(o.matrixWorld);FG.worldToLocal(v);c.add(v)}c.multiplyScalar(1/n);
+  if(!cond(c))continue;if(!g2){g2=g.clone();o.geometry=g2}const P2=g2.attributes.position,I2=g2.index;
+  if(I2){const a=I2.getX(k);for(let j=1;j<n;j++)I2.setX(k+j,a);I2.needsUpdate=!0}else{const a=k;for(let j=1;j<n;j++)P2.setXYZ(k+j,P2.getX(a),P2.getY(a),P2.getZ(a));P2.needsUpdate=!0}}
+ if(g2){g2.computeBoundingBox();g2.computeBoundingSphere()}};
+const DSTROKE=452;
+/* ---- (A) bố trí lại 3 cặp máy: toạ độ cục bộ cặp 1 = toạ độ f trừ dx ---- */
+for(let k=0;k<3;k++){const dx=PITCH_M*k,Mo=[mach("M"+(2*k+1)),mach("M"+(2*k+2))];
+ const Dr=[Mo[0].getObjectByName("DOOR"+(2*k+1)),Mo[1].getObjectByName("DOOR"+(2*k+2))],Cr=[Mo[0].getObjectByName("CHUCK"+(2*k+1)),Mo[1].getObjectByName("CHUCK"+(2*k+2))];
+ Dr[0].position.x=0;Dr[1].position.x=0;
+ /* (1) máy bên trái (M2/M4/M6) dịch -443 mm theo x; băng tải phoi + xe phoi chung lưới dịch theo (phần của máy đó) */
+ Mo[1].position.x+=CE.M2DX;
+ for(const gid of["chip","cart"]){const g=mach(gid);if(g)g.traverse(o=>{if(o.geometry)editGeo(o,v=>{if(v.z<-300&&v.x<-5000+dx&&v.x>-7300+dx){v.x+=CE.M2DX;return!0}return!1})})}
+ /* (3) nới khoang gia công về phía vách trái: mặt trong vách + mép trái cửa sổ/cánh cửa dịch 110 mm, mặt ngoài vỏ dịch 52 mm; hành trình cửa 452 mm */
+ {const COLS=new Set([0x0ba8a5,0x6f777e,0x099c99,0x3a4047,0x1d2329,0x1c1f22]),DXI=110,DXO=52;
+  [[Mo[0],1,Dr[0],Cr[0]],[Mo[1],-1,Dr[1],Cr[1]]].forEach(([M,sg,Dd,Cc])=>{M.traverse(o=>{if(!o.geometry||!o.material||!o.material.color)return;
+   let inD=!1;for(let p=o;p&&p!==M;p=p.parent){if(p===Cc)return;if(p===Dd)inD=!0}
+   if(!inD&&!COLS.has(o.material.color.getHex()))return;
+   editGeo(o,v=>{const xm=(sg>0?v.x-dx:2*B[0]-(v.x-dx)),zm=sg>0?v.z:2*B[2]-v.z;
+    if(inD){if(xm>-6731&&xm<-6727){v.x-=sg*DXI;return!0}return!1}
+    if(!(v.y>=700&&v.y<=1735&&zm>=530&&zm<=1600))return!1;
+    if(xm>-6747&&xm<-6717){v.x-=sg*DXI;return!0}
+    if((xm>-6827&&xm<-6821)||(xm>-6789&&xm<-6785)){v.x-=sg*DXO;return!0}return!1})})})}
+ /* (4) khối đài dao thật cắt bỏ (thay bằng đài dao dựng bên dưới) */
+ [[Mo[0],1],[Mo[1],-1]].forEach(([M,sg])=>M.children.forEach(o=>{if(o.isMesh&&o.material.color&&o.material.color.getHex()===0x7e868e&&o.geometry.attributes.position.count===1296)
+  dropPrims(o,c=>(sg>0?c.x-dx:2*B[0]-(c.x-dx))<-6420)}));
+ /* trạng thái tĩnh: cửa M(2k+1) MỞ, cửa M(2k+2) đóng */
+ if(IDX===1){Dr[0].position.x=0;Dr[1].position.x=DSTROKE}else{Dr[0].position.x=-DSTROKE;Dr[1].position.x=0}Cr[0].rotation.x=0;Cr[1].rotation.x=0}
+/* (2) giá/bàn kiểm tra dưỡng của cả 3 cặp: người vận hành không còn */
+{const tb=mach("table");if(tb)tb.visible=!1}
+
+const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};

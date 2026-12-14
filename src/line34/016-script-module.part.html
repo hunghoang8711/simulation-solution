@@ -1,0 +1,244 @@
+<script type="module">
+await new Promise(r => window.__lib ? r() : addEventListener("three-ready", r, { once: true }));
+const __lib = window.__lib;
+
+const THREE = __lib.THREE;
+const { OrbitControls } = __lib.A0;
+const { CSS2DRenderer, CSS2DObject } = __lib.A5;
+const { GLTFLoader } = __lib.A4;
+const { MeshoptDecoder } = __lib.A3;
+const { clone } = __lib.A7;
+const { mergeGeometries } = __lib.A6;
+const { TransformControls } = __lib.A1;
+const { RoundedBoxGeometry } = __lib.A2;
+const MODS = { 'three': THREE, 'three/addons/loaders/GLTFLoader.js': { GLTFLoader }, 'three/addons/libs/meshopt_decoder.module.js': { MeshoptDecoder }, 'three/addons/utils/SkeletonUtils.js': { clone }, 'three/addons/utils/BufferGeometryUtils.js': { mergeGeometries }, 'three/addons/controls/TransformControls.js': { TransformControls }, 'three/addons/geometries/RoundedBoxGeometry.js': { RoundedBoxGeometry } };
+const require = n => MODS[n];
+
+/* ====================================================================
+   TOOLKIT — small helpers shared by every model. Edit freely, but the
+   capture / i18n / step functions are what the house checklist relies on.
+   ==================================================================== */
+const I18N = JSON.parse(document.getElementById('i18n').textContent);
+const LANGS = ['ja', 'vi', 'en'];
+let lang = LANGS.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';   // the file opens in English; JA / VI are one click away
+const t = (k, l = lang) => (I18N[l] && I18N[l][k]) ?? (I18N.en && I18N.en[k]) ?? k;
+const $ = id => document.getElementById(id);
+
+/* house number format: 1,234 · 1,234.50 · 97.3% */
+const fmt = (n, dec) => { if (n == null || Number.isNaN(+n)) return '–'; n = +n; const whole = Math.abs(n - Math.round(n)) < 1e-9; const d = dec ?? (whole ? 0 : 2); return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+const fmtPct = p => (+p).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+const isDark = () => document.documentElement.dataset.theme !== 'light';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* fonts per language — JA: Meiryo UI · VI / EN: Arial. A Japanese font draws Vietnamese tone marks badly, so any element whose
+   own text has Vietnamese letters gets .vi-text (Arial stack) automatically, on every DOM change; fontFor() is the same rule
+   for canvas text (sprites, PNG overlays): ctx.font = `700 ${px}px ${fontFor(text)}` */
+const VI_RE = /[ăâđêôơưĂÂĐÊÔƠƯ\u1EA0-\u1EF9\u0300-\u0303\u0309\u0323]/;
+const fontFor = (text = '') => css(lang === 'ja' && !VI_RE.test(text) ? '--font-ja' : '--font-vi');
+function fixViFont(root = document.body) {
+  const els = [root, ...root.querySelectorAll('*')];
+  for (const el of els) {
+    if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+    let own = ''; for (const n of el.childNodes) if (n.nodeType === 3) own += n.nodeValue;
+    el.classList.toggle('vi-text', VI_RE.test(own));
+  }
+}
+let fixQueued = false;
+new MutationObserver(() => { if (fixQueued) return; fixQueued = true; requestAnimationFrame(() => { fixQueued = false; fixViFont(); }); })
+  .observe(document.body, { childList: true, subtree: true, characterData: true });
+
+/* text size for the room: html font-size = 16px × --ui; A−/A+, − / + keys, or ?ui=1.2 in the URL. Remembered per browser. */
+let uiScale = 1;
+function setUiScale(v) {
+  uiScale = Math.round(Math.min(1.8, Math.max(0.7, v)) * 100) / 100;
+  document.documentElement.style.setProperty('--ui', uiScale);
+  try { localStorage.setItem('ui-scale', uiScale); } catch (e) {}
+}
+{ const q = parseFloat(new URLSearchParams(location.search).get('ui')); let saved = NaN; try { saved = parseFloat(localStorage.getItem('ui-scale')); } catch (e) {}
+  if (q > 0) setUiScale(q); else if (saved > 0) setUiScale(saved); }
+
+/* renderer + CSS2D labels */
+const container = $('c3d');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+container.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer(); labelRenderer.setSize(innerWidth, innerHeight);
+Object.assign(labelRenderer.domElement.style, { position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }); container.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotateSpeed = 0.5;
+
+/** label(text, cls, [x,y,z], parent) → { el, obj }. cls: zone | zone big | badge | tag | dim | part | num */
+const labels = [];
+function label(text, cls, pos, parent = scene, color) {
+  const el = document.createElement('div'); el.className = 'lbl ' + (cls || ''); el.textContent = text;
+  if (color) el.style.setProperty('--c', typeof color === 'number' ? '#' + color.toString(16).padStart(6, '0') : color);
+  const obj = new CSS2DObject(el); obj.position.set(...pos); parent.add(obj);
+  const rec = { el, obj, text, cls, color }; labels.push(rec); return rec;
+}
+/** retext labels on language switch: give each label a key with label(...).key = 'labels.cast' and set el.textContent = t(key) in onLang */
+
+/** nudge overlapping labels upward (margin-top) so pills never sit on each other; runs 4×/s and after steps. Set AUTO_DEOVERLAP = false to manage positions by hand. */
+let AUTO_DEOVERLAP = true, lastDeo = 0;
+function deoverlapLabels() {
+  const els = labels.filter(r => r.obj.visible && r.el.isConnected && !r.el.classList.contains('num') && !r.el.classList.contains('dimmed') && getComputedStyle(r.el).opacity !== '0').map(r => r.el);
+  els.forEach(el => { el.style.marginTop = ''; });
+  for (let pass = 0; pass < 3; pass++) {
+    const rects = els.map(el => el.getBoundingClientRect()); let moved = false;
+    for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+      const a = rects[i], b = rects[j]; if (!(a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2)) continue;
+      const up = a.top <= b.top ? i : j, overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) + 4;
+      const el = els[up]; el.style.marginTop = ((parseFloat(el.style.marginTop) || parseFloat(getComputedStyle(el).marginTop) || 0) - overlap) + 'px'; rects[up] = el.getBoundingClientRect(); moved = true;
+    }
+    if (!moved) break;
+  }
+}
+
+/* camera */
+let camTween = null;
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function flyTo(view, dur = 1.1) { camTween = { from: { pos: camera.position.clone(), tgt: controls.target.clone() }, to: { pos: new THREE.Vector3(...view.pos), tgt: new THREE.Vector3(...view.tgt) }, t0: performance.now(), dur: dur * 1000 }; }
+function setView(view) { camTween = null; camera.position.set(...view.pos); controls.target.set(...view.tgt); controls.update(); }
+/** true plan view, north (−Z) up: camera straight above the HOME target */
+function planView(height) { const t = HOME.tgt; return { pos: [t[0], height ?? Math.hypot(HOME.pos[0] - t[0], HOME.pos[1] - t[1], HOME.pos[2] - t[2]), t[2] + 0.01], tgt: [...t] }; }
+
+/* tweens: tween(from, to, seconds, fn) */
+const tweens = [];
+function tween(from, to, dur, fn, done) { tweens.push({ from, to, dur, fn, done, t0: performance.now() }); }   // wall-clock, so slow machines still finish on time
+
+/* steps: STEPS = [{ title:'step.1.t', lines:['step.1.a',…], stats:[{l:'stat.x', v:1000000, u:'unit.sets', d?:2} | {l, s:'text.key'}], view:{pos,tgt}, enter(i){…} }]  (d = fixed decimals, e.g. 1.00 MPa) */
+let stepIdx = -1;
+function goStep(i) {
+  if (!STEPS.length) return;
+  stepIdx = (i + STEPS.length) % STEPS.length; const s = STEPS[stepIdx];
+  if (s.view) flyTo(s.view, s.dur ?? 1.2);
+  if (s.enter) s.enter(stepIdx);
+  renderStep();
+}
+function renderStep() {
+  const s = STEPS[stepIdx]; if (!s) { $('panel').style.display = 'none'; return; }
+  const p = $('panel'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+  $('stepNo').textContent = `${t('ui.step')} ${stepIdx + 1} / ${STEPS.length}`;
+  $('stepTitle').textContent = t(s.title);
+  $('stepLines').innerHTML = (s.lines || []).map(k => `<li>${t(k)}</li>`).join('');
+  $('stats').innerHTML = (s.stats || []).map(x => `<div class="stat"><div class="stat-l">${t(x.l)}</div><div class="stat-v${x.s ? ' text' : ''}" ${x.s ? '' : `data-v="${x.v}" data-d="${x.d ?? ''}"`}>${x.s ? t(x.s) : fmt(x.v, x.d)}</div>${x.u ? `<div class="stat-u">${t(x.u)}</div>` : ''}</div>`).join('');
+  $('stats').querySelectorAll('[data-v]').forEach(el => { const v = +el.dataset.v, d = el.dataset.d === '' ? undefined : +el.dataset.d; if (Math.abs(v) >= 10) tween(0, v, 0.8, k => { el.textContent = fmt(d === undefined ? Math.round(k) : k, d); }); });   // count-up
+  $('dots').innerHTML = STEPS.map((_, j) => `<button class="dot${j === stepIdx ? ' on' : ''}" data-i="${j}"></button>`).join('');
+  $('dots').querySelectorAll('.dot').forEach(b => b.onclick = () => goStep(+b.dataset.i));
+}
+function legend(rows, titleKey) { // rows: [{color:'#hex', key:'legend.x', dash?:true}]
+  $('legend').innerHTML = (titleKey ? `<div class="lg-title">${t(titleKey)}</div>` : '') + rows.map(r => `<div class="lg-row"><span class="sw${r.dash ? ' dash' : ''}" style="background:${r.color};color:${r.color}"></span><span>${t(r.key)}</span></div>`).join('');
+}
+function spec(rows, titleKey) { // rows: [[ 'spec.stroke', '60 mm' ], …]  — key/value pairs; values may be fmt()'d numbers
+  const el = $('spec'); if (!rows || !rows.length) { el.style.display = 'none'; return; }
+  el.innerHTML = (titleKey ? `<h3>${t(titleKey)}</h3>` : '') + '<table>' + rows.map(r => `<tr><td>${t(r[0])}</td><td>${r[1]}</td></tr>`).join('') + '</table>'; el.style.display = 'block';
+}
+function card(titleKey, bodyHtmlKey) { const c = $('card'); c.querySelector('h3').textContent = t(titleKey); c.querySelector('.body').innerHTML = t(bodyHtmlKey); c.style.display = 'block'; }
+
+/* capture: WebGL at `scale` × screen size + CSS2D labels drawn on top (so PNG/video keep their labels) */
+function drawLabelsOnto(ctx, scale) {
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight; const v = new THREE.Vector3();
+  const ordered = labels.map(r => { r.obj.getWorldPosition(v).project(camera); return { r, z: v.z }; }).sort((a, b) => b.z - a.z);   // far → near, so nearer labels overlay
+  for (const { r } of ordered) {
+    if (!r.obj.visible || r.el.style.display === 'none') continue; let o = r.obj; let vis = true; while (o) { if (o.visible === false) { vis = false; break; } o = o.parent; } if (!vis) continue;
+    const cs = getComputedStyle(r.el); if (cs.opacity === '0' || cs.display === 'none') continue;
+    r.obj.getWorldPosition(v).project(camera); if (v.z > 1) continue;
+    const rect = r.el.getBoundingClientRect(); const cx = (v.x + 1) / 2 * w, cy = (-v.y + 1) / 2 * h;
+    const mt = parseFloat(cs.marginTop) || 0;
+    const x = (cx - rect.width / 2) * scale, y = (cy - rect.height / 2 + mt) * scale, bw = rect.width * scale, bh = rect.height * scale;
+    const rad = Math.min((parseFloat(cs.borderTopLeftRadius) || 0) * scale, bh / 2, bw / 2);
+    ctx.save(); ctx.globalAlpha = parseFloat(cs.opacity) || 1;
+    if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') { ctx.fillStyle = cs.backgroundColor; rr(ctx, x, y, bw, bh, rad); ctx.fill(); }
+    const bl = parseFloat(cs.borderLeftWidth) || 0; if (bl > 0.5) { ctx.fillStyle = cs.borderLeftColor; ctx.fillRect(x, y + (rad ? 1 : 0), bl * scale, bh - (rad ? 2 : 0)); }
+    const pl = parseFloat(cs.paddingLeft) || 0; ctx.fillStyle = cs.color; ctx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * scale}px ${cs.fontFamily}`; ctx.textBaseline = 'middle';
+    const lines = r.el.innerText.split('\n'); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
+    const center = cs.textAlign === 'center' || cs.display === 'flex';
+    lines.forEach((ln, i) => { const ty = y + bh / 2 + (i - (lines.length - 1) / 2) * lh * scale; if (center) { ctx.textAlign = 'center'; ctx.fillText(ln, x + bw / 2, ty); } else { ctx.textAlign = 'left'; ctx.fillText(ln, x + (pl + bl) * scale, ty); } });
+    ctx.restore();
+  }
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+async function capturePNG(name = 'view', scale = 3, transparent = true) {
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight, dpr = renderer.getPixelRatio();
+  const bg = scene.background, grid = scene.getObjectByName('grid'); const gv = grid ? grid.visible : true;
+  if (transparent) { scene.background = null; if (grid) grid.visible = false; }
+  renderer.setPixelRatio(1); renderer.setSize(w * scale, h * scale, false); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.render(scene, camera);
+  const out = document.createElement('canvas'); out.width = w * scale; out.height = h * scale; const ctx = out.getContext('2d');
+  ctx.drawImage(renderer.domElement, 0, 0); drawLabelsOnto(ctx, scale);
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); scene.background = bg; if (grid) grid.visible = gv;
+  download(out.toDataURL('image/png'), `${fileBase()}_${name}.png`);
+}
+let recorder = null;
+function toggleRecord(seconds = 8) {
+  if (recorder) { recorder.stop(); return; }
+  const stream = renderer.domElement.captureStream(30);
+  const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+  recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000 }); const chunks = [];
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = () => { download(URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })), `${fileBase()}.webm`); recorder = null; $('rec').style.display = 'none'; applyLang(lang); };
+  recorder.start(); $('rec').style.display = 'block'; applyLang(lang); setTimeout(() => recorder && recorder.stop(), seconds * 1000);
+}
+const fileBase = () => (t('meta.title', 'en') || 'model').replace(/[^\w\-]+/g, '_').slice(0, 40);
+function download(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
+
+/* language + theme + UI wiring */
+function applyLang(l) {
+  lang = l; document.documentElement.lang = l; document.title = t('meta.title');
+  $('title').textContent = t('meta.title'); $('subtitle').textContent = t('meta.subtitle'); $('hint').textContent = t('ui.hint');
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  $('btnRec').querySelector('span').textContent = t(recorder ? 'ui.recStop' : 'ui.rec');
+  $('btnPrev').textContent = t('ui.prev'); $('btnNext').textContent = t('ui.next');
+  document.querySelectorAll('#langseg button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+  labels.forEach(r => { if (r.key) r.el.textContent = t(r.key); });
+  $('helpTable').innerHTML = [['← → / Space', t('ui.step')], ['Drag / Wheel / Right-drag', t('ui.hint')], ['S', t('ui.shot')], ['V', t('ui.rec')], ['R', t('ui.autorotate')], ['T', t('ui.plan')], ['F', t('ui.flows')], ['0', t('ui.reset')], ['− / +', t('ui.textSize')]].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  if (stepIdx >= 0) renderStep(); if (typeof drawTourChip === 'function' && $('tourchip')) drawTourChip(); if (typeof onLang === 'function') onLang(l);
+  fixViFont();
+}
+function setTheme(th) { document.documentElement.dataset.theme = th; scene.background = new THREE.Color(css('--bg')); if (scene.fog) scene.fog.color.set(css('--bg')); if (typeof onTheme === 'function') onTheme(th); }
+LANGS.forEach(l => { const b = document.createElement('button'); b.textContent = l.toUpperCase(); b.dataset.lang = l; b.onclick = () => applyLang(l); $('langseg').appendChild(b); });
+$('btnTheme').onclick = () => setTheme(isDark() ? 'light' : 'dark');
+$('btnSmaller').onclick = () => setUiScale(uiScale - 0.1); $('btnBigger').onclick = () => setUiScale(uiScale + 0.1);
+$('btnHelp').onclick = () => $('help').style.display = 'flex'; $('help').onclick = () => $('help').style.display = 'none';
+$('chkRot').onchange = e => controls.autoRotate = e.target.checked;
+/* auto tour (from teardown): each step holds for camera flight + reading time of ITS card in the current language
+   (1 s + 0.25 s/word EN · 0.22 s/word VI · 0.12 s/character JA beyond the first 3, min 3 s, ≤ 15 s). Any click, drag, wheel or key
+   hands control to the presenter; after TOUR_IDLE s without input the tour resumes by itself. Off on open (house default);
+   ?tour in the URL opens with it on (lobby screen, file sent to the TGĐ / HQ). */
+const TOUR_IDLE = 25; let tourOn = false, tourHeld = false, tourTimer = null, lastInput = 0;
+function readSecs(s) {
+  const txt = [t(s.title), ...(s.lines || []).map(k => t(k)), ...(s.stats || []).map(x => t(x.l))].join(' ').replace(/<[^>]+>/g, ' ');
+  const n = lang === 'ja' ? (txt.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length + (txt.match(/[A-Za-z0-9]+/g) || []).length : (txt.match(/\S+/g) || []).length;
+  return Math.max(3, 1 + (lang === 'ja' ? 0.12 : lang === 'vi' ? 0.22 : 0.25) * Math.max(0, n - 3));
+}
+function stepHold(i) { const s = STEPS[i]; return s ? Math.min(15, (s.dur ?? 1.2) + (s.hold ?? readSecs(s))) : 6; }
+function tourNext() { clearTimeout(tourTimer); if (!tourOn || tourHeld || !STEPS.length) return; tourTimer = setTimeout(() => { goStep(stepIdx + 1); tourNext(); }, stepHold(stepIdx) * 1000); }
+function setTour(on) { tourOn = on; tourHeld = false; $('chkAuto').checked = on; clearTimeout(tourTimer); if (on) tourNext(); drawTourChip(); }
+function drawTourChip() { const c = $('tourchip'); c.classList.toggle('show', tourOn); c.classList.toggle('on', tourOn && !tourHeld); c.querySelector('span').textContent = t(tourHeld ? 'ui.tourResume' : 'ui.tourOn'); }
+function takeOver(e) { lastInput = performance.now(); if (!tourOn || tourHeld || (e && e.target && e.target.closest && e.target.closest('#tourchip,#hdr label'))) return; tourHeld = true; clearTimeout(tourTimer); drawTourChip(); }
+['pointerdown', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, takeOver, { capture: true, passive: true }));
+setInterval(() => { if (tourOn && tourHeld && performance.now() - lastInput > TOUR_IDLE * 1000) { tourHeld = false; drawTourChip(); goStep(stepIdx + 1); tourNext(); } }, 1000);
+$('tourchip').onclick = () => { if (tourHeld) { tourHeld = false; drawTourChip(); tourNext(); } else takeOver(); };
+$('chkAuto').onchange = e => setTour(e.target.checked);
+$('btnReset').onclick = () => { if (STEPS.length) goStep(0); else flyTo(HOME); };
+$('btnPlan').onclick = () => flyTo(planView());
+let flowsOn = true; $('chkFlows').onchange = e => { flowsOn = e.target.checked; if (typeof onFlows === 'function') onFlows(flowsOn); };
+$('btnShot').onclick = () => capturePNG(); $('btnRec').onclick = () => toggleRecord();
+$('btnPrev').onclick = () => goStep(stepIdx - 1); $('btnNext').onclick = () => goStep(stepIdx + 1); $('cardX').onclick = () => $('card').style.display = 'none';
+addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return; const k = e.key;
+  if (k === 'ArrowRight' || k === ' ') { e.preventDefault(); goStep(stepIdx + 1); } else if (k === 'ArrowLeft') goStep(stepIdx - 1);
+  else if (k === 's' || k === 'S') capturePNG(); else if (k === 'v' || k === 'V') toggleRecord(); else if (k === 'r' || k === 'R') { $('chkRot').checked = !$('chkRot').checked; $('chkRot').onchange({ target: $('chkRot') }); }
+  else if (k === '0') $('btnReset').click(); else if (k === 't' || k === 'T') $('btnPlan').click(); else if (k === 'f' || k === 'F') { $('chkFlows').checked = !$('chkFlows').checked; $('chkFlows').onchange({ target: $('chkFlows') }); } else if (k === 'Escape') { $('help').style.display = 'none'; $('card').style.display = 'none'; }
+  else if (k === '?') $('btnHelp').click();
+  else if (k === '+' || k === '=') setUiScale(uiScale + 0.1); else if (k === '-' || k === '_') setUiScale(uiScale - 0.1);
+});
+
+/* ====================================================================
+   SCENE — everything below is the model. Replace entirely.
+   Conventions: Y up · units stated in meta.subtitle · one Group per
+   zone/part so steps can highlight or reveal it · labels via label().
+   ==================================================================== */

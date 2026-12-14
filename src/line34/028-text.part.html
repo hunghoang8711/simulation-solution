@@ -1,0 +1,573 @@
+  const ecGeo=k=>{const m=ECM.m[k],P16=new Int16Array(b64(m.p)),C8=new Uint8Array(b64(m.c)),I=m.i32?new Uint32Array(b64(m.i)):new Uint16Array(b64(m.i));
+   const pos=new Float32Array(P16.length),col=new Float32Array(C8.length);for(let i=0;i<P16.length;i++)pos[i]=P16[i]*ECM.step;
+   for(let i=0;i<C8.length;i+=3){let r=C8[i],g=C8[i+1],b=C8[i+2];if(r===64&&g===191&&b===217){r=238;g=240;b=242}else if(r===0&&g===0&&b===255){r=40;g=70;b=150}col[i]=r/255;col[i+1]=g/255;col[i+2]=b/255}
+   const g=new w.BufferGeometry;g.setAttribute("position",new w.BufferAttribute(pos,3));g.setAttribute("color",new w.BufferAttribute(col,3));g.setIndex(new w.BufferAttribute(I,1));g.computeVertexNormals();return g};
+  const EGEO={};["L0","L1","L2","L3","L4","L5","L6","ja+","ja-","jb+","jb-"].forEach(k=>EGEO[k]=ecGeo(k));
+  const ecMat=new w.MeshStandardMaterial({vertexColors:!0,roughness:.45,metalness:.25});
+  const JD=ECV?{"ja+":[0,1,0],"ja-":[0,-1,0],"jb+":[0,1,0],"jb-":[0,-1,0]}:{"ja+":[0,1,0],"ja-":[0,-1,0],"jb+":[0,0,1],"jb-":[0,0,-1]};
+  /* tool V: tách mặt bích (x ≤ VFX, R ≤ 40) và thân kẹp a cũ (z < -45) từ mesh L6 */
+  const subG=(g,keep)=>{const P=g.attributes.position.array,I=g.index.array,o=[];for(let t=0;t<I.length;t+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=P[I[t+k]*3]/3;y+=P[I[t+k]*3+1]/3;z+=P[I[t+k]*3+2]/3}if(keep(x,y-EK.FY,z))o.push(I[t],I[t+1],I[t+2])}const h=g.clone();h.setIndex(o);return h};
+  const EGV=ECV?{fl:subG(EGEO.L6,(x,y,z)=>x<=EK.VFX&&Math.hypot(y,z)<=40),body:subG(EGEO.L6,(x,y,z)=>z<-45)}:null;
+  const aluV=new w.MeshStandardMaterial({color:0xc8c8c8,roughness:.38,metalness:.6});
+  const mkRobotEC=B=>{const root=new w.Group;root.matrixAutoUpdate=!1;root.matrix.set(...EK.baseM(B));R.add(root);
+   const LG=[0,1,2,3,4,5,6].map(i=>{const gr=new w.Group;gr.matrixAutoUpdate=!1;gr.add(new w.Mesh(ECV&&i===6?EGV.fl:EGEO["L"+i],ecMat));root.add(gr);return gr});
+   const JW={};
+   if(ECV){/* giá chữ V (hệ tool): đĩa R45 dày 15 + 2 tay 40x20 tới đáy thân xylanh ; 2 bộ MHZ2 (thân + ja±) đặt bằng GMAP(±1) */
+    const T=new w.Group;T.matrixAutoUpdate=!1;T.matrix.set(...EK.TM);LG[6].add(T);
+    {const d=new w.Mesh(new w.CylinderGeometry(45,45,15,32),aluV);d.rotation.x=PI/2;d.position.z=7.5;T.add(d)}
+    const r2=Math.SQRT1_2;[1,-1].forEach(s=>{const a0=[0,s*22,15],b0=[0,s*EK.GY-112*s*r2,EK.GZ-112*r2],dy=b0[1]-a0[1],dz=b0[2]-a0[2],L=Math.hypot(dy,dz);
+     const bx=new w.Mesh(new w.BoxGeometry(40,L,20),aluV);bx.rotation.x=Math.atan2(dz,dy);bx.position.set(0,(a0[1]+b0[1])/2,(a0[2]+b0[2])/2);T.add(bx);
+     const G=new w.Group;G.matrixAutoUpdate=!1;G.matrix.set(...EK.GMAP(s));LG[6].add(G);G.add(new w.Mesh(EGV.body,ecMat));
+     ["ja+","ja-"].forEach(k=>{const o=new w.Mesh(EGEO[k],ecMat);G.add(o);JW[(s>0?"ja":"jb")+k.slice(2)]=o})})}
+   else Object.keys(JD).forEach(k=>{const o=new w.Mesh(EGEO[k],ecMat);LG[6].add(o);JW[k]=o});
+   const q=[0,0,0,0,0,0];
+   const setQ=qq=>{for(let i=0;i<6;i++)q[i]=qq[i];const Lk=EK.links(q);LG.forEach((g,i)=>{const M=Lk[i];g.matrix.set(M[0],M[1],M[2],M[3],M[4],M[5],M[6],M[7],M[8],M[9],M[10],M[11],0,0,0,1);g.matrixWorldNeedsUpdate=!0})};
+   /* gi 0 = kẹp a, 1 = kẹp b ; cl 1 = kẹp, 0 = mở 5 mm mỗi bên */
+   const setGrip=(gi,cl)=>{const s=gi?"jb":"ja";[s+"+",s+"-"].forEach(k=>JW[k].position.set(...JD[k].map(v=>v*5*(1-cl))))};
+   setGrip(0,0);setGrip(1,0);
+   return{root,tool:LG[6],LG,setQ,q,setGrip,ec:1}};
+  /* tâm ngàm trong hệ link 6 (hệ robot ở q0) */
+  const JAWL=ECV?[[EK.VFX+EK.GZ,EK.FY,EK.GY],[EK.VFX+EK.GZ,EK.FY,-EK.GY]]:[[EK.FX+EK.GA[0],EK.FY+EK.GA[1],EK.GA[2]],[EK.FX+EK.GB[0],EK.FY+EK.GB[1],EK.GB[2]]];
+  const e1y=(m,p)=>{m.updateWorldMatrix(!0,!1);_v.set(-1,0,0).transformDirection(m.matrixWorld);p.updateWorldMatrix(!0,!1);p.getWorldQuaternion(_q);_v.applyQuaternion(_q.invert());return _v.y};
+  const holdEC=(cb,m,gi,gk)=>{const t=cb.rb.tool,PL0=cb.PL;if(ECV){/* tool V: trục phôi = tool x = link 6 y ; lệch gk về đầu tự do theo -tool x */const f1=e1y(m,t)>0;t.attach(m);const J=JAWL[gi];m.position.set(J[0],J[1]-(gk==null?PL0.CF.GK:gk),J[2]);m.rotation.set(0,0,f1?-PI/2:PI/2);return}const f1=e1x(m,t)>0;t.attach(m);m.position.set(JAWL[gi][0]-(gk==null?PL0.CF.GK:gk),JAWL[gi][1],JAWL[gi][2]);/* kẹp lệch gk (mm) về đầu tự do */m.rotation.set(0,0,f1?PI:0)};
+  const ecMeta={};   /* thời gian đoạn */
+  const KSP=.8,VJ6=[150,150,180,230,230,230].map(v=>v*KSP*Math.PI/180),VJE=VJ6[0],VLE=1000,AJE=15,AJ=VJ6.map(v=>AJE*v/VJ6[0]);   /* chạy 80% tốc độ định mức. EC66 (thông số hãng): tốc độ khớp J1-J2 150°/s, J3 180°/s, J4-J6 230°/s ; gia tốc giả định 6 rad/s² ở J1 (tỉ lệ theo tốc độ) ; mm/s Descartes khi tiến/lùi trong máy */
+  const goS=(cb,name,v)=>{const s=cb.PL.SEG[name];if(!s)throw Error("thiếu đoạn "+name);const P=s.path;
+   /* thời gian theo từng bước: w_i = max(Δq_i/VJE, ΔL_i/v) -> chỗ khớp quay nhanh thì chậm lại cục bộ; profile hình thang (tăng/giảm tốc 20%, đỉnh = 1.25 x trung bình) */
+   /* góc gấp / đảo chiều (vận tốc khớp đổi > 0.6 VJE giữa 2 bước) -> tách chặng, mỗi chặng tăng/giảm tốc riêng (dừng ở góc). off: bù 2π để J1..J6 liên tục với vị trí hiện tại */
+   return{init(){const n=P.length-1,dl=s.joint?0:s.L/n/(v||VLE);const C=[0],Wt=[];for(let i=1;i<=n;i++){let m=0;for(let j=0;j<6;j++)m=Math.max(m,Math.abs(P[i][j]-P[i-1][j])/VJ6[j]);const w=Math.max(m,dl,1e-6);Wt.push(w);C.push(C[i-1]+w)}
+     const KN=[0];if(!s.joint)for(let i=1;i<n;i++){let dv=0;for(let j=0;j<6;j++)dv=Math.max(dv,Math.abs((P[i+1][j]-P[i][j])/Wt[i]-(P[i][j]-P[i-1][j])/Wt[i-1])/VJ6[j]);if(dv>.15&&i-KN[KN.length-1]>=2)KN.push(i)}KN.push(n);
+     this.L=[];let t0=0;for(let k=1;k<KN.length;k++){const a=KN[k-1],b=KN[k];let dq=0;for(let j=0;j<6;j++)dq=Math.max(dq,Math.abs(P[b][j]-P[a][j])/AJ[j]);const d=Math.max(.08,(C[b]-C[a])*1.25,Math.sqrt(6.25*dq));/* AJE: gia tốc khớp lớn nhất */this.L.push({a,b,t0,d});t0+=d}
+     this.off=cb.cur.map((c,j)=>2*PI*Math.round((c-P[0][j])/(2*PI)));this.C=C;this.dur=Math.max(.25,t0)+.05;ecMeta[name]=this.dur},dur:1,
+    upd(u){const C=this.C,T=u*(this.dur-.05);let g=this.L[this.L.length-1];for(const x of this.L)if(T<x.t0+x.d){g=x;break}
+     const w=Math.min(1,Math.max(0,(T-g.t0)/g.d)),r=.2,e=w<r?w*w/(2*r*(1-r)):w>1-r?1-(1-w)*(1-w)/(2*r*(1-r)):(w-r/2)/(1-r),tau=C[g.a]+Math.min(1,Math.max(0,e))*(C[g.b]-C[g.a]);
+     let lo=0,hi=P.length-1;while(hi-lo>1){const md=(lo+hi)>>1;if(C[md]<=tau)lo=md;else hi=md}const i=Math.min(P.length-2,lo),t=C[i+1]>C[i]?(tau-C[i])/(C[i+1]-C[i]):0;
+     for(let j=0;j<6;j++)cb.cur[j]=P[i][j]+(P[i+1][j]-P[i][j])*Math.min(1,t)+this.off[j];cb.rb.setQ(cb.cur)}}};
+  /* chuyển trạm: hub hiện tại -> hub đích */
+  /* CHUỖI MƯỢT: nhiều đoạn liên tiếp (vào máy, rút, đảo, ra máy, chuyển trạm...) chạy như 1 chuyển động liền.
+     Đoạn thẳng TCP chỉ có 2 điểm khoá đầu/cuối; các điểm dày bên trong chỉ là lấy mẫu IK của đường thẳng đó (không dừng).
+     Thời gian mỗi bước >= giới hạn tốc độ khớp (80% EC66) / tốc độ TCP; giới hạn gia tốc khớp quét xuôi + ngược
+     -> chỉ tăng tốc ở đầu chuỗi, giảm tốc ở cuối chuỗi; qua điểm nối / góc thì giảm tốc vừa đủ chứ không dừng rồi tăng tốc lại.
+     items: ["tên đoạn", v] | "trạng thái" | hàm (chạy khi tới điểm nối) */
+  const goC=(cb,items)=>({dur:1,init(){const P=[],W=[],MK=[];let c0=cb.cur.slice();
+    for(const it of items){if(typeof it==="string"){MK.push([Math.max(0,P.length-1),()=>cb.st=it]);continue}if(typeof it==="function"){MK.push([Math.max(0,P.length-1),it]);continue}
+     const s=cb.PL.SEG[it[0]];if(!s)throw Error("thiếu đoạn "+it[0]);const Q=s.path,off=c0.map((c,j)=>2*PI*Math.round((c-Q[0][j])/(2*PI))),n=Q.length-1,dl=s.joint?0:s.L/Math.max(1,n)/(it[1]||VLE);
+     for(let i=0;i<=n;i++){const q=Q[i].map((v,j)=>v+off[j]);if(P.length){const p=P[P.length-1];let mm=0;for(let j=0;j<6;j++)mm=Math.max(mm,Math.abs(q[j]-p[j])/VJ6[j]);if(mm<1e-5)continue;W.push(Math.max(mm,i?dl:0,1e-4))}P.push(q)}
+     c0=P[P.length-1].slice();ecMeta[it[0]]=1}
+    /* hồ sơ tốc độ theo quãng đường: S = tỉ lệ tốc độ (0..1) tại mỗi điểm; đầu/cuối chuỗi S=0; tại góc giới hạn S theo độ đổi vận tốc khớp
+       (Δv ≤ gia tốc x thời gian qua góc); quét xuôi/ngược S² ≤ S²_kề + 2·α·W (α = gia tốc khớp quy đổi) -> tăng/giảm tốc êm, không dừng giữa chuỗi */
+    const n=W.length,U=[],AL=[];for(let i=0;i<n;i++){U.push(P[i+1].map((v,j)=>(v-P[i][j])/W[i]));let a=1e9;for(let j=0;j<6;j++)if(Math.abs(U[i][j])>1e-9)a=Math.min(a,AJ[j]/Math.abs(U[i][j]));AL.push(a)}
+    const S=new Array(n+1).fill(1);S[0]=0;S[n]=0;for(let k=1;k<n;k++)for(let j=0;j<6;j++){const d=Math.abs(U[k][j]-U[k-1][j]);if(d>1e-9)S[k]=Math.min(S[k],Math.sqrt(AJ[j]*(W[k-1]+W[k])/(2*d)))}
+    for(let k=1;k<=n;k++)S[k]=Math.min(S[k],Math.sqrt(S[k-1]*S[k-1]+2*AL[k-1]*W[k-1]));for(let k=n-1;k>=0;k--)S[k]=Math.min(S[k],Math.sqrt(S[k+1]*S[k+1]+2*AL[k]*W[k]));
+    const t=W.map((w,i)=>2*w/Math.max(1e-3,S[i]+S[i+1]));
+    const T=[0];for(let i=0;i<n;i++)T.push(T[i]+t[i]);this.P=P;this.T=T;this.MK=MK;this.k=0;this.dur=n?T[n]:0},
+   upd(u){const T=this.T,P=this.P,x=u*this.dur;while(this.k<this.MK.length&&(u>=1||T[this.MK[this.k][0]]<=x+1e-9))this.MK[this.k++][1]();if(!P.length)return;
+    let lo=0,hi=T.length-1;while(hi-lo>1){const md=(lo+hi)>>1;if(T[md]<=x)lo=md;else hi=md}const i=Math.min(Math.max(0,P.length-2),lo),f=P.length>1&&T[i+1]>T[i]?Math.min(1,(x-T[i])/(T[i+1]-T[i])):0,q1=P[Math.min(P.length-1,i+1)];
+    for(let j=0;j<6;j++)cb.cur[j]=P[i][j]+(q1[j]-P[i][j])*f;cb.rb.setQ(cb.cur)}});
+  /* chuyển trạm. Giới hạn J1 EC66 ±360°: chặng chuyển trạm |J1| ≤ 330°.
+     Chiều J1 cố định cho các chặng trong chu kỳ (- = cùng chiều kim đồng hồ nhìn từ trên): máy 2 -> máng đi thẳng cùng chiều kim đồng hồ;
+     máng -> băng tải và máy 1 (lật) -> máy 2 (lật) đi chiều bù lại -> tổng 1 chu kỳ = 0, J1 không cuộn dần (~ -140°..315°) */
+  const LJ1P=330*PI/180,VAR=(PL,nm)=>[nm,nm+"~",nm+"~2",nm+"~3",nm+"^2",nm+"^3"].filter(x=>PL.SEG[x]);
+  const segOK=(PL,x,c0)=>{const P=PL.SEG[x].path,off=2*PI*Math.round((c0-P[0][0])/(2*PI));let mx=0;for(const p of P)mx=Math.max(mx,Math.abs(p[0]+off));return{off,mx}};
+  const DIRJ1={"Apost-C":-1,"Apre-C":-1,"C-K":1,"Bf-Af":-1,"Bu-Af":-1,"Apost-Bf":1,"Apre-Bf":1};
+  const HUBNM={K:"băng tải",C:"máng SP",Apre:"máy 2",Apost:"máy 2",Bpre:"máy 1",Bpost:"máy 1",Af:"máy 2 (lật)",Bf:"máy 1 (lật)"};
+  /* chọn đường: hub "Xu" = vừa ra khỏi máy sau lật (cổ tay còn đảo) -> đi thẳng T.Xu-*, mọi khớp cùng lúc; không có thì xoay cổ tay về (unf) rồi T.Xf-* */
+  const pickT=(PL,from,to,c0)=>{let nm="T."+from+"-"+to,pre=null;if(!VAR(PL,nm).length&&/u$/.test(from)){pre=from[0]+".unf";nm="T."+from[0]+"f-"+to;const U=PL.SEG[pre].path;c0+=U[U.length-1][0]-U[0][0]}
+    const dir=DIRJ1[from+"-"+to]||DIRJ1[from.replace(/u$/,"f")+"-"+to]||0;
+    const C=VAR(PL,nm).map(x=>{const P=PL.SEG[x].path,a=P[0][0],b=P[P.length-1][0];return{x,tr:Math.abs(b-a),bad:segOK(PL,x,c0).mx>LJ1P?1:0,wd:dir&&Math.sign(b-a)!==dir?1:0,v:/[\^~][23]$/.test(x)?1:0}});
+    if(!C.length)throw Error("thiếu chặng "+nm);
+    C.sort((p,q)=>(p.bad-q.bad)||(p.wd-q.wd)||(Math.abs(p.tr-q.tr)>.05?p.tr-q.tr:p.v-q.v));return pre?[pre,C[0].x]:[C[0].x]};
+  /* goHub: [đoạn ra máy còn treo cb.pend] + chuyển trạm + (nếu máy đã sẵn sàng ngay lúc bắt đầu) chuỗi vào máy -> 1 chuyển động liền, không dừng ở trạm */
+  const goHub=(cb,to,cond,items,wmsg)=>{let done=0;const pend=cb.pend||[];cb.pend=null;
+   if(cb.hub!==to)cb.q.push({dur:1,init(){const from=cb.hub,X=pickT(cb.PL,from,to,cb.cur[0]);
+     const L=[...pend,(/u$/.test(from)?"Xoay đồng thời các khớp sang ":"Xoay J1 sang ")+HUBNM[to],...X.map(x=>[x,700])];if(items&&cond()){done=1;L.push(...items)}this.g=goC(cb,L);this.g.init();this.dur=this.g.dur},upd(u){this.g.upd(u)}},call(()=>cb.hub=to));
+   else if(pend.length)cb.q.push(goC(cb,pend));
+   if(items)cb.q.push(call(()=>{if(!done&&!cond()&&wmsg)cb.st=wmsg}),wait(()=>done||cond()),{dur:1,init(){this.g=done?null:goC(cb,items);if(this.g){this.g.init();this.dur=this.g.dur}else this.dur=0},upd(u){this.g&&this.g.upd(u)}})};
+  const unStop=cb=>()=>{const it=SEG[cb.c].it,i=it.indexOf(cb.dm);if(i>=0)it.splice(i,1)};
+  /* băng tải: tay b kẹp phôi trên băng tải lô (KLIFT 0: xylanh không nâng) */
+  const fetchEC=cb=>{const P=PUSH[cb.c],KL=cb.PL.CF.KLIFT;let b=null;const tk=()=>{b=atStop(cb.c);b.mv=1};
+   cb.q.push(call(()=>{WANT[cb.c]=!0}));
+   if(KL){goHub(cb,"K");cb.q.push(call(()=>cb.st="Chờ phôi trên băng tải"),wait(()=>atStop(cb.c)),call(()=>{tk();cb.st="Càng nâng đỡ phôi lên "+KL+" mm"}),{dur:.5,upd(u){const h=KL*ss(u);P.g.position.z=h;b.m.position.z=ZR+h}},goC(cb,["Tay b tiến vào, kẹp ngang phôi",["K.dn",350],["K.in",250]]))}
+   else goHub(cb,"K",()=>!!atStop(cb.c),[tk,"Tay b kẹp phôi trên băng tải lô (nghiêng 30°, không nâng)",["K.dn",350],["K.in",250]],"Chờ phôi trên băng tải");
+   cb.q.push(grip(cb,1,1),
+    call(()=>{const m=takeStop(cb.c);b.mv=0;WANT[cb.c]=!1;holdEC(cb,m,1);cb.g2=m;/* giữ chỗ ở chặn tới khi tay rút ra: phôi sau không lăn vào ngàm */const sg=SEG[cb.c];cb.dm={m:{position:{set(){}}},x:sg.x1,mv:1};sg.it.push(cb.dm)}));
+   if(KL)cb.q.push(goS(cb,"K.out",250),{dur:.4,upd(u){P.g.position.z=KL*(1-ss(u))}},call(unStop(cb)),goS(cb,"K.up",400));
+   else cb.q.push(call(()=>{cb.pend=[["K.out",250],unStop(cb),["K.up",400]]}))};
+  const putPart=(cb,m,gi,prot,side)=>call(()=>{const pt=gi?cb.g2:cb.g1;if(gi)cb.g2=null;else cb.g1=null;m.part=pt;m.prot=prot;m.side=side;if(side===1){m.tl=S.t;setKind(pt,0)}place(pt,add(m.F,m.out,prot-PH))});
+  const dOK=m=>m.door.position.lengthSq()<1,runM=m=>()=>{m.loaded=!0;machRun(m)};
+  const serveEC=(cb,m)=>{const k=m.rowA?"A":"B";
+   if(!m.part){cb.q.push(grip(cb,0,1));goHub(cb,k+"post",()=>!m.part&&dOK(m),["Vào máy "+m.no+": hạ phôi qua ô cửa, dời ra ngoài collet, hạ vào trục",[k+".ld1"],[k+".ld2",300],[k+".ld3",250],"Đút phôi vào collet (thò 220)",[k+".ld4",300]],"Chờ máy "+m.no+" mở cửa");
+     cb.q.push(grip(cb,1,0),putPart(cb,m,1,CF0.INS,1),goC(cb,[[k+".bk1",250],"Ra khỏi máy "+m.no,[k+".ex1"]]),grip(cb,0,0),startM(m));return}
+   goHub(cb,k+"pre",()=>m.ready&&dOK(m),["Vào máy "+m.no+", tay a kẹp giữa SP",[k+".in"],[k+".ap",250]],"Chờ máy "+m.no+" xong");
+   cb.q.push(grip(cb,0,1),call(()=>{holdEC(cb,m.part,0);cb.g1=m.part;m.part=null;m.grip=!0}),wait(()=>m.clear),
+    goC(cb,["Rút SP dọc trục collet",[k+".pu",300],"Quay J6 90°: phôi mới (tay b) vào trục collet",[k+".sw"],"Đút phôi mới vào collet (thò 220)",[k+".ps",300]]),grip(cb,1,0),putPart(cb,m,1,CF0.INS,1),
+    call(()=>{cb.hub=k+"post";cb.pend=[[k+".bk",250],"Ra khỏi máy "+m.no,[k+".ex"],runM(m)]}))};
+  const chuteEC=cb=>{goHub(cb,"C",()=>!0,["Thả SP vào máng",["C.dn",400]]);cb.q.push(grip(cb,0,0),
+   call(()=>{const pt=cb.g1;cb.g1=null;const P0=[p0cl(cb).xc+50.4,2335,-140];/* tâm phôi lúc nhả = điểm kẹp PC + 50 mm theo trục phôi */place(pt,P0);cb.rel={m:pt,t:0,x0:P0[0],y0:P0[1],z0:P0[2]};cb.cnt++;S.cyc.push([cb.c,+S.t.toFixed(1)]);
+    /* ngàm rút lên hết -> phôi mới bắt đầu rơi/trượt vào máng (không xuyên qua ngàm) */cb.pend=[["C.up",450],()=>{p0cl(cb).chute.push(cb.rel);cb.rel=null}]}))};
+  const p0cl=cb=>CL.find(o=>o.cell===cb.c);
+  /* lật: máy kéo phôi ra thò 361 (đài dao giữ), tay a kẹp lệch GKF, nâng qua mâm cặp, dời vào giữa ô cửa, ra, xoay khớp đảo đầu, vào lại, đút thò INSF.
+     Cả chuỗi rút ra - đảo - vào lại chạy liền 1 mạch; ra khỏi máy (bk3, ex3) nối thẳng vào chặng chuyển trạm kế tiếp */
+  const flipEC=(cb,m)=>{const k=m.rowA?"A":"B";
+   goHub(cb,k+"f",()=>m.ready&&dOK(m),["Vào máy "+m.no+", tay a kẹp phôi (đài dao đang giữ ở thò 361)",[k+".fin"],[k+".fap",250]],"Chờ máy "+m.no+" xong đầu 1");
+   cb.q.push(grip(cb,0,1),call(()=>{holdEC(cb,m.part,0,CF0.GKF);cb.g1=m.part;m.part=null;m.grip=!0}),wait(()=>m.clear),
+    goC(cb,["Nâng phôi qua mâm cặp, dời vào giữa ô cửa, đưa ra",[k+".fu1",300],[k+".fu2",300],[k+".fex"],"Xoay khớp đảo đầu phôi (ngoài máy)",[k+".flip"],"Vào lại máy "+m.no+", đút đầu đã tiện vào collet",[k+".fl1"],[k+".fl2",300],[k+".fl3",250],[k+".fl4",300]]),
+    grip(cb,0,0),putPart(cb,m,0,CF0.INSF||220,2),call(()=>{cb.hub=k+"u";cb.pend=[[k+".bk3",250],"Ra khỏi máy "+m.no,[k+".ex3"],runM(m)]}))};
+  const CF0=PL0.CF;
+  const planEC=cb=>{const ms=MACH.filter(m=>m.cell===cb.c),M1=ms.find(m=>!m.rowA),M2=ms.find(m=>m.rowA);
+   const SQ=[["fetch",M1],["serve",M1],["chute"],["fetch",M2],["serve",M2],["chute"],["flip",M1],["flip",M2]];
+   const [t,m]=SQ[cb.seq];cb.seq=(cb.seq+1)%SQ.length;
+   if(t==="fetch")fetchEC(cb);else if(t==="serve")serveEC(cb,m);else if(t==="chute"){if(cb.g1)chuteEC(cb)}else if(t==="flip"){if(m.part&&m.side===1)flipEC(cb,m)}
+   if(cb.pend&&!cb.q.busy()){cb.q.push(goC(cb,cb.pend));cb.pend=null}};
+  /* ================= bộ điều khiển cobot ================= */
+  const COB=[0,1,2].map(c=>{const PL=PLS[c];if(PL){/* EC66 + tay kẹp MHZ2 90° (giống cobot 1): đế = đế plan + 2950c theo x; chân đế đối tác dời theo */
+    const Bc=[PL.B[0]+2950*c,PL.B[1],PL.B[2]];TGL.ped.forEach(i=>{const x=nodeBB(i).c[0];if(Math.abs(x-PX[c])<600){A.node[i].position.x=Bc[0]-PX[c];A.node[i].position.y=Bc[1]-BY}});
+    const rb=mkRobotEC(Bc);const q0=PL.HUB.K.slice();rb.setQ(q0);return{c,rb,P:null,PL,q:mkQ(),g1:null,g2:null,st:"",cnt:0,seq:0,cur:q0,hub:"K",ec:1}}
+   const rb=mkRobot([BXc[c],BY,BZ]);const P=cellPlan(c);rb.setQ(P.qh0);
+   return{c,rb,P,q:mkQ(),g1:null,g2:null,st:"",cnt:0,seq:0,cur:P.qh0.slice()}});
+  const VJ=2.6;   /* tốc độ khớp rad/s khi đổi trạm (J1) */
+  const goJ=(cb,qt,sp)=>({init(){this.a=cb.cur.slice();this.b=wrap(qt,this.a);const d=Math.max(...this.b.map((v,i)=>Math.abs(v-this.a[i])));this.dur=Math.max(.4,d/(sp||VJ))+.15},dur:1,
+   upd(u){const e=ss(u);for(let i=0;i<6;i++)cb.cur[i]=this.a[i]+(this.b[i]-this.a[i])*e;cb.rb.setQ(cb.cur)}});
+  const goL=(cb,seg,v)=>({init(){this.dur=Math.max(.3,seg.L/(v||300))+.1},dur:1,upd(u){const P=seg.path,s=ss(u)*(P.length-1),i=Math.min(P.length-2,Math.floor(s)),t=s-i;
+   const a=wrap(P[i],cb.cur),b=wrap(P[i+1],a);for(let j=0;j<6;j++)cb.cur[j]=a[j]+(b[j]-a[j])*t;cb.rb.setQ(cb.cur)}});
+  const grip=(cb,gi,cl)=>({dur:.3,upd(u){cb.rb.setGrip(gi,cl?ss(u):1-ss(u))}});
+  const holdIn=(cb,m,gi,u)=>{const t=cb.rb.tool;const f1=e1x(m,t)>0;t.attach(m);m.position.set(u,gi?-GY:GY,GZ);m.rotation.set(0,0,f1?PI:0)};
+  const last=p=>p.path[p.path.length-1];
+  const VIN=600,VAX=400;   /* mm/s: vào/ra máy (J2-J4) ; dọc trục collet */
+  const fetch=(cb,key)=>{const p=cb.P[key];cb.q.push(call(()=>cb.st="Xoay về băng tải lô, chờ phôi"),goJ(cb,p.pk0),
+    call(()=>{WANT[cb.c]=!0}),wait(()=>atStop(cb.c)),call(()=>cb.st="Gắp phôi từ băng tải"),goL(cb,p.pk,400),grip(cb,1,1),
+    call(()=>{const m=takeStop(cb.c);WANT[cb.c]=!1;holdIn(cb,m,1,-88.5);cb.g2=m}),goL(cb,p.pku,450))};
+  /* cửa đóng ngay khi cobot ra khỏi máy -> gia công */
+  const startM=m=>call(()=>{m.loaded=!0;machRun(m)});
+  const loadFirst=(cb,key)=>{const p=cb.P[key],m=p.m;
+   cb.q.push(call(()=>cb.st="Xoay J1 sang máy "+m.no),goJ(cb,p.inP.path[0]),wait(()=>!m.part&&m.door.position.lengthSq()<1),
+    call(()=>cb.st="Vào máy "+m.no+" (J2-J4), gá phôi đầu tiên"),goL(cb,p.inP,VIN),goL(cb,p.ld,VAX),grip(cb,1,0),
+    call(()=>{const pt=cb.g2;cb.g2=null;m.part=pt;m.prot=100;m.side=1;m.tl=S.t;setKind(pt,0);place(pt,add(m.F,m.out,100-PH))}),goL(cb,p.bk1,VAX),
+    call(()=>cb.st="Ra khỏi máy "+m.no+" (chỉ J2-J4)"),goL(cb,p.ex1,VIN),startM(m))};
+  const enterGrip=(cb,p,m,txt)=>cb.q.push(call(()=>cb.st="Xoay J1 sang máy "+m.no),goJ(cb,p.inE.path[0]),wait(()=>m.ready&&m.door.position.lengthSq()<1),
+    call(()=>cb.st=txt),goL(cb,p.inE,VIN),goL(cb,p.ap1,VAX),grip(cb,0,1),
+    call(()=>{holdIn(cb,m.part,0,41.5);cb.g1=m.part;m.part=null;m.grip=!0}),wait(()=>m.clear));
+  /* SP xong 2 đầu: G1 rút SP, (tay kia đang kẹp phôi mới) quay tool quanh trục -> đút phôi mới luôn, không quay 180° */
+  const unload=(cb,key)=>{const p=cb.P[key],m=p.m;enterGrip(cb,p,m,"Vào máy "+m.no+" (J2-J4), kẹp SP");
+   cb.q.push(call(()=>cb.st="Rút SP dọc trục collet"),goL(cb,p.pu,VAX),call(()=>cb.st="Vươn J2-J4: tâm phôi mới vào tâm collet"),goL(cb,p.sw,320),
+    call(()=>cb.st="Gá phôi mới vào collet máy "+m.no),goL(cb,p.ldb,VAX),grip(cb,1,0),
+    call(()=>{const pt=cb.g2;cb.g2=null;m.part=pt;m.prot=100;m.side=1;m.tl=S.t;setKind(pt,0);place(pt,add(m.F,m.out,100-PH))}),goL(cb,p.bk2,VAX),
+    call(()=>cb.st="Ra khỏi máy "+m.no+" (chỉ J2-J4)"),goL(cb,p.ex2,VIN),startM(m))};
+  /* lật phôi sau đầu 1: chỉ dùng G1 (G2 trống) */
+  const flip=(cb,key)=>{const p=cb.P[key],m=p.m;enterGrip(cb,p,m,"Vào máy "+m.no+" (J2-J4), kẹp phôi đã tiện đầu 1");
+   cb.q.push(call(()=>cb.st="Rút phôi dọc trục collet"),goL(cb,p.fp,VAX),call(()=>cb.st="Quay J6 180° (đảo đầu phôi)"),goJ(cb,p.qJ,3),
+    call(()=>cb.st="Đưa phôi về trục collet"),goL(cb,p.rq,380),call(()=>cb.st="Gá đầu đã tiện vào collet máy "+m.no),goL(cb,p.fl,VAX),grip(cb,0,0),
+    call(()=>{const pt=cb.g1;cb.g1=null;m.part=pt;m.prot=147;m.side=2;place(pt,add(m.F,m.out,147-PH))}),goL(cb,p.bk3,VAX),
+    call(()=>cb.st="Ra khỏi máy "+m.no+" (chỉ J2-J4)"),goL(cb,p.ex3,VIN),startM(m))};
+  const toChute=cb=>{const p=cb.P.chute;cb.q.push(call(()=>cb.st="Xoay sang máng, thả SP"),goJ(cb,p.ch0),goL(cb,p.ch1,450),grip(cb,0,0),
+   call(()=>{const pt=cb.g1;cb.g1=null;place(pt,[p.cl.xc,2310,-160]);p.cl.chute.push({m:pt,t:0});cb.cnt++;S.cyc.push([cb.c,+S.t.toFixed(1)])}),goL(cb,p.ch2,500))};
+  /* máy 1, 3, 5 = máy phía băng tải (hàng B) ; máy 2, 4, 6 = máy đối diện (hàng A) */
+  MACH.forEach(m=>{m.no=2*m.cell+(m.rowA?2:1)});
+  /* chu kỳ cố định: phôi -> M1 (lấy SP + gá phôi mới) -> máng -> phôi -> M2 -> máng -> lật M1 -> lật M2 -> ... */
+  const plan=cb=>{const ms=MACH.filter(m=>m.cell===cb.c),M1=ms.find(m=>!m.rowA),M2=ms.find(m=>m.rowA),key=m=>m.rowA?"A":"B";
+   const SQ=[["fetch",M1],["serve",M1],["chute"],["fetch",M2],["serve",M2],["chute"],["flip",M1],["flip",M2]];
+   const [t,m]=SQ[cb.seq];cb.seq=(cb.seq+1)%SQ.length;
+   if(t==="fetch")fetch(cb,key(m));
+   else if(t==="serve"){if(m.part)unload(cb,key(m));else loadFirst(cb,key(m))}
+   else if(t==="chute"){if(cb.g1)toChute(cb)}
+   else if(t==="flip"){if(m.part&&m.side===1)flip(cb,key(m))}};
+  S.COB=COB;S.MACH=MACH;S.CL=CL;S.SEG=SEG;S.slot=slot;S.IKF=IKF;S.lower=lower;S.up=up;
+  S.step=dt=>{S.t+=dt;lugStep(dt);rollStep(dt);pushStep(dt);
+   MACH.forEach(m=>{m.q.step(dt);if(m.spin&&m.part)m.part.rotation.x+=dt*30});
+   COB.forEach(cb=>{if(!cb.q.busy())(cb.ec?planEC:plan)(cb);cb.q.step(dt*(S.spd[cb.c]==null?1:S.spd[cb.c]))});
+   CL.forEach(c=>clStep(c,dt));lowStep(dt);showSt(dt)};
+  S.ok=!0};
+ /* dòng trạng thái trong khung mô phỏng của host */
+ let stEl=null,stT=1;
+ const showSt=dt=>{stT+=dt;if(stT<.3)return;stT=0;try{if(!stEl){const p=document.getElementById("sim");if(!p)return;const r=document.createElement("div");r.className="ctrow";
+   r.innerHTML='<b>Line 4 cobot</b><span class="v" style="font-size:.85em;text-align:right"></span>';p.appendChild(r);stEl=r.querySelector("span")}
+  stEl.textContent="Cobot1: "+S.COB[0].st+" · đã cấp "+S.fed+" phôi · ra máy mài "+S.done+" SP"}catch(e){}};
+ TG4.onReady.push(()=>{try{init()}catch(e){console.error("TGSIM",e)}});
+ return S})();
+const TG4SIM=dt=>{if(SIM.ok&&dt>0)L4OPS.frame(Math.min(dt,.1))};
+/*__TGDBG__*/
+
+/* ================= (H3) L4OPS: người vận hành Line 4 + 3 camera AI (vùng an toàn cobot) + thay xe phôi + thay tip + xem nhanh =================
+   Toạ độ: đối tác (mm, z lên) cho vùng/camera/máy; người dùng hệ kế hoạch host (mkOp, A_walk: X, Y mm) qua toH(); xe phôi/cửa rào trong f (x, z).
+   Vùng camera (mỗi cobot): vuông 2 m x 2 m (vàng: cobot chạy 10% tốc độ) và 1,5 m x 1,5 m (đỏ: cobot dừng), tâm = tâm đế cobot.
+   Người vận hành đứng ở bàn máy tính đầu Line 4; việc: thay xe phôi khi cổng trục gắp hết xe (L4, L3), thay tip khi máy tiện đủ S.TIPN SP, và (nút) đi vào vùng cobot. */
+const L4OPS=(()=>{
+ const S=SIM,PI=Math.PI,O={ok:0,ff:null,task:null,demo:0,at:"",st:"Đứng tại bàn máy tính",zone:[0,0,0]};
+ let op=null,FA=null,FS=null,FEN=null,doors=[],slots=[[],[]],ZN=[],stEl=null,stT=1,ui=null;
+ const m00=MP(0,0),HK=-m00.x,HJ=m00.z;
+ const toH=(x,y)=>[x+TG4.OX+HK,y+HJ-TG4.OZ],fromH=(X,Y)=>[X-TG4.OX-HK,Y-HJ+TG4.OZ],fToH=(fx,fz)=>[fx+HK,HJ-fz];
+ const DESK=[-3660,500],DESKF=[-3000,500];       /* bàn máy tính dời ra đầu Line 4 (màn hình quay về -x = đầu line): người đứng phía -x của bàn, nhìn +x */
+ const AIS=-520,COLX=-3720,ROADY=5800;            /* lối đi phía -y của line ; cột đi vòng ngoài rào (x) ; đường đi giữa L4-L3 (y, xuyên rào) */
+ /* vùng camera AI: vùng vàng mỗi cobot = đoạn của dải giám sát (phủ kín dải dọc line: cobot + băng tải + cửa máy hàng A); vùng đỏ 1,5 x 1,5 m quanh đế cobot */
+ const STRIP=[-2290,7100,1550,3530];
+ /* ---- hành động người (dùng bộ chạy của host) ---- */
+ const W=(x,y)=>{const H=toH(x,y);return A_walk(H[0],H[1])};
+ const WF=(fx,fz)=>{const H=fToH(fx,fz);return A_walk(H[0],H[1])};
+ const FACE=(x,y,dur)=>({t:0,s(o,dt){if(this.yw==null){const H=toH(x,y);this.yw=yawTo(H[0]-o.pos[0],H[1]-o.pos[1])}this.t+=dt;o.yaw=angL(o.yaw,this.yw,Math.min(1,dt*7));o.play("idle_neutral_01");return this.t>(dur||.45)}});
+ const FACEF=(fx,fz)=>{const H=fToH(fx,fz),p=fromH(H[0],H[1]);return FACE(p[0],p[1])};
+ const SAY=t=>A_call(()=>{O.st=t});
+ const V3=(x,y,z)=>new w.Vector3(x,y,z);
+ /* 2 tay bám 2 điểm (hàm trả về [điểm A, điểm B] thế giới): tay nào gần điểm nào thì bám điểm đó */
+ const hands=(o,pts,wt)=>{if(!pts)return;const L=hand(o,"L"),R=hand(o,"R");const sw=L.distanceTo(pts[0])+R.distanceTo(pts[1])>L.distanceTo(pts[1])+R.distanceTo(pts[0]);
+  ik(o,"L",sw?pts[1]:pts[0],wt);ik(o,"R",sw?pts[0]:pts[1],wt)};
+ /* xe: điểm tay trên thành xe (hệ xe = hệ f): đi theo x -> 2 trụ phía người ; đi theo z -> thanh đỉnh khung đầu phía người */
+ const grip=(cart,sx,sz)=>sx?[cart.localToWorld(V3(sx*228,905,-190)),cart.localToWorld(V3(sx*228,905,190))]:[cart.localToWorld(V3(-150,930,sz*405)),cart.localToWorld(V3(150,930,sz*405))];
+ /* đẩy (người sau xe, đi xuôi) / kéo (người trước xe, quay mặt vào xe, đi lùi): xe 0,6 m/s theo 1 chặng thẳng tới p (f x,z); 2 tay luôn bám thành xe */
+ const CART=(cart,p,pull)=>({s(o,dt){const dx=p[0]-cart.position.x,dz=p[1]-cart.position.z,L=Math.hypot(dx,dz);
+   if(L<4){cart.position.x=p[0];cart.position.z=p[1];o.play("idle_neutral_01");return!0}
+   const st=Math.min(L,600*dt),ux=dx/L,uz=dz/L;cart.position.x+=ux*st;cart.position.z+=uz*st;
+   const ax=Math.abs(ux)>Math.abs(uz),off=(ax?235:415)+290,sg=pull?1:-1,H=fToH(cart.position.x+sg*ux*off,cart.position.z+sg*uz*off);
+   o.pos=[H[0],H[1]];const fy=pull?yawTo(-ux,uz):yawTo(ux,-uz);o.yaw=angL(o.yaw,fy,Math.min(1,dt*8));o.play("walk",.2);o.A.walk.timeScale=pull?-.8:1;
+   const gs=ax?[Math.sign(ux)*sg,0]:[0,Math.sign(uz)*sg];o.hook=oo=>hands(oo,grip(cart,gs[0],gs[1]),1);return!1}});
+ /* chặng xe: pts [[x,z,pull],...]; trước mỗi chặng người đi tới chỗ đứng (sau xe khi đẩy, trước xe khi kéo), quay mặt vào xe, đặt 2 tay lên thành xe */
+ const legs=(cart,s0,pts)=>{const o=[];let a=s0;for(const p of pts){const dx=p[0]-a[0],dz=p[1]-a[1],L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,ax=Math.abs(ux)>Math.abs(uz),off=(ax?235:415)+290,sg=p[2]?1:-1;
+   const sx=a[0]+sg*ux*off,sz=a[1]+sg*uz*off,gs=ax?[Math.sign(ux)*sg,0]:[0,Math.sign(uz)*sg];
+   o.push(WF(sx,sz),FACEF(a[0],a[1]),A_do(.5,"idle_neutral_01",(oo,u)=>hands(oo,grip(cart,gs[0],gs[1]),u)),CART(cart,p,p[2]),A_do(.35,"idle_neutral_01",(oo,u)=>hands(oo,grip(cart,gs[0],gs[1]),1-u)));a=p}return o};
+ /* cửa 2 cánh mở ra ngoài (-x): người đứng giữa cửa phía ngoài, 2 tay nắm 2 tay nắm cửa, lùi dần theo cánh cửa */
+ const setDoor=(D,u)=>{D.A.rotation.y=-u*1.75;D.B.rotation.y=u*1.75};
+ const dHandles=D=>[D.A.localToWorld(V3(-40,1000,538)),D.B.localToWorld(V3(-40,1000,-538))];
+ const DOOR=(D,open)=>{const X0=D.x,dz=D.z,xa=X0-420,xb=X0-980;
+  return[WF(open?xa:xb,dz),FACEF(X0,dz),A_do(.5,"idle_neutral_01",(oo,u)=>hands(oo,dHandles(D),u)),
+   {t:0,s(o,dt){this.t+=dt;const u=Math.min(1,this.t/2.2),e=u*u*(3-2*u),v=open?e:1-e;setDoor(D,v);const H=fToH(xa+(xb-xa)*Math.min(1,v*1.15),dz);o.pos=[H[0],H[1]];
+     o.play(u<1?"walk":"idle_neutral_01",.2);o.A.walk.timeScale=open?-.6:.6;o.hook=oo=>hands(oo,dHandles(D),1);return u>=1}},
+   A_do(.35,"idle_neutral_01",(oo,u)=>hands(oo,dHandles(D),1-u))]};
+ const toDesk=via=>[SAY("Về bàn máy tính"),...(via||[W(DESK[0],AIS)]),W(DESK[0],DESK[1]),FACE(DESKF[0],DESKF[1]),SAY("Đứng tại bàn máy tính"),A_call(()=>{O.task=null;O.at="desk"})];
+ /* ---- thay xe phôi line k (0 = L4, 1 = L3): cổng trục sang line kia trước khi người vào ---- */
+ const swapCart=k=>{const cart=FS.CARTS[k],cx=cart.position.x,cz=cart.position.z;
+  const D=doors.reduce((b,d)=>Math.abs(d.z-cz)<Math.abs(b.z-cz)?d:b,doors[0]),X0=D.x,dz=D.z,xo=X0-735,xin=cx-235-290;
+  const SL=slots[k],e=SL.find(s=>!s.cart);if(!SL.some(s=>s.cart&&s.full))SL.forEach(s=>{if(s.cart){FS.fillCart(s.cart);s.full=1}});
+  const fsl=SL.filter(s=>s.cart&&s.full).sort((a,b)=>Math.abs(a.x-xo)-Math.abs(b.x-xo))[0],fc=fsl.cart,fx=fsl.x,fz=fsl.z,sz=Math.sign(fz-dz)||1;
+  const H0=fToH(X0-980,dz),p0=fromH(H0[0],H0[1]);
+  op.q.push(SAY("Xe phôi "+(k?"L3":"L4")+" hết: đi ra cửa bao che"),A_call(()=>{O.at="go";FS.avoid=k}),W(COLX,DESK[1]),W(COLX,p0[1]),
+   SAY("Chờ cổng trục sang line "+(k?"4":"3")),A_wait(()=>FS.away(k)),
+   SAY("Mở cửa bao che (2 tay)"),A_call(()=>{O.at="door"}),...DOOR(D,1),
+   SAY("2 tay nắm thành xe rỗng, kéo ra ngoài cửa"),WF(X0-200,dz),WF(xin,cz),...legs(cart,[cx,cz],[[xo,dz,1]]),
+   SAY("Đi ra sau, đẩy xe rỗng tới chỗ xếp xe"),...legs(cart,[xo,dz],[[xo,e.z],[e.x,e.z]]),A_call(()=>{e.cart=cart;e.full=0}),
+   SAY("Đẩy xe đầy phôi ra cửa"),WF(e.x+235+290,fz+sz*(415+290)),...legs(fc,[fx,fz],[[fx,dz],[xo,dz]]),
+   SAY("Đẩy xe đầy phôi vào vị trí gắp"),...legs(fc,[xo,dz],[[cx,cz]]),A_call(()=>{fsl.cart=null;FS.done(k,fc)}),
+   SAY("Ra ngoài, đóng cửa bao che (2 tay)"),WF(X0-200,dz),...DOOR(D,0),A_call(()=>{FS.avoid=null}),
+   ...toDesk([W(COLX,p0[1]),W(COLX,DESK[1])]))};
+ /* ---- thay tip máy tiện m ---- */
+ const tipJob=m=>{const b=TG4.bb(TGL.L[S.MACH.indexOf(m)].r),mx=(b[0][0]+b[1][0])/2,A=m.rowA,fy=A?b[0][1]-300:b[1][1]+300;
+  const go=A?[W(DESK[0],AIS),W(mx,AIS),W(mx,fy)]:[W(COLX,DESK[1]),W(COLX,ROADY),W(mx,ROADY),W(mx,fy)];
+  const back=A?[W(mx,AIS),W(DESK[0],AIS)]:[W(mx,ROADY),W(COLX,ROADY),W(COLX,DESK[1])];
+  op.q.push(SAY("Máy "+m.no+" đủ "+S.TIPN+" SP: đi thay tip"),A_call(()=>{O.at="go"}),...go,FACE(mx,A?b[0][1]+500:b[1][1]-500),
+   SAY("Thay tip máy "+m.no),A_call(()=>{O.at="tip"}),A_do(14,"work_table"),A_call(()=>{m.tipReq=0;m.tipCnt=0}),SAY("Thay tip xong, về bàn"),...toDesk(back))};
+ /* ---- (nút) người đi vào vùng cobot 1 đang chạy: vào vùng vàng (10%) -> vùng đỏ (dừng) -> ra; chỉ chế độ này mới hiện vùng camera ---- */
+ const demoJob=()=>{const c=S.COB[0],B=c.PL?[c.PL.B[0],c.PL.B[1]]:[-722,2564],xg=B[0]+1622,yy=B[1]-334,xy=B[0]+1050,xr=B[0]+450;
+  op.q.push(SAY("Đi vào vùng làm việc cobot 1"),A_call(()=>{O.at="demo";O.showZ=1}),W(DESK[0],AIS),W(xg,AIS),W(xg,yy),W(xy,yy),FACE(B[0],B[1]),
+   SAY("Đứng 5 s trong vùng vàng: cobot 1 chạy chậm 10%"),A_do(5,"idle_look_around_01"),
+   W(xr,yy),FACE(B[0],B[1]),SAY("Đứng 5 s trong vùng đỏ: cobot 1 dừng"),A_do(5,"idle_look_around_01"),
+   W(xy,yy),FACE(B[0],B[1]),SAY("Lùi ra vùng vàng 5 s: cobot 1 chạy lại 10%"),A_do(5,"idle_look_around_01"),
+   SAY("Ra ngoài vùng: cobot 1 chạy 100%"),W(xg,yy),W(xg,AIS),A_call(()=>{O.showZ=0}),...toDesk())};
+ /* ---- vùng camera AI ---- */
+ const mkZones=()=>{const R=TG4.root,Z0=-664;
+  const cam=TGL.cams.map(i=>{const b=TG4.bb(i);return[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2,b[0][2]]}).sort((a,b)=>a[0]-b[0]);
+  const CB=S.COB.filter(c=>c.PL).map(c=>({c:c.c,B:[c.PL.B[0]+2950*c.c,c.PL.B[1]]})).sort((a,b)=>a.B[0]-b.B[0]);
+  CB.forEach((o,i)=>{const B=o.B,x0=i?(CB[i-1].B[0]+B[0])/2:STRIP[0],x1=i<CB.length-1?(CB[i+1].B[0]+B[0])/2:STRIP[1],Y=[x0,x1,STRIP[2],STRIP[3]],objs=[];
+   const rect=(r,col,op_,dz)=>{const m=new w.Mesh(new w.PlaneGeometry(r[1]-r[0],r[3]-r[2]),new w.MeshBasicMaterial({color:col,transparent:!0,opacity:op_,depthWrite:!1,depthTest:!1,side:w.DoubleSide}));
+    m.position.set((r[0]+r[1])/2,(r[2]+r[3])/2,Z0+dz);m.renderOrder=8;m.raycast=()=>{};R.add(m);
+    const e=new w.LineSegments(new w.EdgesGeometry(m.geometry),new w.LineBasicMaterial({color:col,depthTest:!1,transparent:!0}));e.position.copy(m.position);e.renderOrder=9;R.add(e);objs.push(m,e);return m};
+   const y=rect(Y,0xf2c40f,.2,14),r=rect([B[0]-750,B[0]+750,B[1]-750,B[1]+750],0xe02020,.25,17);
+   /* camera gần nhất (theo x) soi xuống: 4 tia tới 4 góc vùng vàng */
+   const C=cam.length?cam.reduce((b,p)=>Math.abs(p[0]-B[0])<Math.abs(b[0]-B[0])?p:b,cam[0]):null;
+   if(C){const P=[];for(const xx of[Y[0],Y[1]])for(const yy of[Y[2],Y[3]])P.push(C[0],C[1],C[2],xx,yy,Z0+3);const g=new w.BufferGeometry;g.setAttribute("position",new w.Float32BufferAttribute(P,3));
+    const l=new w.LineSegments(g,new w.LineBasicMaterial({color:0xf2c40f,transparent:!0,opacity:.55}));R.add(l);objs.push(l)}
+   objs.forEach(m=>m.visible=!1);ZN[o.c]={B,Y,y,r,objs}})};
+ const zoneUpd=()=>{const p=op?fromH(op.pos[0],op.pos[1]):[1e9,1e9];
+  ZN.forEach((z,c)=>{if(!z)return;const dx=Math.abs(p[0]-z.B[0]),dy=Math.abs(p[1]-z.B[1]),inY=p[0]>=z.Y[0]&&p[0]<=z.Y[1]&&p[1]>=z.Y[2]&&p[1]<=z.Y[3],lv=dx<=750&&dy<=750?2:inY?1:0;
+   O.zone[c]=lv;S.spd[c]=lv===2?0:lv===1?.1:1;z.y.material.opacity=lv===1?.42:.16;z.r.material.opacity=lv===2?.5:.2;const v=!!O.showZ;if(z.objs[0].visible!==v)z.objs.forEach(m=>m.visible=v)})};
+ /* ---- bộ lập việc của người vận hành ---- */
+ const sched=()=>{if(!op||O.task||op.act||op.q.length)return;
+  for(const k of[0,1])if(FS&&FS.REQ[k]){O.task="cart"+k;swapCart(k);return}
+  const m=S.MACH.find(m=>m.tipReq);if(m){O.task="tip";tipJob(m);return}
+  if(O.demo){O.demo=0;O.task="demo";demoJob()}};
+ const init=()=>{O.ok=1;
+  const FG=f.getObjectByName("FEEDER");FA=FG&&FG.userData.api;FS=FA&&FA.fs;FEN=f.getObjectByName("FENCE17");
+  if(FEN&&FEN.userData.doors)doors=FEN.userData.doors.map(d=>({A:d.A,B:d.B,x:d.A.position.x,z:(d.A.position.z+d.B.position.z)/2}));
+  if(FA)for(const k of[0,1]){const pre=k?"PARK_L3_":"PARK_L4_";const SL=[];FA.XP.forEach((x,i)=>{const c=FA.carts[pre+i];if(c)SL.push({x:c.position.x,z:c.position.z,cart:c,full:1})});
+   if(SL.length){const xl=Math.max(...SL.map(s=>s.x));SL.push({x:xl+525,z:SL[0].z,cart:null,full:0})}slots[k]=SL}
+  op=mkOp();op.idle="idle_neutral_01";const H=toH(DESK[0],DESK[1]),Hf=toH(DESKF[0],DESKF[1]);op.place(H[0],H[1],yawTo(Hf[0]-H[0],Hf[1]-H[1]));O.at="desk";
+  mkZones();mkUI()};
+ const stepAll=dt=>{zoneUpd();S.step(dt);if(op)runOp(op,dt);sched()};
+ /* ---- xem nhanh: tua nhanh tới thời điểm sự kiện rồi đưa camera tới ---- */
+ const fly=(p,t)=>{try{const M=TG4.root.matrixWorld,a=new w.Vector3(...p).applyMatrix4(M),b=new w.Vector3(...t).applyMatrix4(M);if(window.L4FLY)window.L4FLY(a.toArray(),b.toArray())}catch(e){}};
+ const edge=re=>{let seen=!1;return()=>{const m=re.test(S.COB[0].st);if(!m)seen=!0;return seen&&m}};
+ const C1=()=>{const c=S.COB[0];return c.PL?c.PL.B:[-722,2564,-164]};
+ const SC={
+  pick:{lab:"Cobot gắp phôi mới",go(){return{cond:edge(/kẹp phôi trên băng tải/),view:()=>{const B=C1();return[[B[0]-900,B[1]-1700,1100],[B[0]+300,B[1]+250,-100]]}}}},
+  flip:{lab:"Cobot đảo đầu phôi",go(){return{cond:edge(/đảo đầu/),view:()=>{const B=C1();return[[B[0]-1900,B[1]-1700,1500],[B[0],B[1]-250,0]]}}}},
+  out:{lab:"Cobot gắp SP ra",go(){return{cond:edge(/kẹp giữa SP/),view:()=>{const B=C1();return[[B[0]-1900,B[1]-1700,1500],[B[0],B[1]-250,0]]}}}},
+  gauge:{lab:"Kiểm tra dưỡng",go(){const g0=S.gaugeT;return{cond:()=>S.gaugeT&&S.gaugeT!==g0,view:()=>{const b=TG4.bb(TGL.C[S.gaugeT?S.gaugeT.i:0].r),cx=(b[0][0]+b[1][0])/2;return[[cx-700,1750,650],[cx,2600,-120]]}}}},
+  cart:{lab:"Xe phôi hết",go(){if(FS)FS.nearEmpty(0);return{cond:()=>O.at==="go"&&/cart/.test(O.task||""),view:()=>[[-5600,1500,2600],[-3000,4300,-200]]}}},
+  zone:{lab:"Người vào vùng cobot",go(){O.demo=1;return{cond:()=>O.at==="demo",view:()=>{const B=C1();return[[B[0]+500,B[1]-2700,5000],[B[0]+200,B[1]-400,-650]]}}}}};
+ const start=key=>{const sc=SC[key].go();O.ff={cond:sc.cond,view:sc.view,t:0,max:400,key}};
+ const mkUI=()=>{};/* UI cũ bỏ: dùng l4ui (#nmsg) */
+ const showSt=dt=>{stT+=dt;if(stT<.3)return;stT=0;try{
+   const zs=O.zone.map((l,c)=>"C"+(c+1)+(l===2?" DỪNG":l===1?" 10%":" 100%")).join(" · ");
+   if(!stEl){const p=document.getElementById("sim");if(p){const r=document.createElement("div");r.className="ctrow";r.innerHTML='<b>Người vận hành L4</b><span class="v" style="font-size:.85em;text-align:right"></span>';p.appendChild(r);stEl=r.querySelector("span")}}
+   const txt=O.st+" · vùng AI: "+zs+(O.ff?" · đang tua nhanh…":"");if(stEl)stEl.textContent=txt}catch(e){}};
+ O.frame=dt=>{if(!O.ok)init();
+  if(O.ff){const F=O.ff;let n=0;while(n<300&&!F.cond()&&F.t<F.max){FEEDSIM(.05);stepAll(.05);F.t+=.05;n++}
+   if(F.cond()||F.t>=F.max){O.ff=null;const v=F.view();fly(v[0],v[1])}showSt(1);return}
+  stepAll(dt);showSt(dt)};
+ window.L4Q={SC,start,tgn:i=>{try{return TG4.T[i].n}catch(e){}}}; O.start=start;O.SC=SC;O.op=()=>op;O.slots=slots;O.ZN=ZN;O.fromH=fromH;
+ return O})();
+/*__L4ODBG__*/
+
+
+let first=!0;
+return function(dt){if(!first&&dt<=0){for(const fl of FL)bakedFix(fl);return}first=!1;/* khi dừng mô phỏng vẫn ẩn phôi ghi sẵn trên băng tải cấp phôi */
+ for(const fl of FL){if(fl.off)continue;flowStep(fl,dt);bakedFix(fl);if(fl.cleat)fl.cleat.upd(dt)}L3PFIX();
+ feeder(dt);
+ for(const op of GOP)runOp(op,dt);
+ for(const op of FIN){op.tick();runOp(op,dt)}
+ OP3(dt);XRr(dt);FEEDSIM(dt);TG4SIM(dt);
+}})();
+let f0=Array.from({length:24},()=>new P),y2=(t,x,G,B,g,L)=>{let A=t*k0+B+g*3,I=x*k0+B+g*3;return n2(U[A]+(U[I]-U[A])*G,U[A+1]+(U[I+1]-U[A+1])*G,U[A+2]+(U[I+2]-U[A+2])*G,L)},h2={R:-25,L:25},p1=0;function l2(t,x,G,B,g){let L=O1+x*U1;for(let Y=0;Y<24;Y++)y2(G,B,g,L,Y,f0[Y]);let[A,I,D,Z,q,b0]=f0;for(let[Y,r0]of Object.entries(t.rest))t.B[Y].quaternion.copy(r0);let G0=I.clone().sub(A);G0.y=0,G0.normalize(),t.root.position.set(A.x,0,A.z),t.root.rotation.set(0,Math.atan2(G0.x,G0.z),0),t.root.updateMatrixWorld(!0),X0(t.B.Spine,d0(t.B.Neck),Z.clone().sub(D));{let Y=new P(0,1,0).applyQuaternion(t.B.Head.getWorldQuaternion(new w.Quaternion).multiply(t.restHeadInv));X0(t.B.Neck,d0(t.B.Neck).add(Y),q.clone().sub(Z))}[["R",6],["L",11]].forEach(([Y,r0])=>{p1=Math.max(p1,c2(t.B[Y+"_UpperArm"],t.B[Y+"_Forearm"],t.B[Y+"_Hand"],f0[r0+2],f0[r0+1])),X0(t.B[Y+"_Hand"],d0(t.B[Y+"_Finger2"]),f0[r0+3].clone().sub(f0[r0+2]))});let $0=new P(1,0,0).applyQuaternion(t.root.quaternion);[["R",16],["L",20]].forEach(([Y,r0])=>{let W1=f0[r0+2].clone().addScaledVector($0,h2[Y]*O);W1.y+=.042;let v2=f0[r0+1].clone().add(G0.clone().multiplyScalar(.2));c2(t.B[Y+"_Thigh"],t.B[Y+"_Calf"],t.B[Y+"_Foot"],W1,v2),X0(t.B[Y+"_Foot"],d0(t.B[Y+"_Toe0"]),f0[r0+3].clone().sub(f0[r0+2]))})}H1.forEach(t=>{t.root.updateMatrixWorld(!0)});let C0={t:0,run:!0,speed:1,T:y1},V2=new P,q2=new w.Quaternion,p2=1935930,g2=11893248;function S2(t,x){x=(x+t.toff)%y1,l1=t.dz;let G=x*u2,B=Math.floor(G)%m1,g=(B+1)%m1,L=G-Math.floor(G);t.ops.forEach((D,Z)=>l2(D,Z,B,g,L));let A=Math.round(G)%m1,I=A*k0;for(let D=0;D<D1;D++){let Z=I+Y1+D*8,q=U[Z],b0=t.pool[D];if(q<0||q>2){b0.visible=!1;continue}b0.visible=!0,b0.geometry=Q[q].geometry,b0.material=Q[q].material,b0.position.set(U[Z+1],U[Z+2],U[Z+3]),b0.quaternion.set(U[Z+4]/32767,U[Z+5]/32767,U[Z+6]/32767,U[Z+7]/32767).normalize();if(t.hide&&t.hide(b0))b0.visible=!1}o2.forEach((D,Z)=>{let q=t.lathe[D],b0=U[B*k0+h1+Z],G0=U[g*k0+h1+Z];q.door.position.x=b0+(G0-b0)*L,U[I+Z1+Z]===1&&(q.chuck.rotation.x=x*45%(Math.PI*2));let $0=U[I+X1+Z]===1,Y=t.lampMats;Y["LAMPG"+D]&&Y["LAMPG"+D].emissive.setHex($0?p2:0),Y["LAMPA"+D]&&Y["LAMPA"+D].emissive.setHex($0?0:g2)}),t.gauges.forEach((D,Z)=>{if(!D)return;let q=I+K1+Z*7;D.position.set(U[q],U[q+1],U[q+2]),D.quaternion.set(U[q+3]/32767,U[q+4]/32767,U[q+5]/32767,U[q+6]/32767).normalize()}),t.liftMov&&(t.liftMov.position.y=U[I+s2])}function g1(t){n1.forEach(x=>{x.off||S2(x,t)}),l1=0}function x2(t){let x=C0.run?Math.min(t,.05)*C0.speed:0;C0.t=(C0.t+x*(52.5/45))%y1,g1(C0.t);for(let G of Z0.mixers)G.update(x);XU(x)}g1(0);let S1=new w.Raycaster,E0=new w.Vector2,_=new b2.TransformControls(d,i.domElement);_.setMode("translate"),_.showY=!1,_.setSize(.8),_.addEventListener("dragging-changed",t=>{a.enabled=!t.value}),r.add(_.getHelper?_.getHelper():_);let V=null,P1=[],w2=t=>{for(;t;){if(t.userData&&t.userData.obj&&v.includes(t))return t;t=t.parent}return null};function k1(t){let x=i.domElement.getBoundingClientRect();if(E0.set((t.clientX-x.left)/x.width*2-1,-((t.clientY-x.top)/x.height)*2+1),window.__proj&&window.__proj!=="P"){let G=new P(E0.x,E0.y,-1).unproject(d),B=new P(E0.x,E0.y,1).unproject(d);S1.set(G,B.sub(G).normalize())}else S1.setFromCamera(E0,d);for(let G of S1.intersectObjects(v.filter(B=>B.visible),!0)){if(G.object.isLineSegments||!G.object.visible)continue;let B=w2(G.object);if(B)return B}return null}function N1(t,x){let G=new w.Color(x);if(t.userData.obj==="obj.op"){q0.light.copy(G);return}if(!t.userData.own){let A=new Map;t.traverse(I=>{!I.isMesh||Array.isArray(I.material)||I.isSkinnedMesh||(A.has(I.material)||A.set(I.material,I.material.clone()),I.material=A.get(I.material))}),t.userData.own=[...A.values()]}let B=t.userData.own.filter(A=>A.color&&!A.transparent&&!A.map&&!/^LAMP/.test(A.name));if(!B.length)return;let g=t.userData.mainSet;if(!g){if(g=B.filter(A=>(A.color.getHSL(n),A.userData.main||n.h>.4&&n.h<.56&&n.s>.2)),!g.length){let A=null,I=-1;t.traverse(D=>{if(D.isMesh&&B.includes(D.material)){let Z=D.geometry.attributes.position.count;Z>I&&(I=Z,A=D.material)}}),g=[A]}t.userData.mainSet=g,g.forEach(A=>{A.color.getHSL(n),A.userData.l0=n.l})}let L=Math.max(...g.map(A=>A.userData.l0));g.forEach(A=>{A.color.copy(G).multiplyScalar(Math.max(.4,Math.min(1.2,A.userData.l0/L))),A.metalness>.5&&(A.metalness=.25,A.roughness=.5)})}function N0(t,x){t.userData.moved=!0,t.updateMatrixWorld(!0);let G=new w.Box3().setFromObject(t).getCenter(new P);t.parent.worldToLocal(G);let B=new w.Matrix4().makeTranslation(G.x,0,G.z).multiply(x).multiply(new w.Matrix4().makeTranslation(-G.x,0,-G.z));t.matrix.premultiply(B),t.matrix.decompose(t.position,t.quaternion,t.scale),t.updateMatrixWorld(!0)}let j0=o("ctx");function j1(t,x,G){V=t,j0.style.display="block",j0.style.left=Math.min(x,innerWidth-300)+"px",j0.style.top=Math.min(G,innerHeight-330)+"px",j0.querySelector("h5").textContent=y.t(t.userData.obj)+(t.userData.n?" "+t.userData.n:"")}let v0=()=>{j0.style.display="none"},T0=null;i.domElement.addEventListener("pointerdown",t=>{T0=[t.clientX,t.clientY,t.button]}),i.domElement.addEventListener("pointerup",t=>{if(!T0)return;let x=Math.hypot(t.clientX-T0[0],t.clientY-T0[1])>5,G=T0[2];if(T0=null,!x){if(G===2){let B=k1(t);B?j1(B,t.clientX,t.clientY):(v0(),x1.onEmpty&&x1.onEmpty(t))}else if(G===0&&(v0(),_.object&&!_.dragging)){let B=k1(t);B&&B!==_.object?_.attach(B):B||_.detach()}}}),i.domElement.addEventListener("contextmenu",t=>t.preventDefault()),o("ctxColor").oninput=t=>V&&N1(V,t.target.value),o("ctxHide").onclick=()=>{V&&(V.visible=!1,P1.push(V),_.object===V&&_.detach()),v0()},o("ctxShow").onclick=()=>{P1.splice(0).forEach(t=>t.visible=!0),v0()},o("ctxMove").onclick=()=>{V&&_.attach(V),v0()},o("ctxRotL").onclick=()=>V&&N0(V,new w.Matrix4().makeRotationY(Math.PI/2)),o("ctxRotR").onclick=()=>V&&N0(V,new w.Matrix4().makeRotationY(-Math.PI/2)),o("ctxMirX").onclick=()=>V&&N0(V,new w.Matrix4().makeScale(-1,1,1)),o("ctxMirZ").onclick=()=>V&&N0(V,new w.Matrix4().makeScale(1,1,-1)),o("ctxDone").onclick=()=>{_.detach(),v0()},addEventListener("keydown",t=>{t.key==="Escape"&&(_.detach(),v0())});let J0=(t,x,G)=>[(Q0.x+t)*O,G*O,(Q0.z+x)*O],z2={pos:[.3,31,14.5],tgt:[.3,0,-9.8]},M2={cell:{pos:J0(-1300,5200,3600),tgt:J0(1300,1860,1e3)},aisle:{pos:J0(-1100,1860,2300),tgt:J0(1300,1860,1e3)}},x1={recolor:N1,openMenu:j1,pivotOp:N0};return{UNI:q0,HOME:z2,VIEWS:M2,sim:C0,tick:x2,apply:g1,OBJ:v,floor:e,ops:H1,lathe:$,pool:C,reach:()=>p1,api:x1}}return L2(_2);})();
+
+const TEST = new URLSearchParams(location.search).has('test');
+controls.maxPolarAngle = Math.PI / 2 - 0.03; controls.minDistance = 0.02; controls.maxDistance = 150; controls.zoomSpeed = 1.6; camera.near = 0.05; camera.far = 400; camera.updateProjectionMatrix();
+const M = await FAC.build({ scene, camera, controls, renderer, label, t, fmt, $ }); window.L4FLY=(p,q)=>flyTo({pos:p,tgt:q});/* bản "Line 3,4 FP": chỉ giữ Line 3 + Line 4. Xoá mọi thứ nằm ở phía Line 2, Line 1 và các line khác (toạ độ cục bộ xưởng f: z < ZC).
+   Ranh giới ZC = giữa vạch biên Line 3 (y 16649) và Line 2 (y 17577). Chạy ngay sau FAC.build (trước khi dựng cây giao diện). */
+(function(scene,HOME){try{
+ const R=scene.getObjectByName("L4_TG");if(!R)return;const f=R.parent;scene.updateMatrixWorld(!0);
+ const T=THREE,V=new T.Vector3,ZC=-10100;
+ const zr=(m,M)=>{const g=m.geometry;if(!g||!g.attributes||!g.attributes.position)return null;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(M||m.matrixWorld);
+  const a=f.worldToLocal(b.min.clone()),c=f.worldToLocal(b.max.clone());return[Math.min(a.z,c.z),Math.max(a.z,c.z)]};
+ const objZ=o=>{let z0=1e18,z1=-1e18,n=0;o.traverse(m=>{if(!(m.isMesh||m.isLine||m.isPoints))return;if(m.isInstancedMesh)return;const r=zr(m);if(!r)return;z0=Math.min(z0,r[0]);z1=Math.max(z1,r[1]);n++});return n?[z0,z1]:null};
+ const out=r=>r&&(r[0]+r[1])/2<ZC;
+ const rm=[];
+ /* lọc theo từng mesh (bỏ mesh có tâm ở phía line 1/2), instanced: ẩn từng instance */
+ const cut=o=>{if(o===R)return;
+  if(o.isInstancedMesh){const M=new T.Matrix4,W=new T.Matrix4,Z=new T.Matrix4().makeScale(0,0,0);let ch=0;
+   for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);W.multiplyMatrices(o.matrixWorld,M);if(out(zr(o,W))){o.setMatrixAt(i,Z);ch=1}}if(ch)o.instanceMatrix.needsUpdate=!0;return}
+  if(o.isMesh||o.isLine||o.isPoints){if(out(zr(o)))rm.push(o);return}
+  const r=objZ(o);if(r&&r[1]<ZC&&!hasInst(o)){rm.push(o);return}
+  [...o.children].forEach(cut)};
+ const hasInst=o=>{let h=0;o.traverse(m=>{if(m.isInstancedMesh)h=1});return h};
+ [...f.children].forEach(c=>{if(c===R)return;if(/^(FEEDER2|FENCE17B|L12_)/.test(c.name)){rm.push(c);return}cut(c)});
+ /* người, nhóm ngoài xưởng (cùng cấp f) */
+ scene.children.forEach(c=>{if(c===f||c.isLight||c.name==="floor")return;c.getWorldPosition(V);const p=f.worldToLocal(V.clone());if(Math.abs(p.x)+Math.abs(p.z)<1)return;if(p.z<ZC)rm.push(c)});
+ rm.forEach(o=>o.parent&&o.parent.remove(o));
+ /* quét lại mỗi giây: SP / người do mô phỏng line 1-2 sinh thêm sau khi cắt */
+ const sweep=()=>{rm.length=0;f.updateMatrixWorld(!0);[...f.children].forEach(c=>{if(c!==R)cut(c)});
+  scene.children.forEach(c=>{if(c===f||c.isLight||c.name==="floor")return;const r=objZ(c);if(r&&(r[0]+r[1])/2<ZC)rm.push(c)});rm.forEach(o=>o.parent&&o.parent.remove(o))};
+ sweep();setInterval(sweep,1000);
+ /* nền: thu về dải Line 3-4 */
+ const fl=scene.getObjectByName("floor");
+ if(fl&&fl.geometry){const r=zr(fl);if(r&&r[0]<ZC){const k=(r[1]-ZC)/(r[1]-r[0]);
+  /* trục của nền ứng với z cục bộ f: thử co theo trục y hình học (mặt phẳng xoay -90° quanh x) rồi bù vị trí */
+  const g=fl.geometry.clone();g.computeBoundingBox();const bb=g.boundingBox,ay=(bb.max.y-bb.min.y)>(bb.max.z-bb.min.z)?"y":"z";
+  const pos=g.attributes.position;const lo=bb.min[ay],hi=bb.max[ay];
+  /* chọn đầu giữ lại: đầu có z cục bộ f lớn */
+  const P0=f.worldToLocal(fl.localToWorld(ay==="y"?new T.Vector3(0,hi,0):new T.Vector3(0,0,hi)));const keepHi=P0.z>(r[0]+r[1])/2;
+  for(let i=0;i<pos.count;i++){const v=pos[ay==="y"?"getY":"getZ"](i);const nv=keepHi?hi-(hi-v)*k:lo+(v-lo)*k;ay==="y"?pos.setY(i,nv):pos.setZ(i,nv)}
+  pos.needsUpdate=!0;g.computeBoundingBox();g.computeBoundingSphere();fl.geometry=g}}
+ /* góc nhìn mặc định: khung Line 3 + Line 4 */
+ if(HOME){const c=f.localToWorld(new T.Vector3(2500,0,-3400)),o=f.localToWorld(new T.Vector3(2500,0,-3400+18000)).sub(c);
+  const tg=[c.x,c.y,c.z],up=24;HOME.tgt=tg;HOME.pos=[c.x+o.x*1.05,c.y+up,c.z+o.z*1.05]}
+}catch(e){console.error("L34",e)}})(scene,M.HOME);try{flyTo(M.HOME)}catch(e){}
+const HOME = M.HOME, sim = M.sim; try{window.NUI_INIT({scene,camera,controls,renderer,sim,HOME,setRun,flyTo,setView})}catch(e){console.error(e)}
+const STEPS = [];
+if (TEST) flyTo = v => setView(v);
+
+/* ---- display controls: sharpness, brightness, hide header ---- */
+const DISP = { q: 1.5, b: 1 };
+try { DISP.q = +localStorage.getItem('disp-q') || DISP.q; DISP.b = +localStorage.getItem('disp-b') || DISP.b; } catch (e) {}
+let EXPOSURE = renderer.toneMappingExposure;
+function resize() {
+  const w = innerWidth, h = innerHeight, gl = renderer.getContext(), dpr = Math.max(1, devicePixelRatio || 1);
+  const side = Math.min(4096, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0]);
+  let pr = Math.max(Math.min(dpr * DISP.q, side / Math.max(w, h), Math.sqrt(8.3e6 / (w * h))), Math.min(1, dpr));
+  for (let i = 0; i < 4; i++) { renderer.setPixelRatio(pr); renderer.setSize(w, h);
+    if (gl.drawingBufferWidth >= Math.floor(w * pr) - 1 && gl.drawingBufferHeight >= Math.floor(h * pr) - 1) break; pr *= 0.8; }
+  labelRenderer.setSize(w, h); camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix();
+}
+function setSharp(q) { DISP.q = q; try { localStorage.setItem('disp-q', q); } catch (e) {} resize(); document.querySelectorAll('[data-q]').forEach(b => b.classList.toggle('on', +b.dataset.q === q)); }
+function setBright(b) { DISP.b = b; try { localStorage.setItem('disp-b', b); } catch (e) {}
+  renderer.toneMappingExposure = EXPOSURE * b; scene.environmentIntensity = b;
+  scene.traverse(o => { if (o.isLight) { o.userData.i0 ??= o.intensity; o.intensity = o.userData.i0 * b; } });
+  const r = $('rngBright'); if (r) { r.value = Math.round(b * 100); $('valBright').textContent = Math.round(b * 100) + '%'; } }
+function togglePanels() { document.body.classList.toggle('nopanel'); }
+function wireDisplay() {
+  document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => setSharp(+b.dataset.q)); setSharp(DISP.q); setBright(DISP.b);
+  $('rngBright').oninput = e => setBright(e.target.value / 100); $('btnDisp').onclick = () => $('disp').classList.toggle('open');
+}
+addEventListener('resize', resize);
+addEventListener('keydown', e => { if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'h' || e.key === 'H') togglePanels(); else if (e.key === 'k' || e.key === 'K') setRun(!sim.run); else if (e.key === 'Escape') $('disp').classList.remove('open'); });
+let fpsAcc = 0, fpsN = 0;
+function fpsGuard(dt) { if (navigator.webdriver || DISP.q <= 1 || performance.now() < 5000) return; fpsAcc += dt; fpsN++; if (fpsAcc < 3) return;
+  const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (fps >= 24) return;
+  DISP.q = DISP.q > 1.5 ? 1.5 : 1; resize(); document.querySelectorAll('[data-q]').forEach(b => b.classList.toggle('on', +b.dataset.q === DISP.q));
+  const el = $('toast'); el.textContent = t('disp.auto'); el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 6000); }
+
+/* ---- run / speed (header) ---- */
+function setRun(on) { sim.run = on; $('btnRun').textContent = t(on ? 'sim.pause' : 'sim.run'); $('btnRun').classList.toggle('on', on); }
+function buildSimUI() {
+  $('speedBtns').innerHTML = [0.5, 1, 2, 4].map(v => `<button data-sp="${v}" class="${v === sim.speed ? 'on' : ''}">×${v}</button>`).join('');
+  $('speedBtns').querySelectorAll('button').forEach(b => b.onclick = () => { sim.speed = +b.dataset.sp; $('speedBtns').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('btnRun').onclick = () => setRun(!sim.run); setRun(sim.run);
+}
+function onLang(l) { wireDisplay(); buildSimUI(); buildColPanel(); buildCube();
+  $('helpTable').insertAdjacentHTML('beforeend', [['K', t('sim.run') + ' / ' + t('sim.pause')], ['H', t('ui.panels')], ['C', TX('col')], ['P / I / O', TX('proj')], ['L', TX('lang')], ['🖱', TX('mouse')]].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')); }
+function onFlows(on) {}
+function onTheme(th) { M.floor.material.color.set(th === 'dark' ? 0x0d6a07 : 0x129009); EXPOSURE = 1.05; setBright(DISP.b); }
+function update(dt, time) { fpsGuard(dt); M.tick(dt); }
+setTimeout(() => { wireDisplay(); buildSimUI(); resize();
+  window.__sim = { ready: true, set: tt => { sim.run = false; sim.t = tt; M.apply(tt); }, state: () => ({ t: sim.t, T: sim.T, reach: M.reach() }) }; }, 0);
+
+/* ===== colour panel (left), mouse handling, view selector, projections (ported from vnhn-2d-to-3d) ===== */
+const TXD = {
+  col: { vi: 'Màu sắc', en: 'Colours', ja: '色' }, proj: { vi: 'Phối cảnh / Trục đo / Xiên góc cân', en: 'Perspective / Isometric / Oblique', ja: '透視 / 等角 / 斜投影' },
+  lang: { vi: 'Đổi ngôn ngữ', en: 'Language', ja: '言語' },
+  mouse: { vi: 'Kéo trái: xoay · Lăn: zoom · Giữ lăn/kéo phải: di chuyển · Bấm phải vào máy: menu máy · Bấm phải chỗ trống: khối hướng nhìn', en: 'Left drag: rotate · Wheel: zoom · Middle/right drag: move · Right-click a machine: machine menu · Right-click empty space: view selector', ja: '左ドラッグ:回転 · ホイール:ズーム · 中/右ドラッグ:移動 · 機械を右クリック:メニュー · 空白を右クリック:視点キューブ' },
+  machine: { vi: 'Máy (tất cả)', en: 'Machines (all)', ja: '機械(全体)' }, mop: { vi: 'Độ đục máy', en: 'Machine opacity', ja: '機械の不透明度' },
+  floor: { vi: 'Sàn', en: 'Floor', ja: '床' }, lines: { vi: 'Vạch kẻ sàn', en: 'Floor lines', ja: '床ライン' }, bg: { vi: 'Nền', en: 'Background', ja: '背景' },
+  uL: { vi: 'Áo: vai + tay', en: 'Jacket: shoulders + sleeves', ja: '上着:肩・袖' }, uD: { vi: 'Áo thân dưới + quần', en: 'Jacket body + trousers', ja: '上着胴・ズボン' }, uR: { vi: 'Viền / sọc đỏ', en: 'Red piping', ja: '赤ライン' },
+  helm: { vi: 'Mũ', en: 'Cap', ja: '帽子' }, reset: { vi: 'Màu mặc định', en: 'Default colours', ja: '既定の色' },
+  front: { vi: 'Trước', en: 'Front', ja: '前' }, back: { vi: 'Sau', en: 'Back', ja: '後' }, left: { vi: 'Trái', en: 'Left', ja: '左' }, right: { vi: 'Phải', en: 'Right', ja: '右' }, top: { vi: 'Trên', en: 'Top', ja: '上' }, bottom: { vi: 'Dưới', en: 'Bottom', ja: '下' },
+  P: { vi: 'Phối cảnh', en: 'Perspective', ja: '透視' }, I: { vi: 'Trục đo', en: 'Isometric', ja: '等角' }, O: { vi: 'Xiên góc cân', en: 'Oblique', ja: '斜投影' }, close: { vi: 'Đóng', en: 'Close', ja: '閉じる' },
+  cubeHint: { vi: 'Bấm mặt / cạnh / góc để xoay tới hướng đó', en: 'Click a face / edge / corner to turn the view', ja: '面・辺・角をクリックで視点変更' },
+};
+const TX = k => (TXD[k] && (TXD[k][document.documentElement.lang] || TXD[k].en)) || k;
+const colCss = document.createElement('style'); colCss.textContent = `
+#colp{position:fixed;left:1rem;top:1rem;z-index:6;width:17.5rem;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:.6rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.12);font:700 .9375rem var(--font)}
+#colp h4{margin:0;padding:.6rem .8rem;font:800 1rem var(--font);display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+#colp .rows{padding:0 .8rem .7rem} #colp.min .rows{display:none}
+#colp .r{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.35rem 0} #colp input[type=color]{width:3rem;height:1.9rem;border:1px solid var(--line);border-radius:.3rem;padding:0;background:none;cursor:pointer}
+#colp input[type=range]{width:7rem} #colp button{width:100%;margin-top:.4rem;height:2.2rem;border-radius:.45rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .9375rem var(--font);cursor:pointer}
+body.nopanel #colp,body.nopanel #vsel{display:none}
+#vsel{position:fixed;right:1rem;top:8rem;z-index:7;width:19.75rem;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.15);display:none;padding:.5rem;font:700 .875rem var(--font);color:var(--fg)}
+#vsel.open{display:block} #vsel canvas{display:block;margin:0 auto;cursor:pointer} #vsel .b{display:flex;gap:.3rem;margin-top:.4rem} #vsel .b button{flex:1;height:2.2rem;border-radius:.4rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .875rem var(--font);cursor:pointer}
+#vsel .b button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)} #vsel p{margin:.35rem 0 0;color:var(--muted);font-weight:700;font-size:.875rem;text-align:center}`;
+document.head.appendChild(colCss);
+
+/* ---- colour targets ---- */
+const COLS = { machine: [], lines: [], helm: [] }, TEALREF = new THREE.Color(0x0ba8a5).getHSL({});
+{ const hsl = {}, seen = new Set();
+  scene.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) { if (seen.has(m) || !m.color) continue; seen.add(m);
+    if (o.isSkinnedMesh) { if (/helmet/.test(m.name)) COLS.helm.push(m); continue; }
+    if (m === M.floor.material) continue;
+    if (m.isMeshBasicMaterial) { m.color.getHSL(hsl); if (hsl.l > 0.9) COLS.lines.push(m); continue; }
+    if (/^LAMP/.test(m.name)) continue;
+    m.color.getHSL(hsl); if (hsl.h > 0.44 && hsl.h < 0.54 && hsl.s > 0.4 && hsl.l > 0.08) { m.userData.k = hsl.l / TEALREF.l; m.userData.op0 = m.opacity; m.userData.tr0 = m.transparent; COLS.machine.push(m); } } }); }
+const DEF = { machine: '#0ba8a5', floor: '#129009', lines: '#ffffff', bg: '', uL: '#' + M.UNI.light.getHexString(), uD: '#' + M.UNI.dark.getHexString(), uR: '#' + M.UNI.red.getHexString(), helm: '#c4c7ca', mop: 100 };
+const CUR = { ...DEF };
+function applyCol(k, v) {
+  CUR[k] = v; const c = new THREE.Color(v);
+  if (k === 'machine') COLS.machine.forEach(m => m.color.copy(c).multiplyScalar(m.userData.k));
+  else if (k === 'floor') M.floor.material.color.copy(c);
+  else if (k === 'lines') COLS.lines.forEach(m => m.color.copy(c));
+  else if (k === 'bg') $('c3d').style.background = v;
+  else if (k === 'uL') M.UNI.light.copy(c); else if (k === 'uD') M.UNI.dark.copy(c); else if (k === 'uR') M.UNI.red.copy(c);
+  else if (k === 'helm') COLS.helm.forEach(m => m.color.copy(c));
+  else if (k === 'mop') COLS.machine.forEach(m => { const o = v / 100; m.opacity = Math.min(m.userData.op0, o); m.transparent = m.userData.tr0 || o < 1; m.depthWrite = o >= 1 || !m.transparent ? true : false; m.needsUpdate = true; });
+}
+function buildColPanel() {
+  let p = $('colp'); const min = p ? p.classList.contains('min') : false; if (p) p.remove();
+  p = document.createElement('div'); p.id = 'colp'; if (min) p.classList.add('min');
+  const bgNow = CUR.bg || getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#eef1f5';
+  const row = k => `<div class="r"><span>${TX(k)}</span><input type="color" data-k="${k}" value="${k === 'bg' ? (/^#/.test(bgNow) ? bgNow.slice(0, 7) : '#eef1f5') : CUR[k]}"></div>`;
+  p.innerHTML = `<h4><span>🎨 ${TX('col')}</span><span id="colMin">${min ? '▸' : '▾'}</span></h4><div class="rows">${['machine'].map(row).join('')}
+    <div class="r"><span>${TX('mop')}</span><input type="range" min="15" max="100" value="${CUR.mop}" data-k="mop"></div>
+    ${['floor', 'lines', 'bg', 'uL', 'uD', 'uR', 'helm'].map(row).join('')}<button id="colReset">${TX('reset')}</button></div>`;
+  document.body.appendChild(p);
+  p.querySelectorAll('input').forEach(i => i.oninput = e => applyCol(i.dataset.k, i.type === 'range' ? +i.value : i.value));
+  p.querySelector('h4').onclick = () => { p.classList.toggle('min'); $('colMin').textContent = p.classList.contains('min') ? '▸' : '▾'; };
+  $('colReset').onclick = () => { Object.keys(DEF).forEach(k => DEF[k] !== '' && applyCol(k, DEF[k])); CUR.bg = ''; $('c3d').style.background = ''; buildColPanel(); };
+}
+addEventListener('keydown', e => { if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'c' || e.key === 'C') { const p = $('colp'); p && p.querySelector('h4').onclick(); }
+  else if (e.key === 'l' || e.key === 'L') { const L = ['en', 'vi', 'ja'], i = L.indexOf(document.documentElement.lang); const b = document.querySelector(`#langseg button[data-lang="${L[(i + 1) % 3]}"]`); b && b.click(); }
+  else if ('pPiIoO'.includes(e.key) && e.key.length === 1) setProj(e.key.toUpperCase()); });
+
+/* ---- mouse: left = rotate, wheel = zoom to cursor, middle / right drag = move (follows the cursor exactly) ---- */
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: -1, RIGHT: -1 }; controls.enablePan = false; controls.zoomToCursor = true;
+{ const el = renderer.domElement; let pan = null;
+  el.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+  el.addEventListener('pointerdown', e => { if (e.button !== 1 && e.button !== 2) return; pan = { x: e.clientX, y: e.clientY, id: e.pointerId }; { const rc = el.getBoundingClientRect(), nd = new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), ray = new THREE.Raycaster(); ray.setFromCamera(nd, camera); const hp = new THREE.Vector3(); if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hp)) { const fw = new THREE.Vector3(); camera.getWorldDirection(fw); pan.depth = Math.max(0.3, hp.sub(camera.position).dot(fw)); } } el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (!pan || e.pointerId !== pan.id) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y; pan.x = e.clientX; pan.y = e.clientY;
+    const d = pan.depth || camera.position.distanceTo(controls.target), per = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / el.clientHeight;
+    const r = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), u = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    const off = r.multiplyScalar(-dx * per).add(u.multiplyScalar(dy * per)); camera.position.add(off); controls.target.add(off); el.style.cursor = 'move'; });
+  const end = e => { if (pan && e.pointerId === pan.id) { pan = null; el.style.cursor = ''; } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
+
+/* ---- projections: P perspective · I isometric (parallel) · O oblique (cabinet, 45°, 0.5), always at the current viewing angle ---- */
+let PROJ = 'P'; window.__proj = 'P';
+function setProj(k) { PROJ = k; window.__proj = k; document.querySelectorAll('#vsel [data-proj]').forEach(b => b.classList.toggle('on', b.dataset.proj === k)); }
+const SH = new THREE.Matrix4();
+function projFrame() {
+  camera.updateProjectionMatrix(); if (PROJ === 'P') return;
+  const d = camera.position.distanceTo(controls.target), h = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), w = h * camera.aspect;
+  camera.projectionMatrix.makeOrthographic(-w / 2, w / 2, h / 2, -h / 2, -400, 400);
+  if (PROJ === 'O') { const a = Math.PI / 4, kc = 0.5 * Math.cos(a), ks = 0.5 * Math.sin(a); SH.set(1, 0, -kc, -kc * d, 0, 1, -ks, -ks * d, 0, 0, 1, 0, 0, 0, 0, 1); camera.projectionMatrix.multiply(SH); }
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+
+/* ---- view selector (SolidWorks-style cube, right-click on empty space) ---- */
+const VS = { r: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1.9, 1.9, 1.9, -1.9, 0.1, 20), zones: [], hover: null, ray: new THREE.Raycaster() };
+VS.scene.add(new THREE.HemisphereLight(0xffffff, 0x99a0a8, 2.2));
+function faceTex(txt) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#f4f6f8'; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = '#1d2329'; x.font = 'bold 54px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 128, 132); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function buildCube() {
+  let box = $('vsel'); const open = box && box.classList.contains('open'); if (box) box.remove();
+  box = document.createElement('div'); box.id = 'vsel'; if (open) box.classList.add('open');
+  box.innerHTML = `<div id="vsc"></div><div class="b">${['P', 'I', 'O'].map(k => `<button data-proj="${k}" class="${k === PROJ ? 'on' : ''}">${TX(k)}</button>`).join('')}</div><div class="b"><button id="vsClose">${TX('close')}</button></div><p>${TX('cubeHint')}</p>`;
+  document.body.appendChild(box);
+  if (!VS.r) { VS.r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); VS.r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); VS.r.setSize(300, 300); VS.r.outputColorSpace = THREE.SRGBColorSpace; }
+  $('vsc').appendChild(VS.r.domElement);
+  VS.zones.forEach(z => VS.scene.remove(z)); VS.zones = [];
+  const names = { '0,0,1': 'front', '0,0,-1': 'back', '-1,0,0': 'left', '1,0,0': 'right', '0,1,0': 'top', '0,-1,0': 'bottom' };
+  for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const c of [-1, 0, 1]) {
+    if (!a && !b && !c) continue; const dir = [a, b, c], nz = dir.filter(v => v).length;
+    const sz = dir.map(v => v ? 0.3 : 1.4), key = dir.join(',');
+    const m = nz === 1 ? new THREE.MeshStandardMaterial({ map: faceTex(TX(names[key])), roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: 0xd9dee3, roughness: 0.8 });
+    const z = new THREE.Mesh(new THREE.BoxGeometry(...sz), m); z.position.set(a * 0.85, b * 0.85, c * 0.85); z.userData.dir = new THREE.Vector3(a, b, c).normalize(); z.userData.c0 = m.color.clone();
+    if (nz === 1) { const n = new THREE.Vector3(a, b, c); z.material = [0, 1, 2, 3, 4, 5].map(i => { const nn = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]][i]; return (nn[0] === a && nn[1] === b && nn[2] === c) ? m : new THREE.MeshStandardMaterial({ color: 0xc7cdd3, roughness: 0.8 }); }); }
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(z.geometry), new THREE.LineBasicMaterial({ color: 0x3a4148 })); z.add(e);
+    VS.scene.add(z); VS.zones.push(z);
+  }
+  const el = VS.r.domElement, pick = ev => { const r = el.getBoundingClientRect(); VS.ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), VS.cam); const h = VS.ray.intersectObjects(VS.zones, false)[0]; return h && h.object; };
+  const tint = (z, on) => [].concat(z.material).forEach(m => m.emissive && m.emissive.setHex(on ? 0x2266cc : 0));
+  el.onpointermove = ev => { const z = pick(ev); if (VS.hover && VS.hover !== z) tint(VS.hover, false); VS.hover = z; if (z) tint(z, true); };
+  el.onpointerleave = () => { if (VS.hover) tint(VS.hover, false); VS.hover = null; };
+  el.onclick = ev => { const z = pick(ev); if (z) viewDir(z.userData.dir); };
+  box.querySelectorAll('[data-proj]').forEach(b => b.onclick = () => setProj(b.dataset.proj));
+  $('vsClose').onclick = () => box.classList.remove('open');
+}
+let vTween = null;
+function viewDir(dir) {     // keep target, distance and projection; fly ≈450 ms
+  const d = camera.position.distanceTo(controls.target), to = dir.clone(); if (Math.abs(to.y) > 0.999) to.set(0, Math.sign(to.y), 0.002).normalize();
+  if (to.y < 0.03) to.y = Math.max(to.y, 0.03);                               // layout: no view from under the floor
+  vTween = { a: camera.position.clone().sub(controls.target).normalize(), b: to.normalize(), d, t0: performance.now() };
+}
+M.api.onEmpty = e => { const b = $('vsel'); if (b) b.classList.add('open'); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { const b = $('vsel'); b && b.classList.remove('open'); } });
+const _up = { update }; update = (dt, time) => { _up.update(dt, time);
+  if (vTween) { const k = Math.min(1, (performance.now() - vTween.t0) / 450), q = new THREE.Quaternion().setFromUnitVectors(vTween.a, vTween.b), qi = new THREE.Quaternion().slerp(q, k * k * (3 - 2 * k));
+    camera.position.copy(controls.target).add(vTween.a.clone().applyQuaternion(qi).multiplyScalar(vTween.d)); if (k >= 1) vTween = null; }
+  const b = $('vsel'); if (b && b.classList.contains('open') && VS.r) { const v = camera.position.clone().sub(controls.target).normalize().multiplyScalar(6); VS.cam.position.copy(v); VS.cam.up.copy(camera.up); VS.cam.lookAt(0, 0, 0); VS.r.render(VS.scene, VS.cam); }
+};
+scene.onBeforeRender = () => projFrame();
+
+/* ====================================================================
+   BOOT + LOOP
+   ==================================================================== */
+Object.assign(window, { togglePanels, setSharp, setBright, setRun, M, goStep, flyTo, setView, planView, applyLang, setTheme, setUiScale, capturePNG, deoverlapLabels, fontFor, setTour, STEPS });   // reachable from render_check.py / capture_film.py and the console
+setTheme(document.documentElement.dataset.theme || 'light'); applyLang(lang); setView(HOME);   // opens LIGHT + EN
+if (STEPS.length) goStep(0); else $('panel').style.display = 'none';
+try { await renderer.compileAsync(scene, camera); } catch (e) {}   // shader warm-up (from teardown): compile every material in parallel, no frozen first frame on a weak GPU
+if (new URLSearchParams(location.search).has('tour')) setTour(true);
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1), time = clock.elapsedTime;
+  if (camTween) { const k = ease(Math.min(1, (performance.now() - camTween.t0) / camTween.dur)); camera.position.lerpVectors(camTween.from.pos, camTween.to.pos, k); controls.target.lerpVectors(camTween.from.tgt, camTween.to.tgt, k); if (k >= 1) camTween = null; }
+  for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; const k = ease(Math.min(1, (performance.now() - w.t0) / (w.dur * 1000))); w.fn(w.from + (w.to - w.from) * k); if (k >= 1) { tweens.splice(i, 1); w.done && w.done(); } }
+  update(dt, time); controls.update();
+  renderer.render(scene, camera); labelRenderer.render(scene, camera);
+  if (AUTO_DEOVERLAP && performance.now() - lastDeo > 250) { lastDeo = performance.now(); deoverlapLabels(); }
+});
+</script>

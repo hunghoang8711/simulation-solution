@@ -1,0 +1,132 @@
+<style>
+  /* ---------- typography: one font per language ----------
+     JA → Meiryo UI · VI and EN → Arial. Japanese fonts draw Vietnamese tone marks badly (ạ ố ử …), so any element whose text
+     contains Vietnamese letters is switched to the Arial stack automatically (class .vi-text, see fixViFont in the script);
+     kanji inside an Arial-stack element fall back glyph-by-glyph to Meiryo UI, so mixed "鋳造｜Đúc" text renders right too.
+     No web-font links: both are Windows system fonts (offline-safe); the fallbacks cover Mac / Linux. */
+  :root{
+    --font-ja:"Meiryo UI","Meiryo","Yu Gothic UI","Hiragino Sans","Noto Sans CJK JP",sans-serif;
+    --font-vi:Arial,"Helvetica Neue",Helvetica,"Liberation Sans","Meiryo UI","Meiryo",sans-serif;
+    --font:var(--font-vi);
+  }
+  :root:lang(ja){--font:var(--font-ja)}
+  [lang|="vi"]:not(:root),[lang|="en"]:not(:root){--font:var(--font-vi);font-family:var(--font)}
+  [lang|="ja"]:not(:root){--font:var(--font-ja);font-family:var(--font)}
+
+  /* ---------- size: projector-first. Every size is in rem; html font-size = 16px × --ui, so A−/A+ (or − / + keys,
+     or ?ui=1.2 in the URL) scale ALL text and panels together in the meeting room. Nothing below 0.875rem (14 px). */
+  :root{--ui:1}
+  html{font-size:calc(16px * var(--ui))}
+
+  /* ---------- colour tokens: LIGHT is the default (slides, lit meeting rooms, projectors); dark is the ◐ option ---------- */
+  :root{
+    --bg:#eef1f5; --bg2:#ffffff; --panel:rgba(255,255,255,.96); --line:#cbd5e1;
+    --fg:#0f172a; --muted:#475569; --accent:#2563eb; --accent-ink:#ffffff; --danger:#dc2626; --ok:#15803d; --warn:#b45309;
+    --shadow:0 12px 36px rgba(15,23,42,.16);
+    --lbl-bg:rgba(255,255,255,.96); --lbl-fg:#0f172a; --lbl-shadow:0 3px 12px rgba(15,23,42,.22);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0e1420; --bg2:#141b2a; --panel:rgba(12,17,27,.92); --line:rgba(255,255,255,.16);
+    --fg:#f8fafc; --muted:#b6c1cf; --accent:#2ad4e6; --accent-ink:#06141a; --danger:#ff5a5f; --ok:#3ec97e; --warn:#f2cf4a;
+    --shadow:0 12px 40px rgba(0,0,0,.45);
+    --lbl-bg:rgba(10,14,22,.88); --lbl-fg:#ffffff; --lbl-shadow:0 4px 14px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)}
+  body{font-size:1rem}
+  #c3d{position:fixed;inset:0;z-index:0} #c3d canvas{display:block}
+  #ui{position:fixed;inset:0;pointer-events:none;z-index:10} #ui>*{pointer-events:auto}
+
+  /* header */
+  #hdr{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:.875rem 1.125rem;pointer-events:none;
+       background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,transparent),transparent)}
+  #title{font-size:1.875rem;font-weight:700;letter-spacing:.01em;line-height:1.2}
+  #subtitle{font-size:1.0625rem;color:var(--muted);margin-top:.3rem}
+  .ctrls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;pointer-events:auto;max-width:62vw}
+  .ctrls label,.ctrls button,.seg{display:inline-flex;align-items:center;gap:.4rem;height:2.5rem;padding:0 .8rem;border-radius:.5rem;border:1px solid var(--line);
+       background:var(--panel);color:var(--fg);font:700 .9375rem var(--font);cursor:pointer;backdrop-filter:blur(6px);white-space:nowrap}
+  .ctrls button:hover,.ctrls label:hover{border-color:var(--accent)}
+  .ctrls input{accent-color:var(--accent);margin:0;width:1rem;height:1rem}
+  .ctrls kbd{font:700 .875rem/1 var(--font);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 5px}
+  .seg{padding:3px;gap:2px} .seg button{height:2rem;border:0;border-radius:.375rem;background:transparent;color:var(--muted);font:700 .9375rem var(--font);padding:0 .65rem;cursor:pointer}
+  .seg button.on{background:var(--accent);color:var(--accent-ink)}
+
+  /* step card (bottom-left) */
+  #panel{position:absolute;left:1.125rem;bottom:1.125rem;width:32.5rem;max-width:calc(100vw - 2.25rem);padding:1.1rem 1.25rem 1rem;background:var(--panel);border:1px solid var(--line);
+         border-left:6px solid var(--accent);border-radius:.75rem;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+  #panel.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)} @keyframes pop{from{transform:translateY(10px);opacity:.4}to{transform:none;opacity:1}}
+  .stepno{font-size:.875rem;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+  #stepTitle{margin:.3rem 0 .55rem;font-size:1.625rem;font-weight:700;line-height:1.25}
+  #stepLines{margin:0 0 .75rem;padding-left:1.25rem;font-size:1.125rem;line-height:1.5;color:var(--fg)} #stepLines li{margin:.2rem 0}
+  #stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5rem;margin-bottom:.8rem}
+  #stats:empty{display:none}
+  .stat{background:color-mix(in srgb,var(--fg) 6%,transparent);border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;min-width:0}
+  .stat-l{font-size:.9375rem;font-weight:700;color:var(--muted)} .stat-v{font-size:2.125rem;font-weight:700;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums;margin-top:2px}
+  .stat-v.text{font-size:1.0625rem;color:var(--fg);line-height:1.4} .stat-u{font-size:.875rem;font-weight:700;color:var(--muted)}
+  #panel nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  #panel nav>button{height:2.5rem;padding:0 1rem;border-radius:.5rem;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--fg);font:700 1rem var(--font);cursor:pointer}
+  #panel nav>button:hover{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+  #dots{display:flex;gap:.45rem} .dot{width:.75rem;height:.75rem;padding:0;border-radius:50%;border:1px solid var(--muted);background:transparent;cursor:pointer} .dot.on{background:var(--accent);border-color:var(--accent)}
+  .hint{margin-top:.5rem;font-size:.875rem;color:var(--muted)}
+
+  /* legend (bottom-right) and spec panel (top-left, below header) */
+  #legend{position:absolute;right:1.125rem;bottom:1.125rem;padding:.7rem .9rem;background:var(--panel);border:1px solid var(--line);border-radius:.625rem;font-size:1rem;backdrop-filter:blur(8px)}
+  #legend:empty{display:none}
+  .lg-title{font-weight:700;margin-bottom:.4rem} .lg-row{display:flex;align-items:center;gap:.5rem;margin:.25rem 0;white-space:nowrap}
+  .sw{display:inline-block;width:1.1rem;height:.8rem;border-radius:2px;box-shadow:0 0 6px currentColor}
+  .sw.dash{height:5px;background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.6) 3px 5px)!important}
+  #spec{position:absolute;left:1.125rem;top:6.5rem;padding:.7rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:.625rem;font-size:1rem;backdrop-filter:blur(8px);display:none}
+  #spec h3{margin:0 0 .4rem;font-size:1.0625rem;font-weight:700} #spec table{border-collapse:collapse} #spec td{padding:.15rem .5rem .15rem 0;color:var(--muted)} #spec td+td{color:var(--fg);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* 3D labels (CSS2D) — crisp HTML text that follows objects; pill colours follow the theme */
+  .lbl{font-family:var(--font);white-space:nowrap;transition:opacity .4s,transform .4s}
+  .lbl.zone{--c:#888;padding:.3rem .75rem;border-radius:.4rem;background:var(--lbl-bg);border-left:5px solid var(--c);color:var(--lbl-fg);font-size:1.125rem;font-weight:700;box-shadow:var(--lbl-shadow)}
+  .lbl.zone.big{font-size:1.5rem;padding:.4rem 1rem} .lbl.zone.small{font-size:.9375rem}
+  .lbl.zone.active{transform:scale(1.1);box-shadow:0 0 0 2px var(--c),var(--lbl-shadow)}
+  .lbl.dimmed{opacity:.3}
+  .lbl.badge{--c:#fff;margin-top:3rem;padding:.2rem .75rem;border-radius:999px;background:var(--c);color:#0b0f14;font-size:.9375rem;font-weight:700;box-shadow:var(--lbl-shadow)}
+  .lbl.tag{padding:.1rem .45rem;border-radius:4px;background:var(--lbl-bg);color:var(--lbl-fg);border:1px solid var(--line);font-size:.875rem;font-weight:700}
+  .lbl.dim{color:var(--warn);font-size:1.0625rem;font-weight:700;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg)}
+  .lbl.part{--c:var(--accent);padding:.25rem .65rem;border-radius:.4rem;background:var(--lbl-bg);border:1px solid var(--line);border-left:4px solid var(--c);color:var(--lbl-fg);font-size:1rem;font-weight:700;box-shadow:var(--lbl-shadow)}
+  .lbl.num{--c:var(--accent);width:1.875rem;height:1.875rem;border-radius:50%;background:var(--c);color:#fff;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer}
+
+  /* hotspot card, help, record badge */
+  #card{position:absolute;right:1.125rem;top:6.5rem;width:25rem;max-width:calc(100vw - 2.25rem);background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:.85rem 1rem;box-shadow:var(--shadow);display:none;backdrop-filter:blur(8px)}
+  #card h3{margin:0 0 .4rem;font-size:1.25rem;padding-right:1.5rem} #card .body{line-height:1.5;font-size:1.0625rem}
+  #card table{border-collapse:collapse;width:100%;margin-top:.4rem} #card td{padding:.2rem .3rem;border-bottom:1px solid var(--line)} #card td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  #card .x{position:absolute;right:.5rem;top:.3rem;border:0;background:transparent;color:var(--muted);font-size:1.5rem;cursor:pointer}
+  #help{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center}
+  #help .box{background:var(--bg2);color:var(--fg);border-radius:.75rem;padding:1.25rem 1.5rem;width:min(40rem,92vw);box-shadow:var(--shadow)}
+  #help h2{margin:0 0 .6rem;font-size:1.375rem} #help table{width:100%;border-collapse:collapse;font-size:1.0625rem} #help td{padding:.3rem .15rem;border-bottom:1px solid var(--line)} #help td:first-child{width:38%;font-weight:700;color:var(--muted)}
+  #tourchip{position:absolute;left:50%;top:4.25rem;transform:translateX(-50%);display:none;align-items:center;gap:.5rem;height:2.25rem;padding:0 .9rem;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .9375rem var(--font);cursor:pointer;box-shadow:var(--shadow)}
+  #tourchip.show{display:inline-flex} #tourchip i{width:.55rem;height:.55rem;border-radius:50%;background:var(--danger)} #tourchip.on i{animation:tblink 1.2s steps(2) infinite}
+  @keyframes tblink{50%{opacity:0}}
+  #rec{position:absolute;left:50%;top:.875rem;transform:translateX(-50%);background:var(--danger);color:#fff;padding:.25rem .8rem;border-radius:999px;font-size:.9375rem;font-weight:700;display:none}
+  #nowebgl{display:none;position:fixed;inset:0;place-items:center;background:var(--bg);color:var(--fg);font-size:1.125rem;text-align:center;padding:24px;z-index:20}
+
+  /* Vietnamese text anywhere (also inside a Japanese page) → Arial stack. Keep this rule LAST in the font rules. */
+
+  #disp{position:absolute;right:1.125rem;top:6.5rem;z-index:15;display:none;padding:.7rem .9rem;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;box-shadow:var(--shadow);font-size:1rem}
+  #disp.open{display:block} #disp .row{display:flex;align-items:center;gap:.4rem;margin:.3rem 0} #disp input{accent-color:var(--accent);width:10rem}
+  #disp button,#ctx button{height:2.25rem;padding:0 .7rem;border-radius:.45rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .9375rem var(--font);cursor:pointer} #disp button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  #btnPanels{position:absolute;left:50%;transform:translateX(-50%);bottom:.5rem;height:2.25rem;padding:0 .8rem;border-radius:.45rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .9375rem var(--font);cursor:pointer;opacity:.85}
+  body.nopanel #ui>*:not(#btnPanels){display:none!important}
+  #toast{position:absolute;left:50%;bottom:3.25rem;transform:translateX(-50%);padding:.5rem 1rem;border-radius:.5rem;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);font:700 1rem var(--font);opacity:0;transition:opacity .3s;pointer-events:none} #toast.show{opacity:1}
+  #hdr .brand,#sizeseg,#hdr label:has(#chkRot){display:none!important} #hdr{background:none!important;pointer-events:none;justify-content:flex-end} #hdr .ctrls{pointer-events:auto}
+  #panel,#legend,#spec,#btnPanels,#tourchip,#hdr label:has(#chkAuto),#hdr label:has(#chkFlows),#btnPlan{display:none!important}
+  .simhdr{display:flex;gap:.25rem;align-items:center} .simhdr button{height:2.5rem;padding:0 .7rem;border-radius:.45rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .9375rem var(--font);cursor:pointer} .simhdr button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  #sim{position:absolute;right:1.125rem;top:6.5rem;width:21rem;max-width:calc(100vw - 2.25rem);max-height:calc(100vh - 8rem);overflow:auto;padding:.8rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:.75rem;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+  #sim h4{margin:0 0 .5rem;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .ctrow{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.45rem .6rem;margin:.3rem 0;border:1px solid var(--line);border-radius:.5rem;border-left:.4rem solid var(--accent);background:color-mix(in srgb,var(--fg) 4%,transparent)}
+  .ctrow b{font-size:1rem} .ctrow .v{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums} .ctrow .u{font-size:.875rem;font-weight:700;color:var(--muted)} .ctrow.nd .v{font-size:.9375rem;color:var(--muted)}
+  .ctrow.bn{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,transparent)} .ctrow.bn .v{color:var(--danger)}
+  #sim small{display:block;font-size:.875rem;font-weight:700;color:var(--muted);margin:.2rem 0}
+  .simrow{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem;align-items:center} .simrow button{height:2.25rem;padding:0 .7rem;border-radius:.45rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 .9375rem var(--font);cursor:pointer}
+  .simrow button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)} .simrow span{font-size:.875rem;font-weight:700;color:var(--muted)}
+  .bar{height:.4rem;background:color-mix(in srgb,var(--fg) 12%,transparent);border-radius:.2rem;margin-top:.5rem;overflow:hidden} .bar i{display:block;height:100%;width:0;background:var(--accent)}
+  #simNow{font-size:.9375rem;font-weight:700;min-height:2.6rem;margin-top:.4rem}
+  #ctx{position:absolute;z-index:30;display:none;width:17.5rem;padding:.7rem .8rem;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;box-shadow:var(--shadow);pointer-events:auto}
+  #ctx h5{margin:0 0 .5rem;font-size:1rem} #ctx .g{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-top:.35rem} #ctx label{display:flex;align-items:center;gap:.5rem;font-size:.9375rem;font-weight:700} #ctx input{width:3.2rem;height:2rem;padding:0;border:1px solid var(--line);background:none}
+  .vi-text{--font:var(--font-vi);font-family:var(--font-vi)!important}
+  @media (max-width:760px){:root{--ui:.85}#subtitle{display:none}#panel{width:calc(100vw - 2rem);left:1rem;bottom:.75rem}#legend,#spec{display:none}}
+</style>

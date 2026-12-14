@@ -1,0 +1,104 @@
+<script>/* l4ui: giao diện mới (cây + thanh công cụ + trạng thái), thay UI host */
+(function(){
+const CSS=`
+#ui,#spec,#panel,#legend,#card,#tourchip,#disp,#btnPanels,#sim,#colp,#ctx,#l4quick{display:none!important}
+#nui,#ntp,#ntt,#nmsg{font:12px Arial,sans-serif;color:#222;box-sizing:border-box}
+#nui{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:#f7f7f7;border:1px solid #bbb;padding:5px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 340px)}
+#nui button,#nui select,#ntp button{font:12px Arial;border:1px solid #bbb;background:#fff;padding:3px 7px;cursor:pointer}
+#nui label{display:flex;align-items:center;gap:3px;cursor:pointer}
+#ntp{position:fixed;top:0;left:0;bottom:0;width:300px;z-index:49;background:#fff;border-right:1px solid #bbb;display:flex;flex-direction:column;padding:36px 6px 6px}
+#ntp>*{flex-shrink:0}
+#ntp>#ntree{flex:1 1 auto;min-height:60px}
+#ntp.off{display:none}
+#ntt{position:fixed;top:8px;left:8px;z-index:51;border:1px solid #bbb;background:#f7f7f7;padding:3px 7px;cursor:pointer}
+#ntp input[type=text]{width:100%;border:1px solid #bbb;padding:3px;font:12px Arial;margin:0 0 5px 0}
+#ntp .nbar{display:flex;gap:4px;margin-bottom:5px;flex-wrap:wrap}
+#ntcnt{color:#666;margin-bottom:4px}
+#ntree{flex:1;overflow:auto;border:1px solid #ddd;font-size:12px}
+.nr{display:flex;align-items:center;gap:3px;padding:1px 2px;white-space:nowrap}
+.nr:hover{background:#eef3fa}
+.nr .tg{width:12px;cursor:pointer;color:#666;text-align:center}
+.nr .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.nr input[type=color]{width:22px;height:16px;padding:0;border:1px solid #bbb;background:none}
+.nr .x{cursor:pointer;color:#a00;padding:0 3px}
+#nhid{height:100px;overflow:auto;border:1px solid #ddd;margin-top:5px}
+#nhid .nr{color:#555}
+#nmsg{position:fixed;left:310px;right:8px;bottom:6px;z-index:50;background:rgba(247,247,247,.92);border:1px solid #bbb;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ntp.off~#nmsg{left:8px}
+`;
+window.NUI_INIT=function(C){
+ const {scene,controls,sim,HOME,setRun,flyTo}=C;
+ const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+ const $=id=>document.getElementById(id);
+ const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+ /* ---- toolbar ---- */
+ const Q=()=>window.L4Q||{SC:{},start(){}};
+ const bar=el('<div id="nui"><button id="nrs">Reset view</button><label><input type="checkbox" id="nfl">Không xuống nền</label><label><input type="checkbox" id="nrv">Đảo chiều xoay</label><button id="nrun"></button><label>Tốc độ <select id="nsp"><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="nshot">Lưu ảnh</button><button id="nrec">Quay video</button><label>Xem nhanh Line 4 <select id="nq"><option value="">— chọn —</option></select></label></div>');
+ document.body.appendChild(bar);
+ $('nrs').onclick=()=>{try{flyTo(HOME)}catch(e){}};
+ $('nfl').onchange=e=>{controls.maxPolarAngle=e.target.checked?Math.PI/2-.03:Math.PI};
+ let rs=Math.abs(controls.rotateSpeed)||1;
+ $('nrv').onchange=e=>{controls.rotateSpeed=e.target.checked?-rs:rs};
+ const runLab=()=>{$('nrun').textContent=sim.run?'⏸ Dừng':'▶ Chạy'};
+ $('nrun').onclick=()=>{setRun(!sim.run);runLab()};runLab();
+ $('nsp').onchange=e=>{sim.speed=+e.target.value};
+ $('nshot').onclick=()=>{const b=$('btnShot');b&&b.click()};
+ $('nrec').onclick=()=>{const b=$('btnRec');b&&b.click()};
+ const qs=$('nq');
+ const fillQ=()=>{const sc=Q().SC;if(qs.options.length>1||!Object.keys(sc).length)return;
+  Object.keys(sc).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=sc[k].lab;qs.appendChild(o)})};
+ qs.onchange=()=>{const k=qs.value;qs.value='';if(k)Q().start(k)};
+ /* ---- tree ---- */
+ const tp=el('<div id="ntp"><input type="text" id="nsr" placeholder="Tìm…"><div class="nbar"><button id="nall">Hiện tất cả</button><button id="nori">Màu gốc</button><button id="nund">Hoàn tác xoá</button></div><div id="ntcnt"></div><div id="ntree"></div><div id="nhh">Đã ẩn (<span id="nhn">0</span>)</div><div id="nhid"></div></div>');
+ const tt=el('<button id="ntt">◀ Cây</button>');
+ const msg=el('<div id="nmsg"></div>');
+ document.body.append(tp,tt,msg);
+ tt.onclick=()=>{const o=tp.classList.toggle('off');tt.textContent=o?'▶ Cây':'◀ Cây'};
+ const isM=o=>o.isMesh||o.isInstancedMesh||o.isLine||o.isPoints;
+ const cnt=new Map();
+ const count=o=>{if(cnt.has(o))return cnt.get(o);let n=isM(o)?1:0;for(const c of o.children)n+=count(c);cnt.set(o,n);return n};
+ const label=o=>{const m=/^TG_(\d+)$/.exec(o.name||'');if(m){const n=Q().tgn&&Q().tgn(+m[1]);if(n)return n+' ('+o.name+')'}return o.name||''};
+ const kids=o=>{const out=[];for(const c of o.children){if(!count(c))continue;if(c.name)out.push(c);else out.push(...kids(c))}return out};
+ const orig=new Map(),hidden=[],undo=[];
+ const meshes=(o,a=[])=>{if(o.isMesh||o.isInstancedMesh)a.push(o);o.children.forEach(c=>meshes(c,a));return a};
+ const recolor=(o,hex)=>{meshes(o).forEach(m=>{if(!orig.has(m))orig.set(m,m.material);
+  if(!m.__nc){const cl=x=>{const y=x.clone();return y};m.material=Array.isArray(m.material)?m.material.map(cl):cl(m.material);m.__nc=1}
+  [].concat(m.material).forEach(x=>x.color&&x.color.set(hex))})};
+ const restore=()=>{orig.forEach((mat,m)=>{m.material=mat;m.__nc=0});orig.clear()};
+ const tree=$('ntree'),hid=$('nhid');
+ const row=(o,d,list)=>{
+  const ks=d<4?kids(o):[];const r=document.createElement('div');r.className='nr';r.style.paddingLeft=(d*12)+'px';r.dataset.n=label(o).toLowerCase();
+  const tg=document.createElement('span');tg.className='tg';tg.textContent=ks.length?'▸':'';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=o.visible;cb.onchange=()=>{o.visible=cb.checked};
+  const nm=document.createElement('span');nm.className='nm';nm.textContent=label(o)+' ['+count(o)+']';nm.title=nm.textContent;
+  const col=document.createElement('input');col.type='color';col.value='#888888';col.oninput=()=>recolor(o,col.value);
+  const x=document.createElement('span');x.className='x';x.textContent='✕';x.onclick=()=>hide(o);
+  r.append(tg,cb,nm,col,x);list.appendChild(r);r.__o=o;r.__cb=cb;
+  if(ks.length){let box=null;tg.onclick=()=>{if(!box){box=document.createElement('div');r.after(box);ks.slice(0,300).forEach(k=>row(k,d+1,box))}
+   const open=box.style.display==='none';box.style.display=open?'':'none';tg.textContent=open?'▾':'▸';if(box.children.length===0)tg.textContent='▸'};}
+  return r};
+ const hide=o=>{if(!o.visible&&hidden.includes(o))return;o.visible=!1;hidden.push(o);undo.push(o);sync()};
+ const unhide=o=>{o.visible=!0;const i=hidden.indexOf(o);if(i>=0)hidden.splice(i,1);sync()};
+ const sync=()=>{$('nhn').textContent=hidden.length;hid.textContent='';hidden.forEach(o=>{const r=document.createElement('div');r.className='nr';
+  const nm=document.createElement('span');nm.className='nm';nm.textContent=label(o);const b=document.createElement('button');b.textContent='Hiện';b.onclick=()=>unhide(o);r.append(nm,b);hid.appendChild(r)});
+  tree.querySelectorAll('.nr').forEach(r=>{if(r.__cb&&r.__o)r.__cb.checked=r.__o.visible})};
+ $('nall').onclick=()=>{hidden.slice().forEach(unhide);scene.traverse(o=>{if(o.name&&!o.visible&&count(o))o.visible=!0});sync()};
+ $('nori').onclick=restore;
+ $('nund').onclick=()=>{const o=undo.pop();if(o)unhide(o)};
+ $('nsr').oninput=e=>{const q=e.target.value.trim().toLowerCase();
+  if(!q){tree.querySelectorAll('.nr').forEach(r=>r.style.display='');return}
+  /* tìm toàn bộ cây (độ sâu <=4), mở hết */
+  tree.textContent='';const walk=(o,d)=>{if(d>5)return;for(const c of kids(o)){if(label(c).toLowerCase().includes(q))row(c,0,tree);else walk(c,d+1)}};walk(scene,0)};
+ const build=()=>{tree.textContent='';kids(scene).forEach(k=>row(k,0,tree));$('ntcnt').textContent='Mesh: '+count(scene)};
+ $('nsr').addEventListener('input',e=>{if(!e.target.value.trim())build()});
+ build();
+ /* ---- status ---- */
+ const upd=()=>{fillQ();runLab();
+  const rows=[...document.querySelectorAll('#sim .ctrow')].filter(r=>r.querySelector('span.v')&&/Line 4|L4|cobot|vận hành/i.test(r.textContent));
+  msg.textContent=rows.map(r=>{const b=r.querySelector('b');return (b?b.textContent+': ':'')+r.querySelector('span.v').textContent}).join('  |  ')+(rows.length?'  |  ':'')+'Mesh: '+count(scene)};
+ setInterval(upd,500);upd();
+ setTimeout(()=>{cnt.clear();build()},4000);
+};
+})();
+</script>
+</head>

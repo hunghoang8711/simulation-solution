@@ -48,3 +48,10 @@ Kết luận: file tham khảo là **bản cùng họ nhưng khác ý đồ cấ
 - Chưa đo chu kỳ thực của chuỗi `SQ` (`S.cyc`) — biến nằm trong module, cần thêm hook gỡ lỗi khi dựng bản của ta.
 - Chưa xem Line 3, phần hướng dẫn (tour), và `FAC`.
 - Chưa so thời gian bar puller/cửa của tham khảo (cửa 0,9 s, kéo phôi 1 s) với CT v02 (cửa 1,5 s).
+
+## 6. Cập nhật 14/12/2026 sau khi chủ dự án trả lời
+- Bản này là **bản mới nhất**; phạm vi chính là khu vực Line 4 (ảnh nhìn từ trên: gantry cấp phôi góc trái, 3 cặp tiện, 3 cobot giữa hai hàng máy, băng/cụm vệ sinh bên phải).
+- Mã nguồn đã tách và đẩy lên `src/line34/` (32 phần, 40 MB gồm blob; ghép lại **giống từng byte** file gốc, đã kiểm bằng `cmp`). Dựng lại: `python3 -I tools/build_html.py src/line34 out.html`.
+- Chu trình chuẩn **55,1 s**; bảng CT sẽ đổi liên tục → script `tools/optimize_ct.py` / `analyze_ct.py` tái lập số liệu.
+- Đo chu kỳ thực: file khách giữ trạng thái trong biến cục bộ `SIM.S` (`t, fed, done, cyc[], log[]`). Đã thêm `tools/make_hook_html.py` (gắn `window.__S`) và `tools/measure_sim.js`. Thử trên SwiftShader chỉ chạy ~0,02 s mô phỏng mỗi giây thực (t=3,4 s sau 2 phút) nên **chưa có số đo chu kỳ**; cần máy có GPU hoặc chủ dự án chạy hộ, hoặc tách vòng cập nhật khỏi render (việc của G3).
+- Nguyên lý hoạt động cần so tiếp với CT 55,1 s: cửa 0,9 s (CT: 1,5 s), kéo phôi 1,0 s, gia công theo `(D−2,6)` s với D lấy từ `MT.side`, chu kỳ thanh răng (0,35 + 0,6 + …).

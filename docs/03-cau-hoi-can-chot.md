@@ -68,3 +68,5 @@ Mỗi câu có **giả định mặc định**: nếu không có trả lời, k�
 | Q25 | Có được dùng lại hình học đã giải mã trong file tham khảo (`tg4blob`) và mô hình CS66/MHZ2/KK100 không? | Có, nếu khách/chủ dự án đồng ý |
 | Q26 | Cobot ở máy tiện: CS66 hoàn toàn (Q2) hay có ô EC66 như tham khảo? | CS66 |
 | Q27 | Có giữ người ở bàn (thay xe, thay tip mỗi 300 SP) và vùng camera AI vàng/đỏ như tham khảo? | Giữ vùng camera AI; thay tip là tuỳ chọn |
+
+**Đã trả lời 14/12/2026:** Q23 = theo file khách (gantry); Q24 = khu vực Line 4 như ảnh; Q25 = được dùng lại toàn bộ; Q16 = chưa private, private sau khi xong dự án; CT = 55,1 s. Q26, Q27 chưa trả lời (mặc định theo file khách vì file khách là bản mới nhất).
