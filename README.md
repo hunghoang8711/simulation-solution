@@ -22,6 +22,7 @@ Mô phỏng chuyển động 3D phương án **cobot tự động cấp phôi ch
 - `docs/06-phan-tich-ban-tham-khao-line34.md` — phân tích file tham khảo của khách (Line 3,4 FP), 14/12/2026
 - `docs/07-kinh-nghiem.md` — kinh nghiệm rút ra
 - `docs/08-cach-hoat-dong-ban-tham-khao-va-quy-trinh-tao-ban-moi.md` — cách file khách hoạt động, hợp đồng tên node, quy trình tạo bản mới
+- `docs/09-phan-vung-du-lieu-line34.md` — phân vùng KEEP/CHANGE trong file khách, công cụ kiểm vùng giữ nguyên
 
 | File | Nội dung |
 |---|---|
